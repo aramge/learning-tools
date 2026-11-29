@@ -51,7 +51,7 @@
 \newcommand{\kartenluft}{}
 
 \newcommand{\zusatz}[1]{\par\vspace{0.8mm}%
-  {\color{zusatzton}{\color{akzent}\footnotesize\bfseries Zusatz:}\enspace #1}}
+  {\color{zusatzton}{\color{akzent}\footnotesize\bfseries \txt{Zusatz:}{Note:}}\enspace #1}}
 
 \newcounter{kartenplatz}
 \newsavebox{\kartenmass}
@@ -75,7 +75,7 @@
       at (6mm,\kartenhoehe-5mm) {{\color{zusatzton}#1}\enspace{\color{akzent}\klassenzeichen{#2}}};
     \node[inner sep=0pt] at (0.5\kartenbreite,0.5\kartenhoehe+1mm) {\usebox{\kartenmass}};
     \node[anchor=south,inner sep=0pt,font=\footnotesize,text=grauton]
-      at (0.5\kartenbreite,10mm) {Merkblatt: \merkblattname};
+      at (0.5\kartenbreite,10mm) {\txt{Merkblatt}{Fact sheet}: \merkblattname};
   \end{tikzpicture}}
 
 % Rückseite: Antwort oben links, ID klein oben rechts.

@@ -18,7 +18,27 @@
   \setmathfont{Latin Modern Math}
 \fi
 
-\usepackage[ngerman]{babel}
+% Sprache aus dem Dateinamen: blatt.en.tex ist englisch (britisch, wie in Tanzania),
+% alles andere deutsch. So braucht kein Blatt einen Schalter, und das Buch erbt die
+% Sprache seines eigenen Namens. Nur mit lualatex; pdflatex setzt immer deutsch.
+\newif\ifenglisch
+\newcount\blattsprache
+\ifdefined\directlua
+  \directlua{if string.sub(tex.jobname, -3) == ".en" then tex.count["blattsprache"] = 1 end}
+\fi
+\ifnum\blattsprache=1 \englischtrue\fi
+\ifenglisch
+  \usepackage[british]{babel}
+\else
+  \usepackage[ngerman]{babel}
+\fi
+% Feste Texte der Layouts in beiden Sprachen: \txt{deutsch}{english}.
+\newcommand{\txt}[2]{\ifenglisch#2\else#1\fi}
+% Swahili inline hinter dem englischen Fachwort: fraction\sw{sehemu}. Klein, grau,
+% kursiv, ohne Silbentrennung (babel kennt für Swahili keine Muster). Die Wörter stehen in
+% teaching/glossary/glossary.tsv und gelten als ungeprüft.
+\newcommand{\sw}[1]{\nobreak\hspace{0.3em}{\color{grauton}\footnotesize\hyphenpenalty=10000
+  \exhyphenpenalty=10000(\textit{#1})}}
 \usepackage{microtype}
 \usepackage{amsmath}
 \usepackage{array}
