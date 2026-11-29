@@ -8,11 +8,11 @@ Ein physischer Leitner-Kasten für ihre handgeschriebenen Karten, als Geschenk g
 
 Das Abschreiben der Karten ist schon aktives Abrufen, und ein Kasten auf dem
 Schreibtisch erinnert an sich selbst. Siehe
-[[file:../../didaktik/lernmethoden/notiz.org][Lernmethoden]]: verteiltes Wiederholen
+[[file:../../teaching/learning-methods/notes.de.org][Lernmethoden]]: verteiltes Wiederholen
 gehört zu den am besten belegten Methoden.
 
 Die Karten dazu entstehen aus den
-[[file:../../lernkarten/notiz.org][Lernkarten-Faltblättern]].
+[[file:../../flashcards/notes.de.org][Lernkarten-Faltblättern]].
 
 * DONE Entscheiden: gekaufter Leitner-Kasten oder selbst gebaut
 Selbst gebaut, aus Wellpappe, für DIN-A7-Karten mit fünf Fächern. Bauplan und

@@ -11,5 +11,5 @@ TypeScript-Quelle und die Build-Konfiguration wurden bewusst wieder entfernt (Co
 * Siehe auch
 
 Echtes Material zum Anfassen liegt in
-[[file:../buchstabensteine/notiz.org][hilfsmittel/buchstabensteine]] — wo es geht, ist
+[[file:../letter-tiles/notes.de.org][aids/letter-tiles]] — wo es geht, ist
 das dem Bildschirm vorzuziehen.

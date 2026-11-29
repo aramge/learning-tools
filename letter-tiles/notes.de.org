@@ -13,7 +13,7 @@ Die Punktwerte stehen klein in der Ecke.
 
 * Verwendung
 
-- [[file:../../stochastik/ereignisbaum-banana/notiz.org][Ereignisbaum BANANA]] — Ziehen ohne Zurücklegen
+- [[file:../../probability/tree-diagram-banana/notes.de.org][Ereignisbaum BANANA]] — Ziehen ohne Zurücklegen
 - Kombinatorik: wie viele verschiedene Wörter aus einem Satz Steine
 - Die Schülerin hat zusätzlich echte englische Scrabblesteine geschenkt bekommen
 

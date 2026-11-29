@@ -17,7 +17,7 @@ damit verdeckt jede Karte gleich aussieht und nichts durchscheint.
   Primzahl passt zu jeder Antwort „Primzahl".
 - Variante: Wer ein Paar nehmen will, sagt laut, warum es passt. Das ist der eigentliche
   Gewinn — wer erklären kann, hat verstanden (siehe
-  [[file:../../didaktik/feynman-methode/notiz.org][Feynman-Methode]]).
+  [[file:../../teaching/feynman-method/notes.de.org][Feynman-Methode]]).
 
 * Die fünf Sätze
 
@@ -66,4 +66,4 @@ bedauerte beim ersten Treffen, dass ihr die Ideen für Lernspiele wie ein Memory
 (siehe Anamnese (nicht öffentlich)). Aufbau mit Axel
 geplant: Frage und Antwort statt gleicher Bilder, Einmaleins rückwärts, Primzahlen,
 Ziffernwolke wie ein PIN-Brief. Gitter nach dem Vorbild der
-[[file:../buchstabensteine/notiz.org][Buchstabensteine]].
+[[file:../letter-tiles/notes.de.org][Buchstabensteine]].
