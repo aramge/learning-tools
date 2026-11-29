@@ -3,10 +3,10 @@
 
   python3 flashcards/cut_out.py
 
-Liest jedes Faltblatt basics/*/flashcards-*.tex, nimmt jede Karte der Klassen G
-bis 6 (mit 5* und 6*) wörtlich und schreibt sie, je mit ihrem Merkblatt, nach
-flashcards/cut-out/flashcards-cut-out.de.tex; die Lehrerkarten (Klasse L)
-ebenso nach teacher-cards-cut-out.de.tex daneben. Das Layout steht in
+Je Sprache (de, en): liest jedes Faltblatt basics/*/flashcards-*.<sprache>.tex, nimmt
+jede Karte der Klassen G bis 6 (mit 5* und 6*) wörtlich und schreibt sie, je mit ihrem
+Merkblatt, nach flashcards/cut-out/flashcards-cut-out.<sprache>.tex; die Lehrerkarten
+(Klasse L) ebenso nach teacher-cards-cut-out.<sprache>.tex daneben. Das Layout steht in
 lib/karteikarten.tex. Nach jeder Änderung an einer Karte neu laufen lassen, dann
 mit make bauen.
 """
@@ -20,41 +20,49 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from ids import WURZEL, karten, klammer  # noqa: E402
 
 GRUNDLAGEN = WURZEL / "basics"
-# Ziel, Klassen, Beschreibung im Kopf der erzeugten Datei.
-KARTENBLAETTER = [
-    (WURZEL / "flashcards/cut-out/flashcards-cut-out.de.tex",
-     {"G", "5", "5*", "6", "6*"}, "Lernkarten"),
-    (WURZEL / "flashcards/cut-out/teacher-cards-cut-out.de.tex",
-     {"L"}, "Lehrerkarten"),
-]
+KLASSEN_SCHUELER = {"G", "5", "5*", "6", "6*"}
 
-# Faltblätter, deren Merkblatt nicht im selben Ordner liegt.
-ORDNER_FUER_BLATT = {
-    "flashcards-terms.de.tex": "order-of-operations",
-}
-# Sammelblatt: Merkblatt je Zwischenüberschrift (\thema).
-ORDNER_FUER_THEMA = {
-    "Einheiten umwandeln": "unit-conversion",
-    "Schriftlich plus und minus": "column-addition-subtraction",
-    "Schriftlich mal": "long-multiplication",
-    "Schriftlich teilen": "long-division",
-}
-SAMMELBLATT = "flashcards-basics.de.tex"
-# Ordner ohne Merkblatt: Überschrift auf den Karten.
-TITEL_OHNE_MERKBLATT = {
-    "learning": "Wie Lernen funktioniert",
+# Je Sprache: Kopfzeilen der erzeugten Dateien, das Sammelblatt mit seinen
+# Zwischenüberschriften (\thema) und den Ordnern ihrer Merkblätter, Faltblätter, deren
+# Merkblatt nicht im selben Ordner liegt, und Ordner ohne Merkblatt mit ihrer Überschrift.
+SPRACHEN = {
+    "de": {
+        "art": ("Lernkarten", "Lehrerkarten"),
+        "sammelblatt": "flashcards-basics.de.tex",
+        "ordner_fuer_thema": {
+            "Einheiten umwandeln": "unit-conversion",
+            "Schriftlich plus und minus": "column-addition-subtraction",
+            "Schriftlich mal": "long-multiplication",
+            "Schriftlich teilen": "long-division",
+        },
+        "ordner_fuer_blatt": {"flashcards-terms.de.tex": "order-of-operations"},
+        "titel_ohne_merkblatt": {"learning": "Wie Lernen funktioniert"},
+    },
+    "en": {
+        "art": ("Flashcards", "Teacher cards"),
+        "sammelblatt": "flashcards-basics.en.tex",
+        "ordner_fuer_thema": {
+            "Converting units": "unit-conversion",
+            "Column addition and subtraction": "column-addition-subtraction",
+            "Long multiplication": "long-multiplication",
+            "Long division": "long-division",
+        },
+        "ordner_fuer_blatt": {"flashcards-terms.en.tex": "order-of-operations"},
+        "titel_ohne_merkblatt": {"learning": "How Learning Works"},
+    },
 }
 
 # Präambelzeilen des Faltblatts, die zum Faltblatt-Layout gehören.
 NICHT_UEBERNEHMEN = re.compile(r"\s*\\(kartenluft|renewcommand\{\\arraystretch\})")
 
 
-def merkblatt_titel(ordner):
-    """Titel des Merkblatts in diesem Ordner, aus seiner Überschrift."""
-    if ordner in TITEL_OHNE_MERKBLATT:
-        return TITEL_OHNE_MERKBLATT[ordner]
+def merkblatt_titel(ordner, sprache):
+    """Titel des Merkblatts in diesem Ordner und dieser Sprache, aus seiner Überschrift."""
+    ohne = SPRACHEN[sprache]["titel_ohne_merkblatt"]
+    if ordner in ohne:
+        return ohne[ordner]
     for pfad in sorted((GRUNDLAGEN / ordner).glob("*.tex")):
-        if pfad.name.startswith(("flashcards-", "exercise-")) or not pfad.name.endswith(".de.tex"):
+        if pfad.name.startswith(("flashcards-", "exercise-")) or not pfad.name.endswith(f".{sprache}.tex"):
             continue
         text = pfad.read_text(encoding="utf-8")
         treffer = re.search(r"\\LARGE\\bfseries ([^}]*)\}", text) or \
@@ -88,9 +96,10 @@ def karten_mit_text(text):
         yield start, kid, klasse, text[auf - len("\\karte"):zu]
 
 
-def schreiben(ziel, klassen, art):
+def schreiben(ziel, klassen, art, sprache):
+    sp = SPRACHEN[sprache]
     blaetter = []
-    for pfad in sorted(GRUNDLAGEN.glob("*/flashcards-*.de.tex")):
+    for pfad in sorted(GRUNDLAGEN.glob(f"*/flashcards-*.{sprache}.tex")):
         text = pfad.read_text(encoding="utf-8")
         liste = list(karten_mit_text(text))
         if liste:
@@ -109,12 +118,12 @@ def schreiben(ziel, klassen, art):
         for start, kid, klasse, aufruf in liste:
             if klasse not in klassen:
                 continue
-            if pfad.name == SAMMELBLATT:
+            if pfad.name == sp["sammelblatt"]:
                 thema = [t for s, t in zwischen if s < start][-1]
-                ordner = ORDNER_FUER_THEMA[thema]
+                ordner = sp["ordner_fuer_thema"][thema]
             else:
-                ordner = ORDNER_FUER_BLATT.get(pfad.name, pfad.parent.name)
-            titel = merkblatt_titel(ordner)
+                ordner = sp["ordner_fuer_blatt"].get(pfad.name, pfad.parent.name)
+            titel = merkblatt_titel(ordner, sprache)
             if titel != aktuell:
                 teile.append(f"\\merkblatt{{{titel}}}")
                 aktuell = titel
@@ -138,8 +147,12 @@ def schreiben(ziel, klassen, art):
 
 
 def main():
-    for ziel, klassen, art in KARTENBLAETTER:
-        schreiben(ziel, klassen, art)
+    for sprache, sp in SPRACHEN.items():
+        schueler, lehrer = sp["art"]
+        schreiben(WURZEL / f"flashcards/cut-out/flashcards-cut-out.{sprache}.tex",
+                  KLASSEN_SCHUELER, schueler, sprache)
+        schreiben(WURZEL / f"flashcards/cut-out/teacher-cards-cut-out.{sprache}.tex",
+                  {"L"}, lehrer, sprache)
 
 
 if __name__ == "__main__":
