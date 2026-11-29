@@ -1,0 +1,69 @@
+#+title: Memory
+#+author: Axel Ramge
+
+Fünf Memory-Sätze zum Ausschneiden, je 12 Paare auf einem A4-Blatt: zweimal das
+Einmaleins rückwärts, zweimal Division, einmal Klammer vor Punkt vor Strich. Jedes Paar
+besteht aus einer Frage und einer Antwort; auf der Karte steht nicht, welche Rolle sie
+hat — das zeigt der Inhalt. Die Rückseiten tragen eine Ziffernwolke wie ein PIN-Brief,
+damit verdeckt jede Karte gleich aussieht und nichts durchscheint.
+
+* Spielregeln
+
+- Alle Karten eines Satzes gemischt und verdeckt auslegen.
+- Je Zug zwei Karten aufdecken. Passen Frage und Antwort zusammen, darf man sie
+  behalten und ist noch einmal dran.
+- Jede passende Kombination zählt. 18, 24 und 36 haben je zwei Zerlegungen und liegen
+  deshalb zweimal als Frage aus — jede 36 passt zu $4 \cdot 9$ und zu $6 \cdot 6$. Jede
+  Primzahl passt zu jeder Antwort „Primzahl".
+- Variante: Wer ein Paar nehmen will, sagt laut, warum es passt. Das ist der eigentliche
+  Gewinn — wer erklären kann, hat verstanden (siehe
+  [[file:../../didaktik/feynman-methode/notiz.org][Feynman-Methode]]).
+
+* Die fünf Sätze
+
+- *Einmaleins leichter:* 21, 27, 28, 32, 35, 49, zweimal 18, zweimal 24; Primzahlen 29
+  und 31.
+- *Einmaleins schwer:* 42, 48, 54, 56, 63, 64, 72, 81, zweimal 36; Primzahlen 47 und 53.
+- *Division leichter:* Teiler 2 bis 5, zweistelliger Dividend, Ergebnisse 11 bis 22,
+  etwa $39 : 3 = 13$.
+- *Division schwer:* Teiler 6 bis 9, Dividend bis 168, Ergebnisse wieder 11 bis 22,
+  etwa $126 : 7 = 18$.
+- *Klammer:* sechs Zwillinge mit denselben Zahlen und verschiedenen Ergebnissen, etwa
+  $3 + 4 \cdot 5 = 23$ gegen $(3 + 4) \cdot 5 = 35$. Zwei davon prüfen „von links nach
+  rechts": $36 : 6 : 2$ und $30 - 10 - 5$. Alle zwölf Ergebnisse sind verschieden.
+
+/Rückwärts/ heißt: die Frage ist das Produkt, die Antwort die Zerlegung. Das Abrufen in
+diese Richtung ist schwerer und wird beim Kürzen und beim Hauptnenner gebraucht.
+Weggelassen sind die Kernaufgaben — Zweier, Fünfer, kleine Quadrate —, an denen sich
+das übrige Einmaleins sonst aufbaut, und 40 und 45. Die Primzahlen sehen aus wie
+Einmaleins-Ergebnisse und sind keine; die Frage „lässt sie sich zerlegen?" gehört dazu.
+
+Die Division geht über das Einmaleins hinaus: die Ergebnisse sind zweistellig, im Kopf
+zu rechnen durch Zerlegen ($39 : 3 = 30 : 3 + 9 : 3$). In jedem Divisionssatz kommt jedes
+Ergebnis nur einmal vor, damit die Antwortkarten eindeutig bleiben.
+
+* Druck
+
+=memory.de.pdf=, zehn Seiten: je Satz Vorderseite und Rückseite im Wechsel. Doppelseitig
+über die lange Kante drucken, am besten auf Karton mit 160 bis 200 g/m². Die Ziffernwolke
+deckt die ganze Rückseite; ob der Duplexdruck ein paar Millimeter versetzt, ist deshalb
+gleich. Geschnitten wird an den Linien der Vorderseite, 45 mm im Quadrat.
+
+Die Wolke entsteht in =digit-cloud.lua= mit fester Saat je Seite, also bei jedem Bau
+gleich. Bei 11 000 Ziffern je Seite dauert der Bau etwa zwei Minuten.
+
+Kein Raster und keine Knickkante: das Memory ist kein Aufgabenzettel und lädt weder
+=arbeitsblatt= noch =loesung-unten=.
+
+* Erprobt
+
+Mit der Schülerin am 11.11.2026: in der Stunde übergeben, sie hat sich gefreut.
+
+* Herkunft
+
+Angelegt am 07.11.2026. Anlass: die Schülerin nennt das Einmaleins schwer, und ihre Mutter
+bedauerte beim ersten Treffen, dass ihr die Ideen für Lernspiele wie ein Memory fehlten
+(siehe Anamnese (nicht öffentlich)). Aufbau mit Axel
+geplant: Frage und Antwort statt gleicher Bilder, Einmaleins rückwärts, Primzahlen,
+Ziffernwolke wie ein PIN-Brief. Gitter nach dem Vorbild der
+[[file:../buchstabensteine/notiz.org][Buchstabensteine]].

@@ -1,0 +1,75 @@
+#+title: Lernkasten
+#+author: Axel Ramge
+
+Ein physischer Leitner-Kasten für ihre handgeschriebenen Karten, als Geschenk gedacht
+(Weihnachten oder Geburtstag). Anki wäre die digitale Alternative.
+
+* Warum physisch
+
+Das Abschreiben der Karten ist schon aktives Abrufen, und ein Kasten auf dem
+Schreibtisch erinnert an sich selbst. Siehe
+[[file:../../didaktik/lernmethoden/notiz.org][Lernmethoden]]: verteiltes Wiederholen
+gehört zu den am besten belegten Methoden.
+
+Die Karten dazu entstehen aus den
+[[file:../../lernkarten/notiz.org][Lernkarten-Faltblättern]].
+
+* DONE Entscheiden: gekaufter Leitner-Kasten oder selbst gebaut
+Selbst gebaut, aus Wellpappe, für DIN-A7-Karten mit fünf Fächern. Bauplan und
+Montageanleitung im Repo [[https://github.com/NgarumaVTC/lernkasten][NgarumaVTC/lernkasten]], Ordner =karton/=
+(=build/montage.pdf=, =build/zuschnitt.pdf=). Jede Schülerin soll ihn in einer
+Sonderstunde für sich allein selbst basteln (geplant 14.11.2026, am 19.11.2026 von
+„gemeinsam“ auf „je für sich“ geändert).
+* TODO Anki als Ergänzung prüfen, nicht als Ersatz
+
+* Bau mit Schülerinnen
+
+Die Schülerin baut den Kasten selbst, damit es ihrer wird. In Abschnitten:
+
+1. *Zuschnitt* — mache ich vorher, nicht die Kinder (Cutter, Wellpappe).
+2. *Innenkästen kleben* — fünf Kästen, je acht Papierwinkel.
+3. *Innenkästen zusammenkleben* — in einer Reihe, zwei Stirnwände ergeben eine Trennwand.
+4. *Außenkasten aufkleben* — Boden, Stirnwände, Längsseiten.
+5. *Gestalten* — Bildchen aufkleben, Unterschriften und gute Wünsche von Mathelehrern
+   einholen, wie ein Poesiealbum. Das läuft über Tage oder Wochen, zu Hause und in der
+   Schule, nicht in einer Stunde.
+6. *Lackieren* — Bastellack, Klarlack glänzend von nerchau.
+
+Material: Weißleim (PVA, Holzleim); Klarlack glänzend von nerchau; Karteikarten Brunnen
+A7, Art.-Nr. 10-22 702 00; Kopierpapier 80 g/m² für die Winkel; Pinsel, Gewichte oder
+Klammern zum Beschweren.
+
+Geklebt wird mit Weißleim, nicht mit Sprühkleber. Weißleim ist ungiftig, die Kinder dürfen
+alles selbst machen, er lässt sich einige Minuten korrigieren und kostet einen Bruchteil.
+Für die Papierwinkel leicht verdünnt und dünn mit dem Pinsel, für den Außenkasten
+unverdünnt in Streifen statt vollflächig, damit die Wellpappe nicht durchfeuchtet. Beim
+Trocknen beschweren. Zwischen den Schritten muss der Leim anziehen; die Abschnitte oben
+fangen das auf.
+
+Schritte 2 und 3 passen in eine Sonderstunde bei mir, Schritt 4 nach dem Trocknen in die
+nächste; wie lange es wirklich dauert, zeigt mein eigener Kasten. Schritt 6 entweder in
+einer kurzen Stunde oder zu Hause.
+
+Worauf achten:
+
+- Unterlage abdecken; Weißleim lässt sich nass mit Wasser abwischen, trocken kaum noch.
+- Unterschriften und Bildchen vor dem Lackieren an einem Reststück testen: Filzstift kann
+  unter Lack auf Wasserbasis verlaufen, und auf glänzenden Stickern aus Folie hält Lack
+  schlecht.
+- Wellpappe zieht Wasser: Lack dünn auftragen, lieber zwei Schichten mit Trocknen
+  dazwischen, sonst wellt sie sich.
+- Nur außen lackieren; innen sollen die Karten gleiten.
+- Unterschrift der Lehrerin: die Schülerin mag sie nicht. Ob sie sie fragt, entscheidet die Schülerin.
+
+** Erprobt
+
+Noch nicht mit Schülerinnen. Den ersten Kasten baue ich am 14.11.2026 selbst, für meinen
+eigenen Swahili-Unterricht.
+
+* Herkunft
+
+Nachhilfe-Chat, 19.–22.09.2026, und =todo.org= („Ankiweb, Lernkasten"). Entscheidung für
+den Wellpappe-Kasten und die Bauabschnitte ergänzt am 14.11.2026. Zuerst war Sprühkleber
+vorgesehen (UHU, Art.-Nr. 46740, schon gekauft); am selben Tag auf Weißleim umgestellt:
+Kontaktkleber, extrem entzündbares Aerosol, nicht für Kinderhände, und eine Dose reicht
+nur für ein bis zwei Kästen.

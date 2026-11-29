@@ -1,0 +1,106 @@
+% Gemeinsames Layout für die Lernkarten-Faltblätter: Fragen links, Antworten rechts, an
+% der gestrichelten Linie nach hinten knicken. Die Schülerinnen schreiben die Karten mit
+% der Hand ab und übernehmen die Karten-ID.
+%
+% Erwartet vorher \input{praeambel} und geometry mit left=14mm. Lädt selbst tikz,
+% longtable und die Fußzeile (fusszeile.tex).
+%
+% Bereitgestellt:
+%   \begin{karten} … \end{karten}        die Tabelle mit Kopfzeile
+%   \karte{K0001}{6}{Frage}{Antwort}     eine Karte, ID und Klasse stehen fest in der Quelle
+%   \zusatz{Text}                        Zusatzinformation in einer Antwort
+%   \thema{Text}                         Zwischenüberschrift über alle Spalten
+%   \kartenluft                          mehr Durchschuss, für gestapelte Brüche
+%
+% Die IDs vergibt und prüft flashcards/ids.py; sie gelten für das ganze Repo und
+% werden nie neu vergeben. Eine neue Karte schreibt man als \karte{}{6}{Frage}{Antwort},
+% das Skript trägt die ID ein. Die Klasse ist G (Grundschule) oder 5 bis 13, mit Stern,
+% wenn das Thema in keinem Lehrplan steht, oder L für Lehrerkarten; Regeln in flashcards/notes.de.org.
+%
+% Rechts in der Fußzeile steht statt Seite/Seiten der Bereich der Karten-IDs dieser Seite.
+% Er läuft über die .aux-Datei, weil erst beim Ausgeben der Seite feststeht, welche Karten
+% darauf gelandet sind.
+\usepackage{tikz}
+\usepackage{longtable}
+\pagestyle{empty}
+\input{fusszeile}
+\setlength{\parindent}{0pt}
+
+\definecolor{akzent}{HTML}{1F5F8B}
+\definecolor{grauton}{HTML}{999999}
+\definecolor{zusatzton}{HTML}{555555}
+\definecolor{gitter}{HTML}{C9CED6}
+
+% Spalten: Schüler 1, Schüler 2, ID, Frage | Knick | Antwort.
+% Die Abstände stehen ausdrücklich in @{…}, damit die Knickkante genau in der Lücke
+% zwischen Frage und Antwort liegt: 14 mm Rand + 11+1+11+2+10+1,5+55,5 mm + halbe Lücke 4 mm.
+\newlength{\knickx}\setlength{\knickx}{110mm}
+\newcolumntype{K}{>{\centering\arraybackslash}p{11mm}}
+\newcolumntype{I}{>{\raggedleft\arraybackslash}p{10mm}}
+\newcolumntype{F}{>{\raggedright\arraybackslash}p{55.5mm}}
+\newcolumntype{A}{>{\raggedright\arraybackslash\small}p{84mm}}
+
+\AddToHook{shipout/background}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[grauton,dashed,line width=0.8pt]
+      ([xshift=\knickx,yshift=-8mm]current page.north west) --
+      ([xshift=\knickx,yshift=8mm]current page.south west);
+    \node[grauton,font=\scriptsize,rotate=90,anchor=south,inner sep=1.5mm]
+      at ([xshift=\knickx]current page.west |- current page.center)
+      {hier nach hinten knicken -- Antworten erst danach anschauen};
+  \end{tikzpicture}}
+
+\setlength{\arrayrulewidth}{0.4pt}
+\renewcommand{\arraystretch}{1.25}
+\newcommand{\kartenluft}{%
+  \renewcommand{\arraystretch}{1.5}%
+  \setlength{\normallineskiplimit}{2pt}%
+  \setlength{\normallineskip}{3pt}}
+
+\newcommand{\kasten}{\tikz[baseline=0pt]\draw[black,line width=0.6pt]
+  (0,-0.6mm) rectangle (3.8mm,3.2mm);}
+\newcommand{\abstand}{\rule[-2.2mm]{0pt}{0pt}}
+\newcommand{\kopf}[1]{{\color{akzent}\scriptsize\bfseries #1}}
+
+% Bereich der IDs je Seite: erste und letzte Karte, aus dem vorigen Lauf.
+\makeatletter
+\newcommand{\kartenseite}[2]{%
+  \@ifundefined{kerst@#1}{\expandafter\gdef\csname kerst@#1\endcsname{#2}}{}%
+  \expandafter\gdef\csname kletzt@#1\endcsname{#2}}
+\newcommand{\kartenbereich}{%
+  \@ifundefined{kerst@\thepage}{}{%
+    \csname kerst@\thepage\endcsname
+    \expandafter\ifx\csname kerst@\thepage\expandafter\endcsname
+      \csname kletzt@\thepage\endcsname
+    \else –\csname kletzt@\thepage\endcsname\fi}}
+\newcommand{\kartemerken}[1]{\protected@write\@auxout{}{\string\kartenseite{\thepage}{#1}}}
+\makeatother
+\fancyfoot[R]{\footnotesize\texttt{\kartenbereich}}
+
+% Klasse L heißt Lehrerkarte und wird als „Lehrer“ gesetzt, jede andere als „Kl. …“.
+\makeatletter
+\providecommand{\klassenzeichen}[1]{\def\kz@a{#1}\def\kz@L{L}%
+  \ifx\kz@a\kz@L Lehrer\else Kl.~#1\fi}
+\makeatother
+
+% \karte{ID}{Klasse}{Frage}{Antwort}
+\newcommand{\karte}[4]{%
+  \kasten & \kasten &
+  \leavevmode\kartemerken{#1}{\fontsize{6.5}{7.2}\selectfont\bfseries
+    {\color{zusatzton}#1}\newline{\color{akzent}\klassenzeichen{#2}}\par} &
+  #3\abstand & #4\abstand \\
+  \arrayrulecolor{gitter}\hline}
+
+\newcommand{\zusatz}[1]{\par\vspace{0.8mm}%
+  {\color{zusatzton}{\color{akzent}\footnotesize\bfseries Zusatz:}\enspace #1}}
+
+\newcommand{\thema}[1]{%
+  \multicolumn{5}{@{}l@{}}{\rule{0pt}{7mm}{\color{akzent}\large\bfseries #1}} \\
+  \arrayrulecolor{akzent}\hline}
+
+\newenvironment{karten}{%
+  \begin{longtable}{@{}K@{\hspace{1mm}}K@{\hspace{2mm}}I@{\hspace{1.5mm}}F@{\hspace{8mm}}A@{}}
+  \kopf{Schüler\newline 1} & \kopf{Schüler\newline 2} & \kopf{ID\newline Klasse} &
+    \kopf{\normalsize Frage} & \kopf{\normalsize Antwort} \\
+  \arrayrulecolor{akzent}\hline
+  \endhead}{\end{longtable}}

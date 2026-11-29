@@ -1,0 +1,95 @@
+% Gemeinsames Layout für Arbeitsblätter mit senkrechter Knickkante:
+% Aufgaben links, Lösungen rechts, nach hinten falten.
+%
+% Erwartet, dass das Dokument vorher geladen hat:
+%   \input{praeambel}, geometry, tikz
+%
+% Bereitgestellt:
+%   \blattkopf{Titel}{Untertitel}        Kopf mit Name- und Datumslinie
+%   \merkkasten{Text}                    hervorgehobener Merkkasten
+%   \aufgabe{Nr}{Text}{Linien}{Lösung}   eine Aufgabe samt Lösung rechts
+%   \linien{n}                           n Schreiblinien
+%   \sollbruchstelle                     Marke: ab hier ist Zugabe, nicht Pflicht
+%
+% \sollbruchstelle gehört zu \zeitplan aus praeambel.tex und steht nur hier, weil es
+% die Breite der Aufgabenspalte braucht. Beide sind keine Gestaltung, sondern ein
+% Gegenmittel: die Agenda einer Nachhilfestunde trägt weniger, als sie hergibt, und
+% ohne sichtbare Grenze läuft die Zeit weg, bevor der Verzicht bewusst getroffen
+% wird. Siehe didaktik/tempo/notiz.org.
+%
+% Die Knickkante zeichnet sich über shipout/background auf jeder Seite selbst, über
+% dem 5-mm-Raster aus raster.tex.
+\input{raster}
+
+\definecolor{akzent}{HTML}{1F5F8B}
+\definecolor{kastenton}{HTML}{EEF4F9}
+\definecolor{grauton}{HTML}{999999}
+
+\newlength{\aufgabenbreite}\setlength{\aufgabenbreite}{114mm}
+\newlength{\loesungsbreite}\setlength{\loesungsbreite}{54mm}
+
+% Knickkante: auf jeder Seite senkrecht zwischen den Spalten.
+\newlength{\knickx}\setlength{\knickx}{14mm}
+\addtolength{\knickx}{\aufgabenbreite}
+\addtolength{\knickx}{5mm}
+\AddToHook{shipout/background}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[grauton,dashed,line width=0.8pt]
+      ([xshift=\knickx,yshift=-8mm]current page.north west) --
+      ([xshift=\knickx,yshift=8mm]current page.south west);
+    \node[grauton,font=\scriptsize,rotate=90,anchor=south,inner sep=1.5mm]
+      at ([xshift=\knickx,yshift=0mm]current page.west |- current page.center)
+      {hier nach hinten knicken -- Lösungen erst danach anschauen};
+  \end{tikzpicture}}
+
+% Schreiblinien: #1 Stück.
+\newcommand{\linien}[1]{%
+  \par
+  \foreach \n in {1,...,#1}{%
+    \vspace{5mm}%
+    \textcolor{grauton}{\rule{\dimexpr\aufgabenbreite-8mm\relax}{0.4pt}}\par}}
+
+\newcommand{\blattkopf}[2]{%
+  {\color{akzent}\LARGE\bfseries #1}\par\vspace{1mm}
+  {\small #2}\par\vspace{2mm}
+  {\small Name: \rule[-0.4ex]{42mm}{0.4pt} \qquad Datum: \rule[-0.4ex]{26mm}{0.4pt}}
+  \par\vspace{3mm}}
+
+\newcommand{\merkkasten}[1]{%
+  \begin{tikzpicture}
+    \node[fill=kastenton,draw=akzent,line width=0.8pt,rounded corners=1.5mm,
+          inner sep=3mm,text width=\dimexpr\aufgabenbreite-10mm\relax,align=left] {#1};
+  \end{tikzpicture}\par\vspace{1.5mm}}
+
+% Eine Aufgabe: Nummer, Text, Zahl der Schreiblinien, Lösung.
+\newcommand{\aufgabe}[4]{%
+  \noindent
+  \begin{minipage}[t]{\aufgabenbreite}
+    \vspace{0pt}
+    \begin{list}{}{\setlength{\leftmargin}{7mm}\setlength{\labelwidth}{5mm}
+                   \setlength{\topsep}{0pt}\setlength{\itemsep}{0pt}}
+      \item[{\color{akzent}\bfseries #1}] #2
+    \end{list}
+    \ifnum#3>0 \hspace*{7mm}\begin{minipage}{\dimexpr\aufgabenbreite-7mm\relax}\linien{#3}\end{minipage}\fi
+  \end{minipage}%
+  \hfill
+  \begin{minipage}[t]{\loesungsbreite}
+    % Etwas mehr Durchschuss als \footnotesize vorgibt: Lösungen enthalten oft
+    % gestapelte Brüche, deren Zähler sonst an die Zeile darüber stoßen.
+    \vspace{0pt}\footnotesize\setlength{\baselineskip}{1.3\baselineskip} #4
+  \end{minipage}
+  \par\vspace{2mm}}
+
+% Waagerechte Marke quer über die Aufgabenspalte: was darunter steht, darf liegen
+% bleiben. Reicht bewusst nicht in die Lösungsspalte — die Lösungen der Zugabe
+% stehen weiter daneben, falls die Schülerin doch weitermacht.
+\newcommand{\sollbruchstelle}{%
+  \par\vspace{1mm}%
+  \noindent
+  \begin{tikzpicture}
+    \node[grauton,font=\scriptsize,inner sep=1.2mm] (s) at (0.5\aufgabenbreite,0)
+      {bis hier Pflicht -- alles danach ist Zugabe};
+    \draw[grauton,dashed] (0,0) -- (s.west);
+    \draw[grauton,dashed] (s.east) -- (\dimexpr\aufgabenbreite-0.4pt\relax,0);
+  \end{tikzpicture}%
+  \par\vspace{1mm}}

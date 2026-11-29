@@ -1,0 +1,60 @@
+% Buchstabensteine zum Ausschneiden, deutscher Scrabble-Satz (102 Steine).
+% Inhalt aus einem Nachhilfe-Chat vom 2026-09-22 (vormals Buchstabensteine.pdf).
+\documentclass[11pt,a4paper]{article}
+\input{praeambel}
+\usepackage[top=12mm,bottom=12mm,left=17.5mm,right=17.5mm]{geometry}
+\usepackage{tikz}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\definecolor{steinfarbe}{HTML}{FAF2E0}
+\definecolor{steinrand}{HTML}{999999}
+\definecolor{grauton}{HTML}{666666}
+
+\newcommand{\COLS}{7}
+\newlength{\steinmass}\setlength{\steinmass}{25mm}
+
+% Ein Stein an Rasterposition (#1 Spalte, #2 Zeile), Buchstabe #3, Punktwert #4.
+% Buchstabe ~ bedeutet Joker: leerer Stein.
+\newcommand{\stein}[4]{%
+  \begin{scope}[shift={($(gitter) + (#1*\steinmass, -#2*\steinmass-\steinmass)$)}]
+    \fill[steinfarbe] (0,0) rectangle (\steinmass,\steinmass);
+    \draw[steinrand,line width=0.4pt] (0,0) rectangle (\steinmass,\steinmass);
+    % Joker: Punktwert 0, bleibt leer. \foreach reicht Makros durch, daher
+    % wird der Wert geprüft und nicht der Buchstabe verglichen.
+    \ifnum#4>0
+      \node[anchor=center] at (0.5\steinmass,0.56\steinmass) {\fontsize{30}{30}\selectfont\bfseries #3};
+      \node[anchor=south east] at (0.93\steinmass,0.07\steinmass) {\footnotesize\bfseries #4};
+    \fi
+  \end{scope}}
+
+\usetikzlibrary{calc}
+
+\begin{document}
+\noindent
+\begin{tikzpicture}[remember picture,overlay]
+  \coordinate (gitter) at (0,0);
+\end{tikzpicture}%
+\begin{tikzpicture}[remember picture,overlay]
+  \foreach \l/\v [count=\i from 0] in {A/1, A/1, A/1, A/1, A/1, B/3, B/3, C/4, C/4, D/1, D/1, D/1, D/1, E/1, E/1, E/1, E/1, E/1, E/1, E/1, E/1, E/1, E/1, E/1, E/1, E/1, E/1, E/1, F/4, F/4, G/2, G/2, G/2, H/2, H/2, H/2, H/2, I/1, I/1, I/1, I/1, I/1, I/1, J/6, K/4, K/4, L/2, L/2, L/2, M/3, M/3, M/3, M/3, N/1, N/1, N/1, N/1, N/1, N/1, N/1, N/1, N/1, O/2, O/2, O/2, P/4, Q/10, R/1, R/1, R/1} {
+    \pgfmathtruncatemacro{\r}{\i/\COLS}
+    \pgfmathtruncatemacro{\k}{mod(\i,\COLS)}
+    \stein{\k}{\r}{\l}{\v}
+  }
+\end{tikzpicture}%
+\vfill
+{\color{grauton}\footnotesize Buchstabensteine · 102 Steine (deutscher Satz, inklusive 2 Joker) · Blatt 1 von 2 · entlang der Linien ausschneiden}
+
+\newpage
+
+\begin{tikzpicture}[remember picture,overlay]
+  \foreach \l/\v [count=\i from 0] in {R/1, R/1, R/1, S/1, S/1, S/1, S/1, S/1, S/1, S/1, T/1, T/1, T/1, T/1, T/1, T/1, U/1, U/1, U/1, U/1, U/1, U/1, V/6, W/3, X/8, Y/10, Z/3, Ä/6, Ö/8, Ü/6, ~/0, ~/0} {
+    \pgfmathtruncatemacro{\r}{\i/\COLS}
+    \pgfmathtruncatemacro{\k}{mod(\i,\COLS)}
+    \stein{\k}{\r}{\l}{\v}
+  }
+\end{tikzpicture}%
+\vfill
+{\color{grauton}\footnotesize Buchstabensteine · 102 Steine (deutscher Satz, inklusive 2 Joker) · Blatt 2 von 2 · entlang der Linien ausschneiden}
+
+\end{document}

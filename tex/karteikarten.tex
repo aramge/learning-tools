@@ -1,0 +1,144 @@
+% Layout für gedruckte Lernkarten zum Ausschneiden: DIN A7 quer (105 × 74 mm), acht Karten
+% je A4-Bogen, beidseitig. Ungerade Seiten tragen die Fragen, gerade die Antworten, mit
+% gespiegelten Spalten, passend zum Duplexdruck über die lange Kante (DuplexNoTumble).
+% Gedacht für kal-drucker, die maßkalibrierte Queue: Nur dort sitzen die Schnittlinien
+% auf den Millimeter.
+%
+% Erwartet vorher \input{praeambel}. Setzt selbst Papier und Ränder (A4, Rand 0) und lädt
+% tikz. Zwei Läufe nötig (remember picture); latexmk kümmert sich darum.
+%
+% Bereitgestellt:
+%   \merkblatt{Titel}                    Merkblatt für die folgenden Karten
+%   \karte{K0001}{6}{Frage}{Antwort}     eine Karte, dieselbe Form wie in lernkarten.tex
+%   \zusatz{Text}                        Zusatzinformation in einer Antwort
+%   \thema, \kartenluft                  tun hier nichts; nur damit Quellen übersetzen
+%
+% Eine Karte, deren Frage oder Antwort nicht auf die Karte passt, wird nicht gestaucht;
+% das Log meldet „Karte K…: Frage/Antwort zu hoch“.
+%
+% Die Quelle zu diesem Layout schreibt flashcards/cut_out.py aus den
+% Lernkarten-Faltblättern; von Hand wird hier nichts gepflegt.
+\usepackage[a4paper,margin=0mm]{geometry}
+\usepackage{tikz}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\definecolor{akzent}{HTML}{1F5F8B}
+\definecolor{grauton}{HTML}{999999}
+\definecolor{zusatzton}{HTML}{555555}
+\definecolor{schnitt}{HTML}{B8BEC8}
+
+% Gestapelte Brüche brauchen Luft, wie \kartenluft in lernkarten.tex.
+\setlength{\normallineskiplimit}{2pt}
+\setlength{\normallineskip}{3pt}
+
+\newlength{\kartenbreite}\setlength{\kartenbreite}{105mm}
+\newlength{\kartenhoehe}\setlength{\kartenhoehe}{74mm}
+% Die 4 × 74 = 296 mm sitzen mittig auf 297 mm.
+\newlength{\kartenoben}\setlength{\kartenoben}{0.5mm}
+% Satzspiegel einer Karte: 6 mm Rand seitlich und oben. Unten mehr: Der Brother druckt
+% die letzten rund 7 mm des Blattes nicht, und die untere Kartenreihe endet 0,5 mm über der
+% Blattkante. Deshalb steht die Merkblattzeile 10 mm über der Kartenkante, und eine Antwort
+% endet spätestens 12 mm darüber (Probedruck 24.11.2026: bei 5 mm abgeschnitten).
+\newlength{\fragebreite}\setlength{\fragebreite}{89mm}
+\newlength{\antwortbreite}\setlength{\antwortbreite}{91mm}
+\newlength{\fragehoehe}\setlength{\fragehoehe}{40mm}
+\newlength{\antworthoehe}\setlength{\antworthoehe}{53mm}
+
+\newcommand{\merkblattname}{}
+\newcommand{\merkblatt}[1]{\renewcommand{\merkblattname}{#1}}
+\newcommand{\thema}[1]{}
+\newcommand{\kartenluft}{}
+
+\newcommand{\zusatz}[1]{\par\vspace{0.8mm}%
+  {\color{zusatzton}{\color{akzent}\footnotesize\bfseries Zusatz:}\enspace #1}}
+
+\newcounter{kartenplatz}
+\newsavebox{\kartenmass}
+\makeatletter
+\@for\kp@i:={1,2,3,4,5,6,7,8}\do{%
+  \expandafter\newsavebox\csname vorne@\kp@i\endcsname
+  \expandafter\newsavebox\csname hinten@\kp@i\endcsname}
+
+% Klasse L heißt Lehrerkarte und wird als „Lehrer“ gesetzt, jede andere als „Kl. …“
+% (dieselbe Weiche wie in lernkarten.tex).
+\providecommand{\klassenzeichen}[1]{\def\kz@a{#1}\def\kz@L{L}%
+  \ifx\kz@a\kz@L Lehrer\else Kl.~#1\fi}
+
+% Inhalt einer Karte, Vorderseite: ID und Klasse oben links, Frage in der Mitte,
+% Merkblatt unten.
+\newcommand{\kp@vorne}[3]{%
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (\kartenbreite,\kartenhoehe);
+    \node[anchor=north west,inner sep=0pt,align=left,
+          font=\fontsize{7.5}{8.5}\selectfont\bfseries]
+      at (6mm,\kartenhoehe-5mm) {{\color{zusatzton}#1}\enspace{\color{akzent}\klassenzeichen{#2}}};
+    \node[inner sep=0pt] at (0.5\kartenbreite,0.5\kartenhoehe+1mm) {\usebox{\kartenmass}};
+    \node[anchor=south,inner sep=0pt,font=\footnotesize,text=grauton]
+      at (0.5\kartenbreite,10mm) {Merkblatt: \merkblattname};
+  \end{tikzpicture}}
+
+% Rückseite: Antwort oben links, ID klein oben rechts.
+\newcommand{\kp@hinten}[1]{%
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (\kartenbreite,\kartenhoehe);
+    \node[anchor=north east,inner sep=0pt,font=\fontsize{6.5}{7.5}\selectfont\bfseries,
+          text=grauton]
+      at (\kartenbreite-6mm,\kartenhoehe-4mm) {#1};
+    \node[anchor=north west,inner sep=0pt] at (7mm,\kartenhoehe-9mm)
+      {\usebox{\kartenmass}};
+  \end{tikzpicture}}
+
+\newcommand{\kp@pruefen}[2]{%
+  \ifdim\dimexpr\ht\kartenmass+\dp\kartenmass\relax>#2\relax
+    \typeout{Karte #1: zu hoch (\the\dimexpr\ht\kartenmass+\dp\kartenmass\relax)}%
+  \fi}
+
+\newcommand{\karte}[4]{%
+  \stepcounter{kartenplatz}%
+  \sbox{\kartenmass}{\parbox{\fragebreite}{\centering\large #3\par}}%
+  \kp@pruefen{#1 Frage}{\fragehoehe}%
+  \global\expandafter\setbox\csname vorne@\the\value{kartenplatz}\endcsname
+    \hbox{\kp@vorne{#1}{#2}{#3}}%
+  \sbox{\kartenmass}{\parbox[t]{\antwortbreite}{\raggedright\large #4\par}}%
+  \kp@pruefen{#1 Antwort}{\antworthoehe}%
+  \global\expandafter\setbox\csname hinten@\the\value{kartenplatz}\endcsname
+    \hbox{\kp@hinten{#1}}%
+  \ifnum\value{kartenplatz}=8 \kp@bogen\fi}
+
+% Lage der Karte n (1–8) auf der Seite: Zeile von oben, Spalte von links.
+\newcommand{\kp@setzen}[3]{% #1 Box, #2 Spalte 0/1, #3 Zeile 0–3
+  \node[anchor=north west,inner sep=0pt]
+    at ([xshift=#2\kartenbreite,yshift=-\kartenoben-#3\kartenhoehe]current page.north west)
+    {\usebox{#1}};}
+
+\newcommand{\kp@bogen}{%
+  % Vorderseite mit Schnittlinien
+  \null
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[schnitt,line width=0.3pt]
+      ([xshift=\kartenbreite]current page.north west) --
+      ([xshift=\kartenbreite]current page.south west);
+    \foreach \z in {1,2,3}
+      \draw[schnitt,line width=0.3pt]
+        ([yshift=-\kartenoben-\z\kartenhoehe]current page.north west) --
+        ([yshift=-\kartenoben-\z\kartenhoehe]current page.north east);
+    \foreach \n in {1,...,\the\value{kartenplatz}} {%
+      \pgfmathtruncatemacro{\sp}{mod(\n-1,2)}%
+      \pgfmathtruncatemacro{\ze}{div(\n-1,2)}%
+      \kp@setzen{\csname vorne@\n\endcsname}{\sp}{\ze}}
+  \end{tikzpicture}%
+  \newpage
+  % Rückseite: Spalten getauscht
+  \null
+  \begin{tikzpicture}[remember picture,overlay]
+    \foreach \n in {1,...,\the\value{kartenplatz}} {%
+      \pgfmathtruncatemacro{\sp}{1-mod(\n-1,2)}%
+      \pgfmathtruncatemacro{\ze}{div(\n-1,2)}%
+      \kp@setzen{\csname hinten@\n\endcsname}{\sp}{\ze}}
+  \end{tikzpicture}%
+  \newpage
+  \setcounter{kartenplatz}{0}}
+
+\AtEndDocument{\ifnum\value{kartenplatz}>0 \kp@bogen\fi}
+\makeatother

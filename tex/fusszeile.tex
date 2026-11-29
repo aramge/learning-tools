@@ -1,0 +1,62 @@
+% Standard-Fußzeile: links die Quelldatei, in der Mitte kurzer Commit-Hash und
+% Commit-Datum dieser Quelldatei, rechts Seite/Seiten. So sieht man am Ausdruck, welcher
+% Stand gedruckt ist.
+%
+% Einbinden, nach geometry und nach \pagestyle{empty}:
+%
+%   \input{fusszeile}
+%
+% Den Git-Stand setzt das Makefile in die Umgebungsvariable FUSSZEILE_GIT; so braucht kein
+% Blatt --shell-escape. Ist die Quelle seit dem letzten Commit geändert, folgt dem Hash
+% ein „+“. Ohne make oder ohne Commit steht „ohne Git-Info“ in der Mitte.
+%
+% Reihenfolge beim Committen: erst die Quelle, dann mit make das PDF neu bauen und
+% getrennt committen. Sonst steht im gedruckten Blatt der Hash mit „+“.
+%
+% Die Grundlinie liegt 6 mm über der Blattkante und damit unter dem Ende der
+% senkrechten Knickkante (8 mm), die sonst durch die Mitte der Zeile laufen kann. Der
+% untere Seitenrand des Blattes muss mindestens 11 mm betragen.
+\RequirePackage{fancyhdr,lastpage}
+
+\newcommand{\gitstand}{%
+  \directlua{
+    local stand = os.getenv("FUSSZEILE_GIT")
+    if stand and stand \string~= "" then
+      tex.sprint(-2, stand)
+    else
+      tex.sprint(-2, "ohne Git-Info")
+    end
+  }}
+
+% Stand eines eingelesenen Blattes, etwa eines Buchkapitels: \gitstandvon{Pfad ohne .tex},
+% der Pfad so geschrieben wie im \kapitel des Buchs. Das Makefile liefert die Stände in
+% FUSSZEILE_GIT_KAPITEL („Pfad<TAB>Stand;“ je Kapitel). Fehlt der Pfad dort, gilt
+% \gitstand.
+\newcommand{\gitstandvon}[1]{%
+  \directlua{
+    local gesucht = "\luaescapestring{#1}"
+    local alle = os.getenv("FUSSZEILE_GIT_KAPITEL") or ""
+    local gefunden
+    for pfad, stand in alle:gmatch("([^;\string\t]+)\string\t([^;]*);") do
+      if pfad == gesucht and stand \string~= "" then gefunden = stand end
+    end
+    if not gefunden then
+      gefunden = os.getenv("FUSSZEILE_GIT")
+      if not gefunden or gefunden == "" then gefunden = "ohne Git-Info" end
+    end
+    tex.sprint(-2, gefunden)
+  }}
+
+\fancyhf{}
+\renewcommand{\headrulewidth}{0pt}
+\renewcommand{\footrulewidth}{0pt}
+\fancyfoot[L]{\footnotesize\texttt{\detokenize\expandafter{\jobname}.tex}}
+\fancyfoot[C]{\footnotesize\texttt{\gitstand}}
+\fancyfoot[R]{\footnotesize\thepage/\pageref{LastPage}}
+\pagestyle{fancy}
+
+% Erst hier sind die Maße von geometry gültig.
+\AddToHook{begindocument/end}{%
+  \setlength{\headwidth}{\textwidth}%
+  \setlength{\footskip}{\dimexpr\paperheight-1in-\topmargin-\headheight-\headsep
+    -\textheight-6mm\relax}}

@@ -1,0 +1,51 @@
+% Gemeinsame Präambel für Arbeitsblätter und Hefte.
+% Schrift: Latin Modern Roman (= Knuth's Computer Modern, Unicode-vollständig).
+% Dazu \zeitplan — das Zeitbudget gehört auf jedes Blatt, gleich welches Layout.
+%
+% Baubar mit pdflatex und mit lualatex. pdflatex nimmt die Type-1-Fassung über
+% lmodern, lualatex die OpenType-Fassung über fontspec — gleiche Formen, aber
+% echtes Minus und alle Umlaute, und PDF-Betrachter stellen sie zuverlässiger dar.
+\usepackage{iftex}
+\ifPDFTeX
+  \usepackage[T1]{fontenc}
+  \usepackage[utf8]{inputenc}
+  \usepackage{lmodern}
+\else
+  \usepackage{fontspec}
+  \setmainfont{Latin Modern Roman}
+  \setsansfont{Latin Modern Sans}
+  \usepackage{unicode-math}
+  \setmathfont{Latin Modern Math}
+\fi
+
+\usepackage[ngerman]{babel}
+\usepackage{microtype}
+\usepackage{amsmath}
+\usepackage{array}
+\usepackage[table]{xcolor}   % table: Zeilenhintergründe über colortbl
+
+% Minuten je Abschnitt, als eine Zeile unter dem Blattkopf:
+%
+%   \zeitplan{Kürzen/10 min, Addieren/15 min, Doppelbrüche/Zugabe}
+%
+% Steht hier und nicht in arbeitsblatt.tex, weil ein Zeitbudget kein Layout ist: es
+% gehört auf jedes Blatt, ob die Lösungen rechts stehen, unten oder gar nicht. Das
+% Gegenstück \sollbruchstelle liegt in arbeitsblatt.tex, weil es die Breite der
+% Aufgabenspalte braucht. Begründung: didaktik/tempo/notiz.org.
+%
+% Zerlegt wird mit \@for und einem begrenzten Makro statt mit \foreach — so hängt die
+% Präambel nicht an pgf, das längst nicht jedes Dokument lädt.
+\providecolor{grauton}{HTML}{6B7280}
+\makeatletter
+\newcounter{zeitplanposten}
+\def\zp@teile#1/#2\@nil{\mbox{#1~#2}}
+\newcommand{\zeitplan}[1]{%
+  \par\vspace{-1.5mm}%
+  \setcounter{zeitplanposten}{0}%
+  {\footnotesize\color{grauton}%
+    \@for\zp@posten:=#1\do{%
+      \stepcounter{zeitplanposten}%
+      \ifnum\value{zeitplanposten}>1\hspace{0.5em}\textperiodcentered\hspace{0.5em}\fi
+      \expandafter\zp@teile\zp@posten\@nil}%
+  }\par\vspace{1mm}}
+\makeatother

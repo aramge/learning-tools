@@ -1,0 +1,15 @@
+#+title: Würfeldeck
+#+author: Axel Ramge
+
+Eine Webseite mit 15 Würfeln im Stream-Deck-Layout: anklicken, Ergebnis ablesen. Gedacht
+für Zufallsexperimente im Unterricht, wenn keine echten Würfel zur Hand sind.
+
+Eigenständig, ohne Abhängigkeiten — =dice-deck.de.html= im Browser öffnen genügt. Die
+TypeScript-Quelle und die Build-Konfiguration wurden bewusst wieder entfernt (Commit
+=6821d61=); die Seite steht für sich.
+
+* Siehe auch
+
+Echtes Material zum Anfassen liegt in
+[[file:../buchstabensteine/notiz.org][hilfsmittel/buchstabensteine]] — wo es geht, ist
+das dem Bildschirm vorzuziehen.

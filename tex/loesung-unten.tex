@@ -1,0 +1,61 @@
+% Layout für Blätter mit waagerechter Knickkante: Aufgabe oben, Lösung unten,
+% nach hinten falten. Das Gegenstück zu arbeitsblatt.tex, das die Knickkante
+% senkrecht zieht und die Lösungen daneben setzt.
+%
+% Die beiden Dateien schließen sich aus — ein Blatt lädt entweder arbeitsblatt.tex
+% oder loesung-unten.tex, nie beide: dort liegt die Knickkante im Hintergrund jeder
+% Seite, hier mitten im Textfluss an der Stelle, an der sie steht.
+%
+% Erwartet, dass das Dokument vorher geladen hat:
+%   \input{praeambel}, tikz
+% und dass \color{grauton} und \color{akzent} definiert sind.
+%
+% Bereitgestellt:
+%   \knickkante              gestrichelte Linie quer, mit Beschriftung in der Mitte
+%   \loesungsseite           Seitenumbruch statt Knick, wenn beides nicht auf ein Blatt passt
+%   \loesungskopf            Überschrift „Lösung" samt Linie darunter
+%
+% Knick oder Umbruch? Passen Aufgabe und Lösung bequem auf eine Seite, ist die
+% Knickkante besser: ein Blatt, nichts kann verlorengehen. Passen sie nicht, wird
+% NICHT gequetscht — dann \loesungsseite. Enge Aufgabenteile, in die man nichts
+% hineinschreiben kann, sind schlimmer als ein zweites Blatt.
+%
+% Herausgezogen aus venn-sportarten.tex und ereignisbaum-banana.tex, die den Block
+% je einmal von Hand enthalten. Die beiden bleiben unverändert; erst neue Blätter
+% laden diese Datei. Übernommen ist die Fassung aus venn-sportarten (grauton,
+% Kleinschreibung), weil sie zur Beschriftung in arbeitsblatt.tex passt.
+
+% Im Hintergrund jeder Seite das 5-mm-Raster, wie bei arbeitsblatt.tex.
+\input{raster}
+
+% Die Linie läuft links und rechts an der Beschriftung vorbei, statt sie zu
+% unterstreichen — deshalb zwei \draw und ein Knoten dazwischen. Die 0.4pt am
+% rechten Ende sind die Linienbreite selbst, die sonst über den Satzspiegel ragt.
+\newcommand{\knickkante}{%
+  \begin{tikzpicture}
+    \node[grauton,font=\scriptsize,inner sep=2mm] (t) at (0.5\linewidth,0)
+      {hier nach hinten knicken -- Lösung erst danach ansehen};
+    \draw[grauton,dashed] (0,0) -- (t.west);
+    \draw[grauton,dashed] (t.east) -- (\dimexpr\linewidth-0.4pt\relax,0);
+  \end{tikzpicture}}
+
+\newcommand{\loesungskopf}{%
+  {\color{akzent}\large\bfseries Lösung}%
+  \par\vspace{1mm}%
+  {\color{akzent}\hrule height 0.8pt}%
+  \par\vspace{2mm}}
+
+% Die Alternative zur Knickkante: Lösungen auf einer neuen Seite statt unter dem Knick.
+% Die Beschriftung sagt bewusst nicht „Rückseite" — der Aufgabenteil darf mehrere
+% Seiten haben.
+% Zu nehmen, sobald das Blatt sonst eng würde — Schreibraum geht vor Blattzahl.
+\newcommand{\loesungsseite}{%
+  \par\vspace{2mm}
+  \noindent
+  \begin{tikzpicture}
+    \node[grauton,font=\scriptsize,inner sep=2mm] (t) at (0.5\linewidth,0)
+      {ab hier die Lösungen -- erst selbst rechnen};
+    \draw[grauton,dashed] (0,0) -- (t.west);
+    \draw[grauton,dashed] (t.east) -- (\dimexpr\linewidth-0.4pt\relax,0);
+  \end{tikzpicture}%
+  \clearpage}

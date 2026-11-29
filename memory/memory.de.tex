@@ -1,0 +1,175 @@
+% Memory zum Ausschneiden: Einmaleins rückwärts, Division (je zwei Sätze) und Klammer,
+% Punkt, Strich.
+%
+% Jedes Paar besteht aus einer Frage und einer Antwort; je Zug deckt man eine Frage und
+% eine Antwort auf. Mehrere passende Antworten sind gewollt: 18, 24 und 36 haben je zwei
+% Zerlegungen und kommen deshalb zweimal vor, und jede Primzahl passt zu jeder Karte
+% „Primzahl". Regeln und Auswahl stehen in notes.de.org.
+%
+% Zehn Seiten, doppelseitig über die lange Kante zu drucken: je Satz eine Vorderseite
+% mit 24 Karten (45 mm, 4 × 6) und eine Rückseite mit der Ziffernwolke aus
+% digit-cloud.lua. Die Wolke deckt die ganze Seite, deshalb muss der Duplexdruck nicht
+% genau sitzen.
+%
+% Kein Aufgabenblatt: weder arbeitsblatt.tex noch loesung-unten.tex, also weder Raster
+% noch Knickkante. Braucht lualatex wegen \directlua.
+\documentclass[11pt,a4paper]{article}
+\input{praeambel}
+\usepackage[margin=0mm]{geometry}
+\usepackage{tikz}
+\usetikzlibrary{calc}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+
+\definecolor{akzent}{HTML}{1F5F8B}
+\definecolor{grauton}{HTML}{6B7280}
+\definecolor{kartenrand}{HTML}{999999}
+\definecolor{wolke}{HTML}{8A8A8A}
+
+\directlua{dofile("digit-cloud.lua")}
+
+% Acht vorgeladene Schnitte für die Ziffernwolke, 9 bis 18 pt. Direkt über \font statt
+% über \fontsize, weil digit-cloud.lua sie zehntausendfach je Seite wechselt.
+\font\wolkei={file:lmroman10-regular.otf} at 9pt
+\font\wolkeii={file:lmroman10-regular.otf} at 10.3pt
+\font\wolkeiii={file:lmroman10-regular.otf} at 11.6pt
+\font\wolkeiv={file:lmroman10-regular.otf} at 12.9pt
+\font\wolkev={file:lmroman10-regular.otf} at 14.1pt
+\font\wolkevi={file:lmroman10-regular.otf} at 15.4pt
+\font\wolkevii={file:lmroman10-regular.otf} at 16.7pt
+\font\wolkeviii={file:lmroman10-regular.otf} at 18pt
+
+\newlength{\kartenmass}\setlength{\kartenmass}{45mm}
+\newcommand{\spalten}{4}
+\newcommand{\blaetter}{5}
+
+% Schriftgrößen der Karteninhalte: g Zahl, m Zerlegung, k Term oder Wort.
+\newcommand{\schriftg}{\fontsize{34}{34}\selectfont}
+\newcommand{\schriftm}{\fontsize{26}{26}\selectfont}
+\newcommand{\schriftk}{\fontsize{18}{18}\selectfont}
+
+% Geteilt als Doppelpunkt mit dem Abstand eines Rechenzeichens, nicht einer Relation.
+\newcommand{\geteilt}{\mathbin{:}}
+
+% Eine Vorderseite. #1 Name des Satzes, #2 Blattnummer, #3 Kartenliste aus
+% Rolle/Größe/Inhalt. Je Frage folgt ihre Antwort; nach dem Schneiden wird gemischt.
+% Die Rolle steht nicht auf der Karte — ob Frage oder Antwort, zeigt der Inhalt. In der
+% Liste bleibt sie, damit die Paare beim Lesen der Quelle erkennbar sind.
+\newcommand{\vorderseite}[3]{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \coordinate (gitter) at ($(current page.north west) + (15mm,-13.5mm)$);
+    \foreach \rolle/\groesse/\inhalt [count=\i from 0] in {#3} {
+      \pgfmathtruncatemacro{\zeile}{\i/\spalten}
+      \pgfmathtruncatemacro{\spalte}{mod(\i,\spalten)}
+      \begin{scope}[shift={($(gitter) + (\spalte*\kartenmass, -\zeile*\kartenmass-\kartenmass)$)}]
+        \draw[kartenrand,line width=0.4pt] (0,0) rectangle (\kartenmass,\kartenmass);
+        \node[anchor=south east,inner sep=0pt,font=\tiny,text=grauton]
+          at (\kartenmass-2.5mm,2.5mm) {#1};
+        \node[anchor=center,text=akzent!40!black]
+          at (0.5\kartenmass,0.5\kartenmass) {\csname schrift\groesse\endcsname \inhalt};
+      \end{scope}
+    }
+    \node[anchor=south,font=\footnotesize,text=grauton]
+      at ($(current page.south) + (0,6mm)$)
+      {Memory · #1 · Blatt #2 von \blaetter\ · doppelseitig drucken (lange Kante), entlang der
+       Linien schneiden};
+  \end{tikzpicture}%
+  \newpage}
+
+% Eine Rückseite: Ziffernwolke über die ganze Seite. #1 Saat.
+\newcommand{\rueckseite}[1]{%
+  \begin{tikzpicture}[remember picture,overlay,shift={(current page.south west)}]
+    \begin{scope}[color=wolke]
+      \directlua{ziffernwolke(#1, 11000)}
+    \end{scope}
+  \end{tikzpicture}%
+  \newpage}
+
+\begin{document}
+\null
+
+\vorderseite{Einmaleins leichter}{1}{
+  Frage/g/$21$, Antwort/m/$3 \cdot 7$,
+  Frage/g/$27$, Antwort/m/$3 \cdot 9$,
+  Frage/g/$28$, Antwort/m/$4 \cdot 7$,
+  Frage/g/$32$, Antwort/m/$4 \cdot 8$,
+  Frage/g/$35$, Antwort/m/$5 \cdot 7$,
+  Frage/g/$49$, Antwort/m/$7 \cdot 7$,
+  Frage/g/$18$, Antwort/m/$2 \cdot 9$,
+  Frage/g/$18$, Antwort/m/$3 \cdot 6$,
+  Frage/g/$24$, Antwort/m/$3 \cdot 8$,
+  Frage/g/$24$, Antwort/m/$4 \cdot 6$,
+  Frage/g/$29$, Antwort/k/Primzahl,
+  Frage/g/$31$, Antwort/k/Primzahl}
+\null
+\rueckseite{1}
+\null
+
+\vorderseite{Einmaleins schwer}{2}{
+  Frage/g/$42$, Antwort/m/$6 \cdot 7$,
+  Frage/g/$48$, Antwort/m/$6 \cdot 8$,
+  Frage/g/$54$, Antwort/m/$6 \cdot 9$,
+  Frage/g/$56$, Antwort/m/$7 \cdot 8$,
+  Frage/g/$63$, Antwort/m/$7 \cdot 9$,
+  Frage/g/$64$, Antwort/m/$8 \cdot 8$,
+  Frage/g/$72$, Antwort/m/$8 \cdot 9$,
+  Frage/g/$81$, Antwort/m/$9 \cdot 9$,
+  Frage/g/$36$, Antwort/m/$4 \cdot 9$,
+  Frage/g/$36$, Antwort/m/$6 \cdot 6$,
+  Frage/g/$47$, Antwort/k/Primzahl,
+  Frage/g/$53$, Antwort/k/Primzahl}
+\null
+\rueckseite{2}
+\null
+
+\vorderseite{Division leichter}{3}{
+  Frage/m/$22 \geteilt 2$, Antwort/g/$11$,
+  Frage/m/$48 \geteilt 4$, Antwort/g/$12$,
+  Frage/m/$39 \geteilt 3$, Antwort/g/$13$,
+  Frage/m/$42 \geteilt 3$, Antwort/g/$14$,
+  Frage/m/$75 \geteilt 5$, Antwort/g/$15$,
+  Frage/m/$64 \geteilt 4$, Antwort/g/$16$,
+  Frage/m/$68 \geteilt 4$, Antwort/g/$17$,
+  Frage/m/$54 \geteilt 3$, Antwort/g/$18$,
+  Frage/m/$95 \geteilt 5$, Antwort/g/$19$,
+  Frage/m/$80 \geteilt 4$, Antwort/g/$20$,
+  Frage/m/$63 \geteilt 3$, Antwort/g/$21$,
+  Frage/m/$88 \geteilt 4$, Antwort/g/$22$}
+\null
+\rueckseite{3}
+\null
+
+\vorderseite{Division schwer}{4}{
+  Frage/m/$99 \geteilt 9$, Antwort/g/$11$,
+  Frage/m/$96 \geteilt 8$, Antwort/g/$12$,
+  Frage/m/$91 \geteilt 7$, Antwort/g/$13$,
+  Frage/m/$98 \geteilt 7$, Antwort/g/$14$,
+  Frage/m/$90 \geteilt 6$, Antwort/g/$15$,
+  Frage/m/$112 \geteilt 7$, Antwort/g/$16$,
+  Frage/m/$102 \geteilt 6$, Antwort/g/$17$,
+  Frage/m/$126 \geteilt 7$, Antwort/g/$18$,
+  Frage/m/$114 \geteilt 6$, Antwort/g/$19$,
+  Frage/m/$140 \geteilt 7$, Antwort/g/$20$,
+  Frage/m/$168 \geteilt 8$, Antwort/g/$21$,
+  Frage/m/$132 \geteilt 6$, Antwort/g/$22$}
+\null
+\rueckseite{4}
+\null
+
+\vorderseite{Klammer}{5}{
+  Frage/k/$3 + 4 \cdot 5$,               Antwort/g/$23$,
+  Frage/k/$(3 + 4) \cdot 5$,             Antwort/g/$35$,
+  Frage/k/$20 - 8 \geteilt 2$,           Antwort/g/$16$,
+  Frage/k/$(20 - 8) \geteilt 2$,         Antwort/g/$6$,
+  Frage/k/$36 \geteilt 6 \geteilt 2$,    Antwort/g/$3$,
+  Frage/k/$36 \geteilt (6 \geteilt 2)$,  Antwort/g/$12$,
+  Frage/k/$2 \cdot 9 - 4$,               Antwort/g/$14$,
+  Frage/k/$2 \cdot (9 - 4)$,             Antwort/g/$10$,
+  Frage/k/$30 - 10 - 5$,                 Antwort/g/$15$,
+  Frage/k/$30 - (10 - 5)$,               Antwort/g/$25$,
+  Frage/k/$6 + 6 \geteilt 3$,            Antwort/g/$8$,
+  Frage/k/$(6 + 6) \geteilt 3$,          Antwort/g/$4$}
+\null
+\rueckseite{5}
+
+\end{document}

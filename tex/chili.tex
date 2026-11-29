@@ -1,0 +1,50 @@
+% Chili-Logo: Kennzeichnung für Merkblätter und Kapitel „extra scharf“ — Stoff, der
+% über den Lehrplan hinausgeht und vor allem für mich oder neugierige Schülerinnen ist.
+%
+% Stil wie das Schwarz-Weiß-Logo von M+M (Logo_MM_sw.tex): nur Strich, weiße Füllung,
+% Umriss 2 pt, feine Linien 0,9 pt, Glanzlicht als Bogen 1,4 pt mit runden Enden.
+% Gezeichnet in voller Größe (etwa 5 cm) und als Ganzes verkleinert, damit die
+% Strichstärken im Verhältnis bleiben.
+%
+% Erwartet: tikz.
+%
+% Bereitgestellt:
+%   \chililogo     die Chili allein, etwa 18 mm hoch
+%   \extrascharf   die Chili rechts oben in der Ecke der aktuellen Seite, ohne
+%                  Beschriftung — ein Logo, das man erklären muss, ist das falsche;
+%                  braucht zwei Läufe (remember picture)
+
+\newcommand{\chililogo}{%
+  \scalebox{0.36}{%
+  \begin{tikzpicture}[rotate=-35,line join=round]
+    % Stiel: schwarz und darauf weiß, so wird er ein Umriss wie die Schote.
+    \draw[line width=7pt,line cap=round]
+      (0.05,0.2) .. controls (0.05,0.9) and (0.35,1.25) .. (0.85,1.3);
+    \draw[white,line width=3pt,line cap=round]
+      (0.05,0.2) .. controls (0.05,0.9) and (0.35,1.25) .. (0.85,1.3);
+    % Schote: oben breit, nach unten schmaler, Spitze nach links gebogen.
+    \filldraw[fill=white,draw=black,line width=2pt]
+      plot[smooth cycle,tension=0.6] coordinates {
+        (0.6,0) (0.82,-0.7) (0.8,-1.6) (0.55,-2.5) (0.05,-3.2) (-0.55,-3.62)
+        (-1.3,-3.72)
+        (-0.85,-3.35) (-0.4,-2.85) (-0.15,-2.2) (-0.12,-1.4) (-0.3,-0.65)
+        (-0.55,-0.05)};
+    % Kelch: gezackter Hut über dem Ansatz der Schote.
+    \filldraw[fill=white,draw=black,line width=2pt]
+      plot[smooth cycle,tension=0.5] coordinates {
+        (-0.75,0.1) (-0.6,-0.32) (-0.38,-0.08) (-0.12,-0.42) (0.08,-0.1)
+        (0.35,-0.4) (0.52,-0.08) (0.82,-0.25) (0.75,0.2) (0.05,0.38)};
+    % Glanzlicht als Bogen.
+    \draw[line width=1.4pt,line cap=round]
+      (0.5,-0.75) .. controls (0.6,-1.2) and (0.55,-1.7) .. (0.38,-2.1);
+    % Falten.
+    \draw[line width=0.9pt,line cap=round]
+      (-0.05,-2.75) .. controls (-0.3,-3.05) and (-0.6,-3.25) .. (-0.9,-3.4)
+      (0.1,-0.55) .. controls (0.05,-0.75) and (0.05,-0.9) .. (0.1,-1.05);
+  \end{tikzpicture}}}
+
+\newcommand{\extrascharf}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \node[anchor=north east,inner sep=0pt]
+      at ([xshift=-9mm,yshift=-7mm]current page.north east) {\chililogo};
+  \end{tikzpicture}}

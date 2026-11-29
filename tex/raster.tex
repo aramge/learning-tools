@@ -1,0 +1,23 @@
+% Schwaches 5-mm-Raster im Hintergrund jeder Seite — Kästchenpapier.
+%
+% Geladen von arbeitsblatt.tex und loesung-unten.tex, also auf jedem Blatt mit
+% Aufgaben; Dokumente ohne Aufgaben (Könnensliste, Lehrerheft, Anamnese-Bogen) laden
+% keines der beiden und bleiben glatt. Nicht direkt aus einem Blatt laden.
+%
+% Wozu: in den Kästchen bleiben die Stellen untereinander. Anlass war eine schriftliche
+% Multiplikation, bei der die Teilprodukte richtig waren und beim Zusammenzählen um
+% eine Stelle verrutschten (Anamnese-Bogen einer Schülerin, 06.11.2026).
+%
+% Erwartet, dass das Dokument vorher tikz geladen hat. Das Raster hängt sich als
+% erstes in shipout/background ein, damit die Knickkante aus arbeitsblatt.tex darüber
+% liegt und nicht darunter.
+%
+% Der Ton ist so hell gewählt, dass Text, Schreiblinien und Knickkante davor klar
+% stehen und das Raster beim Kopieren eher verschwindet als stört.
+\definecolor{rasterton}{HTML}{DCE3EA}
+
+\AddToHook{shipout/background}{%
+  \begin{tikzpicture}[remember picture,overlay]
+    \draw[rasterton,line width=0.25pt,step=5mm]
+      (current page.south west) grid (current page.north east);
+  \end{tikzpicture}}
