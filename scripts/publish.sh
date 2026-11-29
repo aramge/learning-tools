@@ -36,26 +36,30 @@ fehlerzahl=0
 
 # --- Liste einlesen und Pfade prüfen ------------------------------------------------
 # Ergebnis: Felder je Eintrag in parallelen Arrays, Rubriken in Reihenfolge.
-quellen=() ziele=() titel=() rubrik_je=()
-rubriken=() beschreibungen=()
+quellen=() ziele=() titel=() titel_en=() rubrik_je=()
+rubriken=() rubriken_en=() beschreibungen=() beschreibungen_en=()
 
 lies_liste() {
   [[ -f $liste ]] || { echo "FEHLER: $liste fehlt" >&2; exit 1; }
-  local nr=0 zeile rubrik="" q z t rest
+  local nr=0 zeile rubrik="" q z t te rest
   declare -A gesehen=()
   while IFS= read -r zeile || [[ -n $zeile ]]; do
     nr=$((nr + 1))
     [[ -z ${zeile//[[:space:]]/} || $zeile == \#* ]] && continue
-    if [[ $zeile =~ ^\[([^]]+)\][[:space:]]*(.*)$ ]]; then
+    if [[ $zeile =~ ^\[([^]|]+)\|([^]]+)\][[:space:]]*([^$'\t']*)$'\t'(.*)$ ]]; then
       rubrik=${BASH_REMATCH[1]}
       rubriken+=("$rubrik")
-      beschreibungen+=("${BASH_REMATCH[2]}")
+      rubriken_en+=("${BASH_REMATCH[2]}")
+      beschreibungen+=("${BASH_REMATCH[3]}")
+      beschreibungen_en+=("${BASH_REMATCH[4]}")
       continue
+    elif [[ $zeile == \[* ]]; then
+      fehler "$liste:$nr: erwartet [Rubrik|Rubric] Beschreibung<TAB>Description"; continue
     fi
-    IFS=$'\t' read -r q z t rest <<<"$zeile"
+    IFS=$'\t' read -r q z t te rest <<<"$zeile"
     local wo="$liste:$nr"
-    if [[ -z $q || -z $z || -z $t || -n ${rest:-} ]]; then
-      fehler "$wo: erwartet Quelle<TAB>Zielname<TAB>Titel"; continue
+    if [[ -z $q || -z $z || -z $t || -z $te || -n ${rest:-} ]]; then
+      fehler "$wo: erwartet Quelle<TAB>Zielname<TAB>Titel<TAB>English title"; continue
     fi
     [[ -n $rubrik ]] || fehler "$wo: Eintrag vor der ersten [Rubrik]"
     if [[ $q == /* || $q =~ (^|/)\.\.?(/|$) || $q == *//* ]]; then
@@ -70,7 +74,7 @@ lies_liste() {
       fehler "$wo: Zielname $z doppelt (auch Zeile ${gesehen[$z]})"
     fi
     gesehen[$z]=$nr
-    quellen+=("$q") ziele+=("$z") titel+=("$t") rubrik_je+=("$rubrik")
+    quellen+=("$q") ziele+=("$z") titel+=("$t") titel_en+=("$te") rubrik_je+=("$rubrik")
   done <"$liste"
   [[ ${#quellen[@]} -gt 0 ]] || fehler "$liste nennt kein einziges PDF"
 }
@@ -149,18 +153,42 @@ groesse() {
   fi
 }
 
+# Startseiten: englisch unter <ziel>/index.html, deutsch unter <ziel>/de/index.html.
+# Die PDFs liegen einmal im Wurzelordner; die deutsche Seite verweist mit ../ darauf.
+# Bis es englische Fassungen gibt, sind alle Blätter deutsch, und die englische Seite sagt das.
 schreibe_index() {
-  local ziel=$1 i r k s b stand
-  stand=$(date +%d.%m.%Y)
+  local ziel=$1 sprache=$2 datei vor i r k s b stand
+  local t_titel t_lede t_sprache t_seite t_seiten t_lizenz t_quellen t_impressum t_datenschutz umschalter
+  stand=$(date +%Y-%m-%d)
+  if [[ $sprache == en ]]; then
+    datei=$ziel/index.html vor=""
+    t_titel="Mathematics – Basics"
+    t_lede='Fact sheets, worksheets and flashcards for basic mathematics (<span lang="sw">hisabati ya msingi</span>) – for learners, parents and guardians, teachers and trainers. Everything is a PDF for A4, meant to be printed.</p>
+<p class="hinweis">All sheets are in German for now. English versions, with the key terms in Kiswahili, are in preparation.'
+    t_sprache="German" t_seite="page" t_seiten="pages"
+    t_lizenz="© 2026 Axel Ramge. All files are licensed under <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)</a>: copy, adapt and translate freely, with attribution and under the same licence. Set in Latin Modern. Updated $stand."
+    t_quellen="Sources" t_impressum="Imprint (German)" t_datenschutz="Privacy (German)"
+    umschalter='<span aria-current="page">EN</span> · <a href="de/" hreflang="de" lang="de">DE</a>'
+  else
+    mkdir -p -- "$ziel/de"
+    datei=$ziel/de/index.html vor="../"
+    t_titel="Mathematik – Grundlagen"
+    t_lede="Merkblätter, Übungsblätter und Lernkarten zur Grundlagenmathematik – für Schüler, Eltern und Lehrer. Alles als PDF für A4, zum Ausdrucken gedacht."
+    t_sprache="deutsch" t_seite="Seite" t_seiten="Seiten"
+    t_lizenz="© 2026 Axel Ramge. Alle Dateien stehen unter der Lizenz <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.de\">Creative Commons Namensnennung – Weitergabe unter gleichen Bedingungen 4.0 (CC BY-SA 4.0)</a>: kopieren, bearbeiten und übersetzen erlaubt, mit Namensnennung und unter derselben Lizenz. Gesetzt in Latin Modern. Stand: $(date +%d.%m.%Y)."
+    t_quellen="Quellen" t_impressum="Impressum" t_datenschutz="Datenschutz"
+    umschalter='<a href="../" hreflang="en" lang="en">EN</a> · <span aria-current="page">DE</span>'
+  fi
   {
-    cat <<'KOPF'
+    cat <<KOPF
 <!doctype html>
-<html lang="de">
+<html lang="$sprache">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mathematik – Grundlagen</title>
-<meta name="description" content="Merkblätter, Übungsblätter und Lernkarten zur Grundlagenmathematik, als PDF für A4.">
+<title>$t_titel</title>
+<link rel="alternate" hreflang="en" href="https://math.ngarumavtc.org/">
+<link rel="alternate" hreflang="de" href="https://math.ngarumavtc.org/de/">
 <style>
   :root { --bg: #fdfcf9; --fg: #1d1d1b; --muted: #6b6a66; --link: #1f4e8c; --rule: #dcdad3; }
   @media (prefers-color-scheme: dark) {
@@ -169,8 +197,13 @@ schreibe_index() {
   html { background: var(--bg); color: var(--fg); }
   body { margin: 0; font-family: "Latin Modern Roman", "CMU Serif", serif; font-size: 1.125rem;
          line-height: 1.5; }
-  main, footer { max-width: 44rem; margin: 0 auto; padding: 0 16px; }
-  main { padding-top: 2rem; }
+  header, main, footer { max-width: 44rem; margin: 0 auto; padding: 0 16px; }
+  header { display: flex; justify-content: flex-end; padding-top: 0.75rem;
+           font-size: 0.85rem; color: var(--muted); letter-spacing: 0.04em; }
+  header a { color: var(--muted); text-decoration: none; }
+  header a:hover { color: var(--link); text-decoration: underline; }
+  header [aria-current] { color: var(--fg); }
+  main { padding-top: 1rem; }
   h1 { font-size: 2rem; margin: 0 0 1rem; font-weight: normal; }
   h2 { font-size: 1.35rem; margin: 2rem 0 0.25rem; font-weight: normal;
        border-bottom: 1px solid var(--rule); padding-bottom: 0.2rem; }
@@ -178,49 +211,49 @@ schreibe_index() {
   ul { padding-left: 1.2rem; }
   li { margin: 0.2rem 0; }
   .datei { color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
-  .rubrik { margin: 0 0 0.5rem; color: var(--muted); }
+  .rubrik, .hinweis { margin: 0 0 0.5rem; color: var(--muted); }
   .stand, footer { color: var(--muted); font-size: 0.9rem; }
   footer { padding-bottom: 2rem; border-top: 1px solid var(--rule); margin-top: 2rem; }
 </style>
 </head>
 <body>
+<header><nav aria-label="Language / Sprache">$umschalter</nav></header>
 <main>
-<h1>Mathematik – Grundlagen</h1>
+<h1>$t_titel</h1>
 
-<p>Merkblätter, Übungsblätter und Lernkarten zur Grundlagenmathematik – für Schüler, Eltern
-und Lehrer. Alles als PDF für A4, zum Ausdrucken gedacht. Die Quellen liegen auf
-<a href="https://github.com/NgarumaVTC/math">GitHub</a>.</p>
+<p>$t_lede</p>
 KOPF
     for ((r = 0; r < ${#rubriken[@]}; r++)); do
-      printf '\n<h2>%s</h2>\n' "$(html "${rubriken[r]}")"
-      [[ -z ${beschreibungen[r]} ]] || printf '<p class="rubrik">%s</p>\n' "$(html "${beschreibungen[r]}")"
+      local rn=${rubriken[r]} rb=${beschreibungen[r]}
+      [[ $sprache == en ]] && { rn=${rubriken_en[r]}; rb=${beschreibungen_en[r]}; }
+      printf '\n<h2>%s</h2>\n' "$(html "$rn")"
+      [[ -z $rb ]] || printf '<p class="rubrik">%s</p>\n' "$(html "$rb")"
       printf '<ul>\n'
       for ((i = 0; i < ${#quellen[@]}; i++)); do
         [[ ${rubrik_je[i]} == "${rubriken[r]}" ]] || continue
+        local tt=${titel[i]} lang_attr=""
+        [[ $sprache == en ]] && tt=${titel_en[i]}
         s=$(pdfinfo "$ziel/${ziele[i]}" | awk '/^Pages:/{print $2}')
         b=$(stat -c %s "$ziel/${ziele[i]}")
-        k="$s Seite"; ((s == 1)) || k="$s Seiten"
-        printf '  <li><a href="%s">%s</a> <span class="datei">PDF, %s, %s</span></li>\n' \
-          "${ziele[i]}" "$(html "${titel[i]}")" "$k" "$(groesse "$b")"
+        k="$s $t_seite"; ((s == 1)) || k="$s $t_seiten"
+        [[ $sprache == en ]] && lang_attr=' hreflang="de"'
+        printf '  <li><a href="%s%s"%s>%s</a> <span class="datei">PDF, %s, %s, %s</span></li>\n' \
+          "$vor" "${ziele[i]}" "$lang_attr" "$(html "$tt")" "$t_sprache" "$k" "$(groesse "$b")"
       done
       printf '</ul>\n'
     done
     cat <<FUSS
 
-<p class="stand">© 2026 Axel Ramge. Alle Dateien stehen unter der Lizenz
-<a href="https://creativecommons.org/licenses/by-sa/4.0/deed.de">Creative Commons
-Namensnennung – Weitergabe unter gleichen Bedingungen 4.0 (CC BY-SA 4.0)</a>: kopieren,
-bearbeiten und übersetzen erlaubt, mit Namensnennung und unter derselben Lizenz.
-Gesetzt in Latin Modern. Stand: $stand.</p>
+<p class="stand">$t_lizenz</p>
 </main>
 
 <footer>
-<p><a href="https://github.com/NgarumaVTC/math">Quellen</a> · <a href="https://www.ramge-pm.de/impressum.html">Impressum</a> · <a href="https://www.ramge-pm.de/datenschutz.html">Datenschutz</a></p>
+<p><a href="https://github.com/NgarumaVTC/math">$t_quellen</a> · <a href="https://www.ramge-pm.de/impressum.html">$t_impressum</a> · <a href="https://www.ramge-pm.de/datenschutz.html">$t_datenschutz</a></p>
 </footer>
 </body>
 </html>
 FUSS
-  } >"$ziel/index.html"
+  } >"$datei"
 }
 
 # --- Ablauf -------------------------------------------------------------------------
@@ -260,5 +293,6 @@ mkdir -p -- "$ziel"
 for ((i = 0; i < ${#quellen[@]}; i++)); do
   cp -- "${quellen[i]}" "$ziel/${ziele[i]}"
 done
-schreibe_index "$ziel"
-echo "Bereitgestellt in $ziel/: ${#quellen[@]} PDFs und index.html."
+schreibe_index "$ziel" en
+schreibe_index "$ziel" de
+echo "Bereitgestellt in $ziel/: ${#quellen[@]} PDFs, index.html (en) und de/index.html."
