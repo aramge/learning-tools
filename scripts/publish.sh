@@ -5,6 +5,9 @@
 #   scripts/publish.sh check             validate, dazu jedes PDF auf Namen der
 #                                             Schülerinnen und private Metadaten prüfen
 #   scripts/publish.sh stage <ordner>    <ordner> leeren und mit PDFs und index.html füllen
+#   scripts/publish.sh site <ordner>     wie stage, aber ohne Sperrliste: für GitHub Pages.
+#                                        Die Prüfung auf Privates ist dann schon beim
+#                                        Commit und Push gelaufen (scripts/check_private.py).
 #
 # Aufgerufen von make check-public / publish / publish-dry; die PDFs baut make vorher.
 # Die Liste ist www/release.list, Aufbau dort. Was nicht darauf steht, geht nicht hinaus.
@@ -156,20 +159,37 @@ schreibe_index() {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Mathematik – ramge-pm.de</title>
-<link rel="stylesheet" href="/_site/style.css">
+<title>Mathematik – Grundlagen</title>
+<meta name="description" content="Merkblätter, Übungsblätter und Lernkarten zur Grundlagenmathematik, als PDF für A4.">
 <style>
+  :root { --bg: #fdfcf9; --fg: #1d1d1b; --muted: #6b6a66; --link: #1f4e8c; --rule: #dcdad3; }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #18191b; --fg: #e8e6e1; --muted: #9c9a94; --link: #8fb4e8; --rule: #3a3b3e; }
+  }
+  html { background: var(--bg); color: var(--fg); }
+  body { margin: 0; font-family: "Latin Modern Roman", "CMU Serif", serif; font-size: 1.125rem;
+         line-height: 1.5; }
+  main, footer { max-width: 44rem; margin: 0 auto; padding: 0 16px; }
+  main { padding-top: 2rem; }
+  h1 { font-size: 2rem; margin: 0 0 1rem; font-weight: normal; }
+  h2 { font-size: 1.35rem; margin: 2rem 0 0.25rem; font-weight: normal;
+       border-bottom: 1px solid var(--rule); padding-bottom: 0.2rem; }
+  a { color: var(--link); }
+  ul { padding-left: 1.2rem; }
+  li { margin: 0.2rem 0; }
   .datei { color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
-  .rubrik { margin: 0 0 0.5rem; }
+  .rubrik { margin: 0 0 0.5rem; color: var(--muted); }
+  .stand, footer { color: var(--muted); font-size: 0.9rem; }
+  footer { padding-bottom: 2rem; border-top: 1px solid var(--rule); margin-top: 2rem; }
 </style>
 </head>
 <body>
 <main>
-<p class="zurueck"><a href="/">← ramge-pm.de</a></p>
-<h1>Mathematik</h1>
+<h1>Mathematik – Grundlagen</h1>
 
-<p>Merkblätter, Übungsblätter und Lernkarten für die Klassen 5 und 6 – für Schüler, Eltern
-und Lehrer. Alles als PDF für A4, zum Ausdrucken gedacht.</p>
+<p>Merkblätter, Übungsblätter und Lernkarten zur Grundlagenmathematik – für Schüler, Eltern
+und Lehrer. Alles als PDF für A4, zum Ausdrucken gedacht. Die Quellen liegen auf
+<a href="https://github.com/NgarumaVTC/math">GitHub</a>.</p>
 KOPF
     for ((r = 0; r < ${#rubriken[@]}; r++)); do
       printf '\n<h2>%s</h2>\n' "$(html "${rubriken[r]}")"
@@ -195,7 +215,7 @@ Gesetzt in Latin Modern. Stand: $stand.</p>
 </main>
 
 <footer>
-<p><a href="/">Startseite</a> · <a href="/impressum.html">Impressum</a> · <a href="/datenschutz.html">Datenschutz</a></p>
+<p><a href="https://github.com/NgarumaVTC/math">Quellen</a> · <a href="https://www.ramge-pm.de/impressum.html">Impressum</a> · <a href="https://www.ramge-pm.de/datenschutz.html">Datenschutz</a></p>
 </footer>
 </body>
 </html>
@@ -206,12 +226,12 @@ FUSS
 # --- Ablauf -------------------------------------------------------------------------
 befehl=${1:-}
 case $befehl in
-  validate | check | stage) ;;
-  *) sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2 ;;
+  validate | check | stage | site) ;;
+  *) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2 ;;
 esac
 
 lies_liste
-lies_sperrwoerter
+[[ $befehl == site ]] || lies_sperrwoerter
 if ((fehlerzahl > 0)); then
   echo "Abbruch: $fehlerzahl Fehler in $liste." >&2; exit 1
 fi
@@ -221,12 +241,17 @@ if [[ $befehl == validate ]]; then
 fi
 
 # check und stage prüfen beide jedes PDF — stage nie ohne Prüfung.
-for q in "${quellen[@]}"; do pruefe_pdf "$q"; done
-if ((fehlerzahl > 0)); then
-  echo "Abbruch: $fehlerzahl Fund(e). Nichts veröffentlicht." >&2; exit 1
+if [[ $befehl != site ]]; then
+  for q in "${quellen[@]}"; do pruefe_pdf "$q"; done
+  if ((fehlerzahl > 0)); then
+    echo "Abbruch: $fehlerzahl Fund(e). Nichts veröffentlicht." >&2; exit 1
+  fi
+  echo "Geprüft: ${#quellen[@]} PDFs, keine gesperrten Wörter (${#sperrwoerter[@]}), keine privaten Metadaten."
+  [[ $befehl == check ]] && exit 0
+else
+  for q in "${quellen[@]}"; do [[ -f $q ]] || fehler "$q fehlt — erst bauen und committen"; done
+  ((fehlerzahl == 0)) || exit 1
 fi
-echo "Geprüft: ${#quellen[@]} PDFs, keine gesperrten Wörter (${#sperrwoerter[@]}), keine privaten Metadaten."
-[[ $befehl == check ]] && exit 0
 
 ziel=${2:-}
 [[ $ziel == build/www ]] || { echo "FEHLER: stage schreibt nur nach build/www" >&2; exit 1; }
