@@ -36,12 +36,12 @@ fehlerzahl=0
 
 # --- Liste einlesen und Pfade prüfen ------------------------------------------------
 # Ergebnis: Felder je Eintrag in parallelen Arrays, Rubriken in Reihenfolge.
-quellen=() ziele=() titel=() titel_en=() rubrik_je=()
+quellen=() ziele=() titel=() titel_en=() ziele_en=() rubrik_je=()
 rubriken=() rubriken_en=() beschreibungen=() beschreibungen_en=()
 
 lies_liste() {
   [[ -f $liste ]] || { echo "FEHLER: $liste fehlt" >&2; exit 1; }
-  local nr=0 zeile rubrik="" q z t te rest
+  local nr=0 zeile rubrik="" q z t te ze rest
   declare -A gesehen=()
   while IFS= read -r zeile || [[ -n $zeile ]]; do
     nr=$((nr + 1))
@@ -56,10 +56,20 @@ lies_liste() {
     elif [[ $zeile == \[* ]]; then
       fehler "$liste:$nr: erwartet [Rubrik|Rubric] Beschreibung<TAB>Description"; continue
     fi
-    IFS=$'\t' read -r q z t te rest <<<"$zeile"
+    IFS=$'\t' read -r q z t te ze rest <<<"$zeile"
     local wo="$liste:$nr"
     if [[ -z $q || -z $z || -z $t || -z $te || -n ${rest:-} ]]; then
-      fehler "$wo: erwartet Quelle<TAB>Zielname<TAB>Titel<TAB>English title"; continue
+      fehler "$wo: erwartet Quelle<TAB>Zielname<TAB>Titel<TAB>English title[<TAB>English file]"; continue
+    fi
+    if [[ -n ${ze:-} ]]; then
+      [[ $ze =~ ^[a-z0-9]+(-[a-z0-9]+)*\.pdf$ ]] \
+        || fehler "$wo: English file '$ze' — nur Kleinbuchstaben, Ziffern, Bindestriche, .pdf"
+      [[ -f ${q%.de.pdf}.en.pdf && $q == *.de.pdf ]] \
+        || fehler "$wo: English file angegeben, aber ${q%.de.pdf}.en.pdf fehlt"
+      if [[ -n ${gesehen[$ze]:-} ]]; then
+        fehler "$wo: Zielname $ze doppelt (auch Zeile ${gesehen[$ze]})"
+      fi
+      gesehen[$ze]=$nr
     fi
     [[ -n $rubrik ]] || fehler "$wo: Eintrag vor der ersten [Rubrik]"
     if [[ $q == /* || $q =~ (^|/)\.\.?(/|$) || $q == *//* ]]; then
@@ -74,7 +84,7 @@ lies_liste() {
       fehler "$wo: Zielname $z doppelt (auch Zeile ${gesehen[$z]})"
     fi
     gesehen[$z]=$nr
-    quellen+=("$q") ziele+=("$z") titel+=("$t") titel_en+=("$te") rubrik_je+=("$rubrik")
+    quellen+=("$q") ziele+=("$z") titel+=("$t") titel_en+=("$te") ziele_en+=("${ze:-}") rubrik_je+=("$rubrik")
   done <"$liste"
   [[ ${#quellen[@]} -gt 0 ]] || fehler "$liste nennt kein einziges PDF"
 }
@@ -164,7 +174,7 @@ schreibe_index() {
     datei=$ziel/index.html vor=""
     t_titel="Mathematics – Basics"
     t_lede='Fact sheets, worksheets and flashcards for basic mathematics (<span lang="sw">hisabati ya msingi</span>) – for learners, parents and guardians, teachers and trainers. Everything is a PDF for A4, meant to be printed.</p>
-<p class="hinweis">All sheets are in German for now. English versions, with the key terms in Kiswahili, are in preparation.'
+<p class="hinweis">The sheets are in English with the key terms in Kiswahili (in brackets, not yet checked by a native speaker). The German originals are under DE.'
     t_sprache="German" t_seite="page" t_seiten="pages"
     t_lizenz="© 2026 Axel Ramge. All files are licensed under <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)</a>: copy, adapt and translate freely, with attribution and under the same licence. Set in Latin Modern. Updated $stand."
     t_quellen="Sources" t_impressum="Imprint (German)" t_datenschutz="Privacy (German)"
@@ -231,14 +241,20 @@ KOPF
       printf '<ul>\n'
       for ((i = 0; i < ${#quellen[@]}; i++)); do
         [[ ${rubrik_je[i]} == "${rubriken[r]}" ]] || continue
-        local tt=${titel[i]} lang_attr=""
-        [[ $sprache == en ]] && tt=${titel_en[i]}
-        s=$(pdfinfo "$ziel/${ziele[i]}" | awk '/^Pages:/{print $2}')
-        b=$(stat -c %s "$ziel/${ziele[i]}")
+        local tt=${titel[i]} lang_attr="" datei_i=${ziele[i]} sprache_i=$t_sprache
+        if [[ $sprache == en ]]; then
+          tt=${titel_en[i]}
+          if [[ -n ${ziele_en[i]} ]]; then
+            datei_i=${ziele_en[i]} sprache_i="English"
+          else
+            lang_attr=' hreflang="de"'
+          fi
+        fi
+        s=$(pdfinfo "$ziel/$datei_i" | awk '/^Pages:/{print $2}')
+        b=$(stat -c %s "$ziel/$datei_i")
         k="$s $t_seite"; ((s == 1)) || k="$s $t_seiten"
-        [[ $sprache == en ]] && lang_attr=' hreflang="de"'
         printf '  <li><a href="%s%s"%s>%s</a> <span class="datei">PDF, %s, %s, %s</span></li>\n' \
-          "$vor" "${ziele[i]}" "$lang_attr" "$(html "$tt")" "$t_sprache" "$k" "$(groesse "$b")"
+          "$vor" "$datei_i" "$lang_attr" "$(html "$tt")" "$sprache_i" "$k" "$(groesse "$b")"
       done
       printf '</ul>\n'
     done
@@ -275,14 +291,19 @@ fi
 
 # check und stage prüfen beide jedes PDF — stage nie ohne Prüfung.
 if [[ $befehl != site ]]; then
-  for q in "${quellen[@]}"; do pruefe_pdf "$q"; done
+  for ((i = 0; i < ${#quellen[@]}; i++)); do
+    pruefe_pdf "${quellen[i]}"
+    [[ -z ${ziele_en[i]} ]] || pruefe_pdf "${quellen[i]%.de.pdf}.en.pdf"
+  done
   if ((fehlerzahl > 0)); then
     echo "Abbruch: $fehlerzahl Fund(e). Nichts veröffentlicht." >&2; exit 1
   fi
-  echo "Geprüft: ${#quellen[@]} PDFs, keine gesperrten Wörter (${#sperrwoerter[@]}), keine privaten Metadaten."
+  echo "Geprüft: ${#quellen[@]} Einträge (deutsch und englisch), keine gesperrten Wörter (${#sperrwoerter[@]}), keine privaten Metadaten."
   [[ $befehl == check ]] && exit 0
 else
-  for q in "${quellen[@]}"; do [[ -f $q ]] || fehler "$q fehlt — erst bauen und committen"; done
+  for ((i = 0; i < ${#quellen[@]}; i++)); do
+    [[ -f ${quellen[i]} ]] || fehler "${quellen[i]} fehlt — erst bauen und committen"
+  done
   ((fehlerzahl == 0)) || exit 1
 fi
 
@@ -292,6 +313,7 @@ rm -rf -- "$ziel"
 mkdir -p -- "$ziel"
 for ((i = 0; i < ${#quellen[@]}; i++)); do
   cp -- "${quellen[i]}" "$ziel/${ziele[i]}"
+  [[ -z ${ziele_en[i]} ]] || cp -- "${quellen[i]%.de.pdf}.en.pdf" "$ziel/${ziele_en[i]}"
 done
 schreibe_index "$ziel" en
 schreibe_index "$ziel" de
