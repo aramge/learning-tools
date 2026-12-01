@@ -1,13 +1,15 @@
 #!/usr/bin/env bash
-# Freigegebene PDFs prüfen und für https://www.ramge-pm.de/math/ bereitstellen.
+# Freigegebene PDFs und HTML-Seiten prüfen und für die Website bereitstellen.
 #
 #   scripts/publish.sh validate          nur die Freigabeliste prüfen (Pfade, Namen)
-#   scripts/publish.sh check             validate, dazu jedes PDF auf Namen der
-#                                             Schülerinnen und private Metadaten prüfen
-#   scripts/publish.sh stage <ordner>    <ordner> leeren und mit PDFs und index.html füllen
+#   scripts/publish.sh check             validate, dazu jede Datei auf Namen der
+#                                             Schülerinnen und private Metadaten prüfen,
+#                                             HTML auch auf Anfragen an fremde Server
+#   scripts/publish.sh stage <ordner>    <ordner> leeren und mit Dateien und index.html füllen
 #   scripts/publish.sh site <ordner>     wie stage, aber ohne Sperrliste: für GitHub Pages.
 #                                        Die Prüfung auf Privates ist dann schon beim
-#                                        Commit und Push gelaufen (scripts/check_private.py).
+#                                        Commit und Push gelaufen (scripts/check_private.py);
+#                                        HTML wird auch hier auf fremde Anfragen geprüft.
 #
 # Aufgerufen von make check-public / publish / publish-dry; die PDFs baut make vorher.
 # Die Liste ist www/release.list, Aufbau dort. Was nicht darauf steht, geht nicht hinaus.
@@ -36,12 +38,12 @@ fehlerzahl=0
 
 # --- Liste einlesen und Pfade prüfen ------------------------------------------------
 # Ergebnis: Felder je Eintrag in parallelen Arrays, Rubriken in Reihenfolge.
-quellen=() ziele=() titel=() titel_en=() ziele_en=() rubrik_je=()
+quellen=() ziele=() titel=() titel_en=() ziele_en=() rubrik_je=() arten=()
 rubriken=() rubriken_en=() beschreibungen=() beschreibungen_en=()
 
 lies_liste() {
   [[ -f $liste ]] || { echo "FEHLER: $liste fehlt" >&2; exit 1; }
-  local nr=0 zeile rubrik="" q z t te ze rest
+  local nr=0 zeile rubrik="" q z t te ze rest art
   declare -A gesehen=()
   while IFS= read -r zeile || [[ -n $zeile ]]; do
     nr=$((nr + 1))
@@ -61,32 +63,44 @@ lies_liste() {
     if [[ -z $q || -z $z || -z $t || -z $te || -n ${rest:-} ]]; then
       fehler "$wo: erwartet Quelle<TAB>Zielname<TAB>Titel<TAB>English title[<TAB>English file]"; continue
     fi
+    [[ -n $rubrik ]] || fehler "$wo: Eintrag vor der ersten [Rubrik]"
+    if [[ $q == /* || $q =~ (^|/)\.\.?(/|$) || $q == *//* ]]; then
+      fehler "$wo: $q ist kein sauberer relativer Pfad"; continue
+    fi
+    # PDF: gebaut, mit .tex daneben. HTML: eigenständige Seite, im Git committet.
+    case $q in
+      *.pdf)
+        art=pdf
+        [[ -f ${q%.pdf}.tex ]] || fehler "$wo: zu $q gibt es keine .tex — nur gebaute PDFs dürfen hinaus" ;;
+      *.html)
+        art=html
+        git ls-files --error-unmatch -- "$q" >/dev/null 2>&1 \
+          || fehler "$wo: $q ist nicht im Git — nur committete HTML-Seiten dürfen hinaus" ;;
+      *) fehler "$wo: $q ist weder PDF noch HTML"; continue ;;
+    esac
     if [[ -n ${ze:-} ]]; then
-      [[ $ze =~ ^[a-z0-9]+(-[a-z0-9]+)*\.pdf$ ]] \
-        || fehler "$wo: English file '$ze' — nur Kleinbuchstaben, Ziffern, Bindestriche, .pdf"
-      [[ -f ${q%.de.pdf}.en.pdf && $q == *.de.pdf ]] \
-        || fehler "$wo: English file angegeben, aber ${q%.de.pdf}.en.pdf fehlt"
+      [[ $ze =~ ^[a-z0-9]+(-[a-z0-9]+)*\.$art$ ]] \
+        || fehler "$wo: English file '$ze' — nur Kleinbuchstaben, Ziffern, Bindestriche, .$art"
+      [[ $q == *.de.$art && -f ${q%.de.$art}.en.$art ]] \
+        || fehler "$wo: English file angegeben, aber ${q%.de.$art}.en.$art fehlt"
+      [[ $art == pdf ]] || git ls-files --error-unmatch -- "${q%.de.$art}.en.$art" >/dev/null 2>&1 \
+        || fehler "$wo: ${q%.de.$art}.en.$art ist nicht im Git"
+      [[ $ze != index.$art ]] || fehler "$wo: Zielname index.$art ist reserviert"
       if [[ -n ${gesehen[$ze]:-} ]]; then
         fehler "$wo: Zielname $ze doppelt (auch Zeile ${gesehen[$ze]})"
       fi
       gesehen[$ze]=$nr
     fi
-    [[ -n $rubrik ]] || fehler "$wo: Eintrag vor der ersten [Rubrik]"
-    if [[ $q == /* || $q =~ (^|/)\.\.?(/|$) || $q == *//* ]]; then
-      fehler "$wo: $q ist kein sauberer relativer Pfad"; continue
-    fi
-    [[ $q == *.pdf ]] || { fehler "$wo: $q ist kein PDF"; continue; }
-    [[ -f ${q%.pdf}.tex ]] || fehler "$wo: zu $q gibt es keine .tex — nur gebaute PDFs dürfen hinaus"
-    [[ $z =~ ^[a-z0-9]+(-[a-z0-9]+)*\.pdf$ ]] \
-      || fehler "$wo: Zielname '$z' — nur Kleinbuchstaben, Ziffern, Bindestriche, .pdf"
-    [[ $z != index.pdf ]] || fehler "$wo: Zielname index.pdf ist reserviert"
+    [[ $z =~ ^[a-z0-9]+(-[a-z0-9]+)*\.$art$ ]] \
+      || fehler "$wo: Zielname '$z' — nur Kleinbuchstaben, Ziffern, Bindestriche, .$art"
+    [[ $z != index.$art ]] || fehler "$wo: Zielname index.$art ist reserviert"
     if [[ -n ${gesehen[$z]:-} ]]; then
       fehler "$wo: Zielname $z doppelt (auch Zeile ${gesehen[$z]})"
     fi
     gesehen[$z]=$nr
-    quellen+=("$q") ziele+=("$z") titel+=("$t") titel_en+=("$te") ziele_en+=("${ze:-}") rubrik_je+=("$rubrik")
+    quellen+=("$q") ziele+=("$z") titel+=("$t") titel_en+=("$te") ziele_en+=("${ze:-}") rubrik_je+=("$rubrik") arten+=("$art")
   done <"$liste"
-  [[ ${#quellen[@]} -gt 0 ]] || fehler "$liste nennt kein einziges PDF"
+  [[ ${#quellen[@]} -gt 0 ]] || fehler "$liste nennt keine einzige Datei"
 }
 
 # --- gesperrte Wörter ---------------------------------------------------------------
@@ -151,6 +165,49 @@ pruefe_pdf() {
   fi
 }
 
+# --- eine HTML-Seite prüfen --------------------------------------------------------
+# Die Seiten werden von Datenschutzerklärungen gedeckt, die keine Drittanbieter zulassen.
+# Deshalb: keine Anfrage an einen fremden Server, und eine Content-Security-Policy, die
+# der Browser selbst durchsetzt. Braucht keine Sperrliste, läuft also auch bei site.
+pruefe_html_fremd() {
+  local q=$1 flach treffer csp
+  [[ -f $q ]] || { fehler "$q fehlt"; return; }
+  # Zeilenumbrüche weg, damit auch über mehrere Zeilen verteilte Tags gefunden werden.
+  flach=$(tr '\n\r\t' '   ' <"$q")
+  local fremd='(https?:|//)'
+  local m="\\b(src|srcset|poster|data|action|formaction|background|ping|manifest)\\s*=\\s*[\"']?\\s*$fremd"
+  m+="|<link\\b[^>]*\\bhref\\s*=\\s*[\"']?\\s*$fremd|<base\\b"
+  m+="|url\\(\\s*[\"']?\\s*$fremd|@import"
+  m+="|\\.(src|href)\\s*=\\s*[\"'\\x60]$fremd|\\bfrom\\s*[\"']$fremd"
+  m+="|\\b(fetch|sendBeacon|importScripts|import)\\s*\\(|\\bnew\\s+(XMLHttpRequest|WebSocket|EventSource|Worker|SharedWorker)\\b"
+  treffer=$(grep -oiP "$m" <<<"$flach" | sort -u | head -5 || true)
+  [[ -z $treffer ]] || fehler "$q, Anfrage an fremden Server möglich: $(tr '\n' ' ' <<<"$treffer")"
+  csp=$(grep -oiP '<meta\b[^>]*http-equiv\s*=\s*["\x27]?Content-Security-Policy[^>]*>' <<<"$flach" || true)
+  if [[ -z $csp ]]; then
+    fehler "$q: <meta http-equiv=\"Content-Security-Policy\" content=\"default-src 'none'; …\"> fehlt"
+  elif ! grep -qF "default-src 'none'" <<<"$csp" || grep -qiE "https?:|//|\*" <<<"$csp"; then
+    fehler "$q: Content-Security-Policy muss default-src 'none' setzen und darf keinen Server erlauben: $csp"
+  fi
+}
+
+pruefe_html() {
+  local q=$1 m treffer
+  m=$(muster)
+  pruefe_html_fremd "$q"
+  [[ -f $q ]] || return
+  treffer=$(grep -inwE "$m" "$q" || true)
+  while IFS= read -r zeile; do
+    [[ -n $zeile ]] && fehler "$q, Zeile ${zeile%%:*}: ${zeile#*:}"
+  done <<<"$treffer"
+  treffer=$(grep -noE "(/home/|/tmp/|/nix/store/|/run/user/|[A-Z]:\\\\Users|file:|sync/gh)[^ \"'<>]{0,60}" "$q" | head -5 || true)  # check_private: allow
+  [[ -z $treffer ]] || fehler "$q, lokaler Pfad: $(tr '\n' ' ' <<<"$treffer")"
+  if [[ -n $(git status --porcelain -- "$q" 2>/dev/null) ]]; then
+    echo "Hinweis: $q ist nicht committet — GitHub Pages veröffentlicht den committeten Stand." >&2
+  fi
+}
+
+pruefe() { if [[ $1 == *.html ]]; then pruefe_html "$1"; else pruefe_pdf "$1"; fi; }
+
 # --- index.html ---------------------------------------------------------------------
 html() { local s=$1; s=${s//&/&amp;}; s=${s//</&lt;}; s=${s//>/&gt;}; s=${s//\"/&quot;}; printf '%s' "$s"; }
 
@@ -168,14 +225,14 @@ groesse() {
 # Bis es englische Fassungen gibt, sind alle Blätter deutsch, und die englische Seite sagt das.
 schreibe_index() {
   local ziel=$1 sprache=$2 datei vor i r k s b stand
-  local t_titel t_lede t_sprache t_seite t_seiten t_lizenz t_quellen t_impressum t_datenschutz umschalter
+  local t_titel t_lede t_sprache t_seite t_seiten t_webseite t_lizenz t_quellen t_impressum t_datenschutz umschalter
   stand=$(date +%Y-%m-%d)
   if [[ $sprache == en ]]; then
     datei=$ziel/index.html vor=""
     t_titel="Mathematics – Basics"
     t_lede='Fact sheets, worksheets and flashcards for basic mathematics (<span lang="sw">hisabati ya msingi</span>) – for learners, parents and guardians, teachers and trainers. Everything is a PDF for A4, meant to be printed.</p>
 <p class="hinweis">The sheets are in English with the key terms in Kiswahili (in brackets, not yet checked by a native speaker). The German originals are under DE.'
-    t_sprache="German" t_seite="page" t_seiten="pages"
+    t_sprache="German" t_seite="page" t_seiten="pages" t_webseite="web page"
     t_lizenz="© 2026 Axel Ramge. All files are licensed under <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)</a>: copy, adapt and translate freely, with attribution and under the same licence. Set in Latin Modern. Updated $stand."
     t_quellen="Sources" t_impressum="Imprint (German)" t_datenschutz="Privacy (German)"
     umschalter='<span aria-current="page">EN</span> · <a href="de/" hreflang="de" lang="de">DE</a>'
@@ -184,7 +241,7 @@ schreibe_index() {
     datei=$ziel/de/index.html vor="../"
     t_titel="Mathematik – Grundlagen"
     t_lede="Merkblätter, Übungsblätter und Lernkarten zur Grundlagenmathematik – für Schüler, Eltern und Lehrer. Alles als PDF für A4, zum Ausdrucken gedacht."
-    t_sprache="deutsch" t_seite="Seite" t_seiten="Seiten"
+    t_sprache="deutsch" t_seite="Seite" t_seiten="Seiten" t_webseite="Webseite"
     t_lizenz="© 2026 Axel Ramge. Alle Dateien stehen unter der Lizenz <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.de\">Creative Commons Namensnennung – Weitergabe unter gleichen Bedingungen 4.0 (CC BY-SA 4.0)</a>: kopieren, bearbeiten und übersetzen erlaubt, mit Namensnennung und unter derselben Lizenz. Gesetzt in Latin Modern. Stand: $(date +%d.%m.%Y)."
     t_quellen="Quellen" t_impressum="Impressum" t_datenschutz="Datenschutz"
     umschalter='<a href="../" hreflang="en" lang="en">EN</a> · <span aria-current="page">DE</span>'
@@ -241,7 +298,7 @@ KOPF
       printf '<ul>\n'
       for ((i = 0; i < ${#quellen[@]}; i++)); do
         [[ ${rubrik_je[i]} == "${rubriken[r]}" ]] || continue
-        local tt=${titel[i]} lang_attr="" datei_i=${ziele[i]} sprache_i=$t_sprache
+        local tt=${titel[i]} lang_attr="" datei_i=${ziele[i]} sprache_i=$t_sprache art_i=${arten[i]}
         if [[ $sprache == en ]]; then
           tt=${titel_en[i]}
           if [[ -n ${ziele_en[i]} ]]; then
@@ -250,8 +307,13 @@ KOPF
             lang_attr=' hreflang="de"'
           fi
         fi
-        s=$(pdfinfo "$ziel/$datei_i" | awk '/^Pages:/{print $2}')
         b=$(stat -c %s "$ziel/$datei_i")
+        if [[ $art_i == html ]]; then
+          printf '  <li><a href="%s%s"%s>%s</a> <span class="datei">%s, %s</span></li>\n' \
+            "$vor" "$datei_i" "$lang_attr" "$(html "$tt")" "$t_webseite" "$sprache_i"
+          continue
+        fi
+        s=$(pdfinfo "$ziel/$datei_i" | awk '/^Pages:/{print $2}')
         k="$s $t_seite"; ((s == 1)) || k="$s $t_seiten"
         printf '  <li><a href="%s%s"%s>%s</a> <span class="datei">PDF, %s, %s, %s</span></li>\n' \
           "$vor" "$datei_i" "$lang_attr" "$(html "$tt")" "$sprache_i" "$k" "$(groesse "$b")"
@@ -285,15 +347,15 @@ if ((fehlerzahl > 0)); then
   echo "Abbruch: $fehlerzahl Fehler in $liste." >&2; exit 1
 fi
 if [[ $befehl == validate ]]; then
-  echo "Freigabeliste in Ordnung: ${#quellen[@]} PDFs in ${#rubriken[@]} Rubriken."
+  echo "Freigabeliste in Ordnung: ${#quellen[@]} Dateien in ${#rubriken[@]} Rubriken."
   exit 0
 fi
 
-# check und stage prüfen beide jedes PDF — stage nie ohne Prüfung.
+# check und stage prüfen beide jede Datei — stage nie ohne Prüfung.
 if [[ $befehl != site ]]; then
   for ((i = 0; i < ${#quellen[@]}; i++)); do
-    pruefe_pdf "${quellen[i]}"
-    [[ -z ${ziele_en[i]} ]] || pruefe_pdf "${quellen[i]%.de.pdf}.en.pdf"
+    pruefe "${quellen[i]}"
+    [[ -z ${ziele_en[i]} ]] || pruefe "${quellen[i]%.de.${arten[i]}}.en.${arten[i]}"
   done
   if ((fehlerzahl > 0)); then
     echo "Abbruch: $fehlerzahl Fund(e). Nichts veröffentlicht." >&2; exit 1
@@ -303,6 +365,10 @@ if [[ $befehl != site ]]; then
 else
   for ((i = 0; i < ${#quellen[@]}; i++)); do
     [[ -f ${quellen[i]} ]] || fehler "${quellen[i]} fehlt — erst bauen und committen"
+    if [[ ${arten[i]} == html ]]; then
+      pruefe_html_fremd "${quellen[i]}"
+      [[ -z ${ziele_en[i]} ]] || pruefe_html_fremd "${quellen[i]%.de.html}.en.html"
+    fi
   done
   ((fehlerzahl == 0)) || exit 1
 fi
@@ -313,8 +379,8 @@ rm -rf -- "$ziel"
 mkdir -p -- "$ziel"
 for ((i = 0; i < ${#quellen[@]}; i++)); do
   cp -- "${quellen[i]}" "$ziel/${ziele[i]}"
-  [[ -z ${ziele_en[i]} ]] || cp -- "${quellen[i]%.de.pdf}.en.pdf" "$ziel/${ziele_en[i]}"
+  [[ -z ${ziele_en[i]} ]] || cp -- "${quellen[i]%.de.${arten[i]}}.en.${arten[i]}" "$ziel/${ziele_en[i]}"
 done
 schreibe_index "$ziel" en
 schreibe_index "$ziel" de
-echo "Bereitgestellt in $ziel/: ${#quellen[@]} PDFs, index.html (en) und de/index.html."
+echo "Bereitgestellt in $ziel/: ${#quellen[@]} Einträge, index.html (en) und de/index.html."
