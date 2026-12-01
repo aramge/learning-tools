@@ -2,6 +2,7 @@
 <html lang="de">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -28,7 +29,7 @@
     padding-inline: max(16px, env(safe-area-inset-left)) max(16px, env(safe-area-inset-right));
     background: radial-gradient(circle at 50% 0%, #1d2026, #0d0e11 70%);
     color: #d7dbe2;
-    font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    font-family: "Latin Modern Roman", "CMU Serif", serif;
     -webkit-user-select: none;
     user-select: none;
     -webkit-touch-callout: none;
@@ -107,10 +108,18 @@
     #deck.rolling .key { animation: none; }
   }
 
+  footer {
+    margin-top: 20px;
+    font-size: 0.85rem;
+    color: #8a909b;
+  }
+  footer a { color: inherit; }
+  footer a:hover, footer a:focus-visible { color: #d7dbe2; }
 </style>
 </head>
 <body>
   <div id="deck"></div>
+  <footer><a href="de/">Übersicht</a> · <a href="https://www.ramge-pm.de/impressum.html">Impressum</a> · <a href="https://www.ramge-pm.de/datenschutz.html">Datenschutz</a></footer>
 <script>
 "use strict";
 /**
