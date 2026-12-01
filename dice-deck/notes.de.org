@@ -4,7 +4,8 @@
 Eine Webseite mit 15 Würfeln im Stream-Deck-Layout: anklicken, Ergebnis ablesen. Gedacht
 für Zufallsexperimente im Unterricht, wenn keine echten Würfel zur Hand sind.
 
-Eigenständig, ohne Abhängigkeiten — =dice-deck.de.html= im Browser öffnen genügt. Die
+Eigenständig, ohne Abhängigkeiten — =dice-deck.de.html= im Browser öffnen genügt. Englisch:
+=dice-deck.en.html=. Die
 TypeScript-Quelle und die Build-Konfiguration wurden bewusst wieder entfernt (Commit
 =6821d61=); die Seite steht für sich.
 
@@ -13,3 +14,17 @@ TypeScript-Quelle und die Build-Konfiguration wurden bewusst wieder entfernt (Co
 Echtes Material zum Anfassen liegt in
 [[file:../letter-tiles/notes.de.org][aids/letter-tiles]] — wo es geht, ist
 das dem Bildschirm vorzuziehen.
+
+* Veröffentlicht
+
+Unter https://math.ngarumavtc.org/wuerfeldeck.html (deutsch) und
+https://math.ngarumavtc.org/dice-deck.html (englisch), Rubrik „Hilfsmittel“ in
+=www/release.list=. Die Seite lädt nichts von fremden Servern; die Content-Security-Policy
+im Kopf (=default-src 'none'=) lässt der Browser auch nichts laden. =scripts/publish.sh=
+prüft beides. Schrift: Latin Modern, falls auf dem Gerät installiert — die Seite zeigt
+aber ohnehin keinen sichtbaren Text.
+
+* Herkunft
+
+Aus dem privaten Nachhilfe-Repo (nicht öffentlich) übernommen am 29.11.2026 (=d6aa60e=).
+Freigabe für die Website, englische Fassung und Content-Security-Policy am 01.12.2026.
