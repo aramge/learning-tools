@@ -3,7 +3,7 @@
 
   python3 flashcards/cut_out.py
 
-Je Sprache (de, en, sw): liest jedes Faltblatt basics/*/flashcards-*.<sprache>.tex, nimmt
+Je Sprache (de, sw): liest jedes Faltblatt basics/*/flashcards-*.<sprache>.tex, nimmt
 jede Karte der Klassen G bis 6 (mit 5* und 6*) wörtlich und schreibt sie, je mit ihrem
 Merkblatt, nach flashcards/cut-out/flashcards-cut-out.<sprache>.tex; die Lehrerkarten
 (Klasse L) ebenso nach teacher-cards-cut-out.<sprache>.tex daneben. Das Layout steht in
@@ -37,18 +37,6 @@ SPRACHEN = {
         },
         "ordner_fuer_blatt": {"flashcards-terms.de.tex": "order-of-operations"},
         "titel_ohne_merkblatt": {"learning": "Wie Lernen funktioniert"},
-    },
-    "en": {
-        "art": ("Flashcards", "Teacher cards"),
-        "sammelblatt": "flashcards-basics.en.tex",
-        "ordner_fuer_thema": {
-            "Converting units": "unit-conversion",
-            "Column addition and subtraction": "column-addition-subtraction",
-            "Long multiplication": "long-multiplication",
-            "Long division": "long-division",
-        },
-        "ordner_fuer_blatt": {"flashcards-terms.en.tex": "order-of-operations"},
-        "titel_ohne_merkblatt": {"learning": "How Learning Works"},
     },
     "sw": {
         "art": ("Kadi za kujifunzia", "Kadi za walimu"),
