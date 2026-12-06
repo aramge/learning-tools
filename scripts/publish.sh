@@ -218,6 +218,40 @@ pruefe_html() {
 pruefe() { if [[ $1 == *.html ]]; then pruefe_html "$1"; else pruefe_pdf "$1"; fi; }
 
 # --- index.html ---------------------------------------------------------------------
+# Am Ende der Startseiten: der Lernkasten aus dem Nachbar-Repo NgarumaVTC/lernkasten. Seine
+# PDFs liegen dort im Git und werden direkt von GitHub verlinkt, nicht hierher kopiert.
+lernkasten() {
+  local gh=https://github.com/NgarumaVTC/lernkasten
+  local raw=$gh/raw/main
+  if [[ $1 == en ]]; then
+    cat <<LK
+
+<h2>Learning box</h2>
+<p class="rubrik">A Leitner box for A7 flashcards, built from corrugated cardboard and glued with white glue. Cards you know move on and come back less often; cards you do not know go back to the first compartment.</p>
+<ul>
+  <li><a href="$raw/build/montage.pdf">Assembly instructions with cutting list</a> <span class="datei">PDF, English, Kiswahili and German</span></li>
+  <li><a href="$raw/build/lernkasten_anleitung.pdf" hreflang="de">How to learn with the learning box</a> <span class="datei">PDF, German</span></li>
+  <li><a href="$raw/karten/build/leitner.sw.pdf" hreflang="sw">Flashcards for the learning box, to cut out</a> <span class="datei">PDF, Kiswahili and English</span></li>
+  <li><a href="$raw/karten/build/blanko.pdf">Blank flashcards, to cut out</a> <span class="datei">PDF</span></li>
+  <li><a href="$gh">Everything about the learning box</a> <span class="datei">GitHub: drawings, cutting jig, sources</span></li>
+</ul>
+LK
+  else
+    cat <<LK
+
+<h2>Lernkasten</h2>
+<p class="rubrik">Ein Leitner-Kasten für Karteikarten DIN A7, aus Wellpappe, mit Weißleim geklebt. Gewusste Karten wandern weiter und kommen seltener dran, nicht gewusste zurück ins erste Fach.</p>
+<ul>
+  <li><a href="$raw/build/montage.pdf">Montageanleitung mit Zuschnittliste</a> <span class="datei">PDF, englisch, Kiswahili und deutsch</span></li>
+  <li><a href="$raw/build/lernkasten_anleitung.pdf">So lernst du mit dem Lernkasten</a> <span class="datei">PDF, deutsch</span></li>
+  <li><a href="$raw/karten/build/leitner.pdf">Lernkarten zum Lernkasten, zum Ausschneiden</a> <span class="datei">PDF, deutsch</span></li>
+  <li><a href="$raw/karten/build/blanko.pdf">Leere Karteikarten zum Ausschneiden</a> <span class="datei">PDF</span></li>
+  <li><a href="$gh" hreflang="de">Alles zum Lernkasten</a> <span class="datei">GitHub: Zeichnungen, Schneidlade, Quellen</span></li>
+</ul>
+LK
+  fi
+}
+
 html() { local s=$1; s=${s//&/&amp;}; s=${s//</&lt;}; s=${s//>/&gt;}; s=${s//\"/&quot;}; printf '%s' "$s"; }
 
 groesse() {
@@ -333,6 +367,7 @@ KOPF
       done
       printf '</ul>\n'
     done
+    lernkasten "$sprache"
     cat <<FUSS
 
 <p class="stand">$t_lizenz</p>

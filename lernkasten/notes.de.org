@@ -20,6 +20,13 @@ Montageanleitung im Repo [[https://github.com/NgarumaVTC/lernkasten][NgarumaVTC/
 (=build/montage.pdf=, =build/zuschnitt.pdf=). Jede Schülerin soll ihn in einer
 Sonderstunde für sich allein selbst basteln (geplant 14.11.2026, am 19.11.2026 von
 „gemeinsam“ auf „je für sich“ geändert).
+* Auf der Website
+Seit 06.12.2026 stehen am Ende beider Startseiten von math.ngarumavtc.org Links ins Repo
+NgarumaVTC/lernkasten: =montage.pdf=, die Lernanleitung, die Leitner-Karten (englische
+Seite: =leitner.sw.pdf=, deutsche: =leitner.pdf=), Blankokarten und das Repo selbst. Die
+PDFs werden direkt von GitHub verlinkt, nicht kopiert; der Block steht in
+=scripts/publish.sh= (=lernkasten=), nicht in =www/release.list=, weil die Liste nur
+Dateien dieses Repos kennt. Die Lernanleitung gibt es nur deutsch.
 * TODO Anki als Ergänzung prüfen, nicht als Ersatz
 
 * Bau mit Schülerinnen
