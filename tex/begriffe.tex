@@ -37,14 +37,17 @@
 % --- Wortschatz eines Kapitels ----------------------------------------------------
 %   \wortschatz{fraction, numerator, denominator}
 % Kasten oben auf dem Merkblatt: die Wörter des Kapitels, bevor die Erklärung beginnt.
+% Drei Paare je Zeile, damit der Kasten ein einseitiges Merkblatt nicht auf zwei Seiten treibt.
 \newcommand{\wortpaar}[2]{\textbf{#1}\enspace{\color{grauton}#2}}
 \newcommand{\wortschatz}[1]{%
   \par\vspace{2mm}%
   \noindent\fcolorbox{akzent}{akzent!6}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
     {\color{akzent}\small\bfseries Maneno ya sura hii}\enspace
     {\footnotesize\color{grauton}Words in this chapter}\par\vspace{1mm}
-    \small\renewcommand{\arraystretch}{1.15}%
-    \begin{tabular}{@{}p{0.48\linewidth}p{0.48\linewidth}@{}}
+    \footnotesize\renewcommand{\arraystretch}{1.1}\setlength{\tabcolsep}{1.5mm}%
+    \begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.325\linewidth}
+                      >{\raggedright\arraybackslash}p{0.325\linewidth}
+                      >{\raggedright\arraybackslash}p{0.325\linewidth}@{}}
       \directlua{begriffe.vocab("\luaescapestring{#1}")}
     \end{tabular}
   \end{minipage}}\par\vspace{1mm}}

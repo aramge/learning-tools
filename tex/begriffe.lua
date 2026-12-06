@@ -83,13 +83,18 @@ end
 -- Nur ein Feld eines Begriffs, etwa für eine Wiederholung im selben Absatz.
 function M.field(id, f, upper) out(cap(get(id)[f], upper)) end
 
--- Wortschatz eines Kapitels: Paare Kiswahili – English, zwei je Zeile.
+-- Wortschatz eines Kapitels: Paare Kiswahili – English, drei je Zeile.
 function M.vocab(list)
   local t = ids(list)
-  for i = 1, #t, 2 do
-    local a, b = get(t[i]), t[i + 1] and get(t[i + 1])
-    out("\\wortpaar{" .. a.sw .. "}{" .. a.en .. "} & ")
-    if b then out("\\wortpaar{" .. b.sw .. "}{" .. b.en .. "}") end
+  for i = 1, #t, 3 do
+    for k = 0, 2 do
+      local id = t[i + k]
+      if k > 0 then out(" & ") end
+      if id then
+        local r = get(id)
+        out("\\wortpaar{" .. r.sw .. "}{" .. r.en .. "}")
+      end
+    end
     out("\\\\")
   end
 end
