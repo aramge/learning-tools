@@ -33,6 +33,9 @@
 \newcommand{\Begriff}[1]{\directlua{begriffe.term("\luaescapestring{#1}", true)}}
 \newcommand{\Neno}[1]{\directlua{begriffe.field("\luaescapestring{#1}", "sw", true)}}
 \newcommand{\eng}[1]{\directlua{begriffe.field("\luaescapestring{#1}", "en")}}
+% Stufe 2 auf vollen Blättern: Kiswahili klein in Klammern hinter dem englischen Wort, wie
+% \sw, aber aus der Begriffsliste. Spart die Zeile der \wortleiste.
+\newcommand{\swneno}[1]{\sw{\neno{#1}}}
 
 % --- Wortschatz eines Kapitels ----------------------------------------------------
 %   \wortschatz{fraction, numerator, denominator}
@@ -58,10 +61,16 @@
 \newcommand{\wortleistenpaar}[2]{\mbox{#1 = \textit{#2}}}
 % \hskip statt \enspace: \enspace ist ein Kern, an dem die Zeile nicht umbrechen kann.
 \newcommand{\wortleistentrenner}{\hskip 0.5em\textperiodcentered\hskip 0.5em plus 0.5em\relax}
-% Auf einem Arbeitsblatt so breit wie die Aufgabenspalte, sonst läuft sie über den Knick.
+% Auf einem Arbeitsblatt höchstens so breit wie die Aufgabenspalte, sonst läuft sie über
+% den Knick. Darf auch als letzte Zeile in einem \merkkasten stehen; das spart auf vollen
+% Blättern eine Zeile.
+\newlength{\wortleistenbreite}
 \newcommand{\wortleiste}[1]{%
   \par\vspace{1mm}%
-  \parbox{\ifdefined\aufgabenbreite\aufgabenbreite\else\linewidth\fi}{%
+  \setlength{\wortleistenbreite}{\linewidth}%
+  \ifdefined\aufgabenbreite\ifdim\aufgabenbreite<\linewidth
+    \setlength{\wortleistenbreite}{\aufgabenbreite}\fi\fi
+  \parbox{\wortleistenbreite}{%
     \footnotesize\color{grauton}\raggedright
     \mbox{\color{akzent}\bfseries Maneno:}\enspace
     \directlua{begriffe.strip("\luaescapestring{#1}")}}\par\vspace{1mm}}

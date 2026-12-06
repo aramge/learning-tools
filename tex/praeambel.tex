@@ -33,8 +33,11 @@
 \fi
 \ifnum\blattsprache=1 \englischtrue\fi
 \ifnum\blattsprache=2 \swahilitrue\fi
+% Swahili-Blätter laden British mit: babel hat für Swahili keine Trennmuster, englischer
+% Aufgabentext (Übungen Stufe 2 und 3) braucht sie aber. Dort steht nach \begin{document}
+% \selectlanguage{british}; die festen Texte (\txt) bleiben trotzdem Kiswahili.
 \ifswahili
-  \usepackage[swahili]{babel}
+  \usepackage[british,swahili]{babel}
 \else\ifenglisch
   \usepackage[british]{babel}
 \else
