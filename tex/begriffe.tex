@@ -1,0 +1,98 @@
+% Begriffsliste Kiswahili · English · Deutsch. Quelle ist allein
+% basics/glossary/glossary.tsv (dazu topics.tsv für die Themen); gelesen von
+% lib/begriffe.lua. Kein Fachwort wird von Hand ein zweites Mal geschrieben.
+%
+%   \input{begriffe}        nach praeambel; braucht lualatex, longtable und array
+%   \begriff{denominator}   im Text: Kiswahili, dahinter klein das englische Wort
+%   \begriffstabelle        die ganze Liste nach Themen: Kiswahili | Zeichen | English | Deutsch
+%   \prueftabelle           Prüfliste für die Swahili-Lehrkraft (Querformat)
+%   \begriffstatus          ein Satz auf Kiswahili: geprüft oder noch nicht
+%
+% Die Lua-Datei sucht basics/glossary/ vom Ordner des Blattes aus bis zu sechs Ebenen
+% aufwärts und meldet die Dateien latexmk als Eingabe, damit eine geänderte Liste die
+% Blätter neu baut.
+\ifdefined\directlua\else
+  \errmessage{begriffe.tex braucht lualatex}
+\fi
+\directlua{begriffe = dofile(kpse.find_file("begriffe.lua", "tex"))}
+
+\providecolor{akzent}{HTML}{1F5F8B}
+\providecolor{grauton}{HTML}{6B7280}
+\providecolor{linie}{HTML}{C9CED6}
+
+% --- im Text --------------------------------------------------------------------
+\newcommand{\begriffsatz}[2]{#1\nobreak\hspace{0.3em}{\color{grauton}\footnotesize
+  \hyphenpenalty=10000(\textit{#2})}}
+\newcommand{\begriff}[1]{\directlua{begriffe.term("\luaescapestring{#1}")}}
+
+% --- Linien ---------------------------------------------------------------------
+% Linien zwischen den Zeilen nur als \hline mit \arrayrulecolor (colortbl; setzt in einer
+% Tabelle selbst \noalign, darf also nicht in eines). Ein
+% \noalign{\color…\hrule} kann longtable den Seitenumbruch nehmen: dann landet die
+% ganze Tabelle als ein Block hinter dem Seitenende („Overfull \vbox“).
+\newcommand{\begriffslinie}{\arrayrulecolor{linie}\hline}
+\newcommand{\themenlinie}{\arrayrulecolor{akzent}\hline}
+
+% Eine p-Zelle, die mit \color beginnt, rutscht eine Zeile tiefer: der Farbbefehl steht
+% dann vor dem ersten Kasten der Zelle. Darum \leavevmode davor.
+
+% --- Schülerliste ---------------------------------------------------------------
+% Spalten 48 + 34 + 46 + 34 mm, dazu 3 × 2 × 1,5 mm Abstand: 171 mm.
+\newcommand{\begriffthema}[3]{%
+  \noalign{\vskip 3mm}%
+  \multicolumn{4}{@{}l@{}}{{\color{akzent}\large\bfseries #1}\hspace{3mm}%
+    {\small\color{grauton}#2\enspace\textperiodcentered\enspace #3}}\\*%
+  \themenlinie}
+\newcommand{\begriffzeile}[4]{#1 & #2 & #3 & \leavevmode{\color{grauton}#4}\\
+  \begriffslinie}
+\newcommand{\begriffstabelle}{%
+  \begingroup
+  \setlength{\tabcolsep}{1.5mm}\renewcommand{\arraystretch}{1.2}%
+  \begin{longtable}{@{}>{\raggedright\arraybackslash\bfseries}p{48mm}
+                      >{\centering\arraybackslash}p{34mm}
+                      >{\raggedright\arraybackslash}p{46mm}
+                      >{\raggedright\arraybackslash\small}p{34mm}@{}}
+    \leavevmode{\small\color{grauton}Kiswahili} & &
+      \leavevmode{\small\color{grauton}English} & \leavevmode{\color{grauton}Deutsch}\\
+    \endhead
+    \directlua{begriffe.table()}
+  \end{longtable}
+  \endgroup}
+
+% --- Prüfliste ------------------------------------------------------------------
+% Querformat: 7 + 30 + 44 + 52 + 22 + 48 + 56 mm, dazu 6 × 2 × 1,5 mm: 277 mm.
+% Jede Zeile 8 mm hoch, damit Platz zum Schreiben bleibt.
+\newcommand{\pruefstrut}{\rule[-2mm]{0pt}{8mm}}
+\newcommand{\prueftheme}[3]{%
+  \leavevmode{\color{grauton}#1} & & \leavevmode{\color{akzent}\bfseries #2}
+    & \leavevmode{\color{akzent}\bfseries #3} & & & \pruefstrut\\
+  \themenlinie}
+\newcommand{\pruefzeile}[7]{%
+  \leavevmode{\color{grauton}#1} & #2 & #3 & \bfseries #4 & #5 & #6 &
+  \ifx\relax#7\relax\pruefstrut\else\pruefstrut{\color{grauton}imekaguliwa #7}\fi\\
+  \begriffslinie}
+\newcommand{\prueftabelle}{%
+  \begingroup
+  \setlength{\tabcolsep}{1.5mm}\renewcommand{\arraystretch}{1.0}%
+  \begin{longtable}{@{}>{\raggedleft\arraybackslash}p{7mm}
+                      >{\centering\arraybackslash}p{30mm}
+                      >{\raggedright\arraybackslash}p{44mm}
+                      >{\raggedright\arraybackslash}p{52mm}
+                      >{\raggedright\arraybackslash\footnotesize}p{22mm}
+                      >{\raggedright\arraybackslash\footnotesize}p{48mm}
+                      >{\raggedright\arraybackslash\footnotesize}p{56mm}@{}}
+    \small Nr & & \small\bfseries English & \small\bfseries Kiswahili &
+      \small Chanzo / source & \small Maelezo / note & \small\bfseries Marekebisho / correction\\
+    \themenlinie
+    \endhead
+    \directlua{begriffe.review()}
+  \end{longtable}
+  \endgroup}
+
+% --- Status ---------------------------------------------------------------------
+\newcommand{\begriffstatus}{%
+  \ifnum\directlua{tex.sprint(begriffe.unchecked())}>0
+    Maneno ya Kiswahili bado hayajakaguliwa na mzungumzaji wa Kiswahili.%
+  \else
+    Maneno ya Kiswahili yamekaguliwa na mwalimu wa Kiswahili.%
+  \fi}
