@@ -3,7 +3,7 @@
 
   python3 flashcards/cut_out.py
 
-Je Sprache (de, en): liest jedes Faltblatt basics/*/flashcards-*.<sprache>.tex, nimmt
+Je Sprache (de, en, sw): liest jedes Faltblatt basics/*/flashcards-*.<sprache>.tex, nimmt
 jede Karte der Klassen G bis 6 (mit 5* und 6*) wörtlich und schreibt sie, je mit ihrem
 Merkblatt, nach flashcards/cut-out/flashcards-cut-out.<sprache>.tex; die Lehrerkarten
 (Klasse L) ebenso nach teacher-cards-cut-out.<sprache>.tex daneben. Das Layout steht in
@@ -50,10 +50,23 @@ SPRACHEN = {
         "ordner_fuer_blatt": {"flashcards-terms.en.tex": "order-of-operations"},
         "titel_ohne_merkblatt": {"learning": "How Learning Works"},
     },
+    "sw": {
+        "art": ("Kadi za kujifunzia", "Kadi za walimu"),
+        "sammelblatt": "flashcards-basics.sw.tex",
+        "ordner_fuer_thema": {
+            "Kubadilisha vipimo": "unit-conversion",
+            "Kujumlisha na kutoa kwa safu": "column-addition-subtraction",
+            "Kuzidisha kwa safu": "long-multiplication",
+            "Kugawanya kwa njia ndefu": "long-division",
+        },
+        "ordner_fuer_blatt": {"flashcards-terms.sw.tex": "order-of-operations"},
+        "titel_ohne_merkblatt": {"learning": "Jinsi kujifunza kunavyofanya kazi"},
+    },
 }
 
-# Präambelzeilen des Faltblatts, die zum Faltblatt-Layout gehören.
-NICHT_UEBERNEHMEN = re.compile(r"\s*\\(kartenluft|renewcommand\{\\arraystretch\})")
+# Präambelzeilen des Faltblatts, die zum Faltblatt-Layout gehören, und die Begriffsliste,
+# die jedes Swahili-Faltblatt lädt: Sie kommt einmal in den Kopf.
+NICHT_UEBERNEHMEN = re.compile(r"\s*\\(kartenluft|renewcommand\{\\arraystretch\}|input\{begriffe\})")
 
 
 def merkblatt_titel(ordner, sprache):
@@ -138,6 +151,7 @@ def schreiben(ziel, klassen, art, sprache):
         "\\documentclass[11pt]{article}\n"
         "\\input{praeambel}\n"
         "\\input{karteikarten}\n"
+        + ("\\usepackage{longtable}\n\\input{begriffe}\n" if sprache == "sw" else "")
         + "\n".join(praeambeln) + "\n\n"
         "\\begin{document}\n"
         + "\n".join(teile) + "\n\n"

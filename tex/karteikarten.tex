@@ -11,6 +11,7 @@
 %   \merkblatt{Titel}                    Merkblatt für die folgenden Karten
 %   \karte{K0001}{6}{Frage}{Antwort}     eine Karte, dieselbe Form wie in lernkarten.tex
 %   \zusatz{Text}                        Zusatzinformation in einer Antwort
+%   \sema{Sentence}                     englischer Satz zum Laut-Sagen (Swahili-Karten)
 %   \thema, \kartenluft                  tun hier nichts; nur damit Quellen übersetzen
 %
 % Eine Karte, deren Frage oder Antwort nicht auf die Karte passt, wird nicht gestaucht;
@@ -52,6 +53,10 @@
 
 \newcommand{\zusatz}[1]{\par\vspace{0.8mm}%
   {\color{zusatzton}{\color{akzent}\footnotesize\bfseries \txt{Zusatz:}{Note:}{Kumbuka:}}\enspace #1}}
+
+% Swahili-Karten: ein englischer Satz zum Laut-Sagen, wie in lernkarten.tex.
+\newcommand{\sema}[1]{\par\vspace{0.8mm}%
+  {{\color{akzent}\footnotesize\bfseries \txt{Sag:}{Say:}{Sema:}}\enspace\textit{#1}}}
 
 \newcounter{kartenplatz}
 \newsavebox{\kartenmass}
