@@ -38,12 +38,19 @@ fehlerzahl=0
 
 # --- Liste einlesen und Pfade prüfen ------------------------------------------------
 # Ergebnis: Felder je Eintrag in parallelen Arrays, Rubriken in Reihenfolge.
-quellen=() ziele=() titel=() titel_en=() ziele_en=() rubrik_je=() arten=()
+quellen=() ziele=() titel=() titel_en=() ziele_en=() quellen_en=() rubrik_je=() arten=()
 rubriken=() rubriken_en=() beschreibungen=() beschreibungen_en=()
+
+# Datei für die englische Seite zu einer deutschen Quelle: die Fassung für Tanzania
+# (….sw.*, Kiswahili mit englischen Fachwörtern), sonst die englische (….en.*).
+fassung_en() {
+  local q=$1 art=$2 b=${1%.de.$2}
+  if [[ -f $b.sw.$art ]]; then printf '%s' "$b.sw.$art"; else printf '%s' "$b.en.$art"; fi
+}
 
 lies_liste() {
   [[ -f $liste ]] || { echo "FEHLER: $liste fehlt" >&2; exit 1; }
-  local nr=0 zeile rubrik="" q z t te ze rest art
+  local nr=0 zeile rubrik="" q z t te ze rest art qe
   declare -A gesehen=()
   while IFS= read -r zeile || [[ -n $zeile ]]; do
     nr=$((nr + 1))
@@ -78,13 +85,15 @@ lies_liste() {
           || fehler "$wo: $q ist nicht im Git — nur committete HTML-Seiten dürfen hinaus" ;;
       *) fehler "$wo: $q ist weder PDF noch HTML"; continue ;;
     esac
+    qe=""
     if [[ -n ${ze:-} ]]; then
       [[ $ze =~ ^[a-z0-9]+(-[a-z0-9]+)*\.$art$ ]] \
         || fehler "$wo: English file '$ze' — nur Kleinbuchstaben, Ziffern, Bindestriche, .$art"
-      [[ $q == *.de.$art && -f ${q%.de.$art}.en.$art ]] \
-        || fehler "$wo: English file angegeben, aber ${q%.de.$art}.en.$art fehlt"
-      [[ $art == pdf ]] || git ls-files --error-unmatch -- "${q%.de.$art}.en.$art" >/dev/null 2>&1 \
-        || fehler "$wo: ${q%.de.$art}.en.$art ist nicht im Git"
+      qe=$(fassung_en "$q" "$art")
+      [[ $q == *.de.$art && -f $qe ]] \
+        || fehler "$wo: English file angegeben, aber weder ….sw.$art noch ….en.$art neben $q"
+      [[ $art == pdf ]] || git ls-files --error-unmatch -- "$qe" >/dev/null 2>&1 \
+        || fehler "$wo: $qe ist nicht im Git"
       [[ $ze != index.$art ]] || fehler "$wo: Zielname index.$art ist reserviert"
       if [[ -n ${gesehen[$ze]:-} ]]; then
         fehler "$wo: Zielname $ze doppelt (auch Zeile ${gesehen[$ze]})"
@@ -98,7 +107,7 @@ lies_liste() {
       fehler "$wo: Zielname $z doppelt (auch Zeile ${gesehen[$z]})"
     fi
     gesehen[$z]=$nr
-    quellen+=("$q") ziele+=("$z") titel+=("$t") titel_en+=("$te") ziele_en+=("${ze:-}") rubrik_je+=("$rubrik") arten+=("$art")
+    quellen+=("$q") ziele+=("$z") titel+=("$t") titel_en+=("$te") ziele_en+=("${ze:-}") quellen_en+=("$qe") rubrik_je+=("$rubrik") arten+=("$art")
   done <"$liste"
   [[ ${#quellen[@]} -gt 0 ]] || fehler "$liste nennt keine einzige Datei"
 }
@@ -222,7 +231,8 @@ groesse() {
 
 # Startseiten: englisch unter <ziel>/index.html, deutsch unter <ziel>/de/index.html.
 # Die PDFs liegen einmal im Wurzelordner; die deutsche Seite verweist mit ../ darauf.
-# Bis es englische Fassungen gibt, sind alle Blätter deutsch, und die englische Seite sagt das.
+# Die englische Seite verlinkt die Fassung für Tanzania (Kiswahili mit englischen
+# Fachwörtern), wo es eine gibt, sonst die englische, sonst die deutsche.
 schreibe_index() {
   local ziel=$1 sprache=$2 datei vor i r k s b stand
   local t_titel t_lede t_sprache t_seite t_seiten t_webseite t_lizenz t_quellen t_impressum t_datenschutz umschalter
@@ -231,7 +241,7 @@ schreibe_index() {
     datei=$ziel/index.html vor=""
     t_titel="Mathematics – Basics"
     t_lede='Fact sheets, worksheets and flashcards for basic mathematics (<span lang="sw">hisabati ya msingi</span>) – for learners, parents and guardians, teachers and trainers. Everything is a PDF for A4, meant to be printed.</p>
-<p class="hinweis">The sheets are in English with the key terms in Kiswahili (in brackets, not yet checked by a native speaker). The German originals are under DE.'
+<p class="hinweis">The sheets for learners are in Kiswahili with the English terms beside them, because the exams are in English; the exercises lead step by step to exam English. The Kiswahili is not yet checked by a native speaker. The guide for parents and guardians is in English. The German originals are under DE.'
     t_sprache="German" t_seite="page" t_seiten="pages" t_webseite="web page"
     t_lizenz="© 2026 Axel Ramge. All files are licensed under <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)</a>: copy, adapt and translate freely, with attribution and under the same licence. Set in Latin Modern. Updated $stand."
     t_quellen="Sources" t_impressum="Imprint (German)" t_datenschutz="Privacy (German)"
@@ -303,6 +313,9 @@ KOPF
           tt=${titel_en[i]}
           if [[ -n ${ziele_en[i]} ]]; then
             datei_i=${ziele_en[i]} sprache_i="English"
+            if [[ ${quellen_en[i]} == *.sw.* ]]; then
+              sprache_i="Kiswahili and English" lang_attr=' hreflang="sw"'
+            fi
           else
             lang_attr=' hreflang="de"'
           fi
@@ -355,19 +368,19 @@ fi
 if [[ $befehl != site ]]; then
   for ((i = 0; i < ${#quellen[@]}; i++)); do
     pruefe "${quellen[i]}"
-    [[ -z ${ziele_en[i]} ]] || pruefe "${quellen[i]%.de.${arten[i]}}.en.${arten[i]}"
+    [[ -z ${ziele_en[i]} ]] || pruefe "${quellen_en[i]}"
   done
   if ((fehlerzahl > 0)); then
     echo "Abbruch: $fehlerzahl Fund(e). Nichts veröffentlicht." >&2; exit 1
   fi
-  echo "Geprüft: ${#quellen[@]} Einträge (deutsch und englisch), keine gesperrten Wörter (${#sperrwoerter[@]}), keine privaten Metadaten."
+  echo "Geprüft: ${#quellen[@]} Einträge (deutsch und für die englische Seite), keine gesperrten Wörter (${#sperrwoerter[@]}), keine privaten Metadaten."
   [[ $befehl == check ]] && exit 0
 else
   for ((i = 0; i < ${#quellen[@]}; i++)); do
     [[ -f ${quellen[i]} ]] || fehler "${quellen[i]} fehlt — erst bauen und committen"
     if [[ ${arten[i]} == html ]]; then
       pruefe_html_fremd "${quellen[i]}"
-      [[ -z ${ziele_en[i]} ]] || pruefe_html_fremd "${quellen[i]%.de.html}.en.html"
+      [[ -z ${ziele_en[i]} ]] || pruefe_html_fremd "${quellen_en[i]}"
     fi
   done
   ((fehlerzahl == 0)) || exit 1
@@ -379,7 +392,7 @@ rm -rf -- "$ziel"
 mkdir -p -- "$ziel"
 for ((i = 0; i < ${#quellen[@]}; i++)); do
   cp -- "${quellen[i]}" "$ziel/${ziele[i]}"
-  [[ -z ${ziele_en[i]} ]] || cp -- "${quellen[i]%.de.${arten[i]}}.en.${arten[i]}" "$ziel/${ziele_en[i]}"
+  [[ -z ${ziele_en[i]} ]] || cp -- "${quellen_en[i]}" "$ziel/${ziele_en[i]}"
 done
 schreibe_index "$ziel" en
 schreibe_index "$ziel" de
