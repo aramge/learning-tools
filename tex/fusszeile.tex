@@ -24,7 +24,7 @@
     if stand and stand \string~= "" then
       tex.sprint(-2, stand)
     else
-      tex.sprint(-2, "\luaescapestring{\txt{ohne Git-Info}{no Git info}}")
+      tex.sprint(-2, "\luaescapestring{\txt{ohne Git-Info}{no Git info}{bila Git}}")
     end
   }}
 
@@ -42,7 +42,7 @@
     end
     if not gefunden then
       gefunden = os.getenv("FUSSZEILE_GIT")
-      if not gefunden or gefunden == "" then gefunden = "\luaescapestring{\txt{ohne Git-Info}{no Git info}}" end
+      if not gefunden or gefunden == "" then gefunden = "\luaescapestring{\txt{ohne Git-Info}{no Git info}{bila Git}}" end
     end
     tex.sprint(-2, gefunden)
   }}

@@ -40,9 +40,9 @@
 \else
   \usepackage[ngerman]{babel}
 \fi\fi
-% Feste Texte der Layouts: \txt{deutsch}{english}. Ein Swahili-Blatt nimmt vorerst die
-% englischen, bis die Layouts eigene Swahili-Texte haben.
-\newcommand{\txt}[2]{\ifnum\blattsprache>0 #2\else#1\fi}
+% Feste Texte der Layouts in drei Sprachen: \txt{deutsch}{english}{kiswahili}. Das
+% Kiswahili steht in den Dateien von lib/ und wird mit den Swahili-Blättern geprüft.
+\newcommand{\txt}[3]{\ifcase\blattsprache #1\or #2\or #3\fi}
 % Swahili inline hinter dem englischen Fachwort: fraction\sw{sehemu}. Klein, grau,
 % kursiv, ohne Silbentrennung (babel kennt für Swahili keine Muster). Die Wörter stehen in
 % basics/glossary/glossary.tsv und gelten als ungeprüft. Für Swahili-Blätter gilt

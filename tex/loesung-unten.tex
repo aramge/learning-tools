@@ -34,13 +34,13 @@
 \newcommand{\knickkante}{%
   \begin{tikzpicture}
     \node[grauton,font=\scriptsize,inner sep=2mm] (t) at (0.5\linewidth,0)
-      {\txt{hier nach hinten knicken -- Lösung erst danach ansehen}{fold back here -- look at the answer only afterwards}};
+      {\txt{hier nach hinten knicken -- Lösung erst danach ansehen}{fold back here -- look at the answer only afterwards}{kunja hapa kwa nyuma -- angalia jibu baadaye}};
     \draw[grauton,dashed] (0,0) -- (t.west);
     \draw[grauton,dashed] (t.east) -- (\dimexpr\linewidth-0.4pt\relax,0);
   \end{tikzpicture}}
 
 \newcommand{\loesungskopf}{%
-  {\color{akzent}\large\bfseries \txt{Lösung}{Answer}}%
+  {\color{akzent}\large\bfseries \txt{Lösung}{Answer}{Jibu}}%
   \par\vspace{1mm}%
   {\color{akzent}\hrule height 0.8pt}%
   \par\vspace{2mm}}
@@ -54,7 +54,7 @@
   \noindent
   \begin{tikzpicture}
     \node[grauton,font=\scriptsize,inner sep=2mm] (t) at (0.5\linewidth,0)
-      {\txt{ab hier die Lösungen -- erst selbst rechnen}{answers from here on -- work it out yourself first}};
+      {\txt{ab hier die Lösungen -- erst selbst rechnen}{answers from here on -- work it out yourself first}{majibu kuanzia hapa -- kokotoa mwenyewe kwanza}};
     \draw[grauton,dashed] (0,0) -- (t.west);
     \draw[grauton,dashed] (t.east) -- (\dimexpr\linewidth-0.4pt\relax,0);
   \end{tikzpicture}%

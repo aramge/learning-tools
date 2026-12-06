@@ -56,15 +56,60 @@ end
 
 local function out(s) tex.sprint(s) end
 
--- Ein Begriff im Fließtext: Kiswahili, dahinter klein das englische Wort.
-function M.term(id)
+local function get(id)
   local r = M.byid[id]
   if not r then
     tex.error("begriffe: unknown id " .. id)
-    out("\\textbf{??" .. id .. "??}")
-    return
+    return { sw = "??" .. id .. "??", en = "??" .. id .. "??", de = "??", sym = "" }
   end
-  out("\\begriffsatz{" .. r.sw .. "}{" .. r.en .. "}")
+  return r
+end
+
+local function ids(list)
+  local t = {}
+  for id in list:gmatch("[^,%s]+") do t[#t + 1] = id end
+  return t
+end
+
+-- Am Satzanfang und in Überschriften: erster Buchstabe groß.
+local function cap(s, yes) if yes then return (s:gsub("^%l", string.upper)) end return s end
+
+-- Ein Begriff im Fließtext: Kiswahili, dahinter klein das englische Wort.
+function M.term(id, upper)
+  local r = get(id)
+  out("\\begriffsatz{" .. cap(r.sw, upper) .. "}{" .. r.en .. "}")
+end
+
+-- Nur ein Feld eines Begriffs, etwa für eine Wiederholung im selben Absatz.
+function M.field(id, f, upper) out(cap(get(id)[f], upper)) end
+
+-- Wortschatz eines Kapitels: Paare Kiswahili – English, zwei je Zeile.
+function M.vocab(list)
+  local t = ids(list)
+  for i = 1, #t, 2 do
+    local a, b = get(t[i]), t[i + 1] and get(t[i + 1])
+    out("\\wortpaar{" .. a.sw .. "}{" .. a.en .. "} & ")
+    if b then out("\\wortpaar{" .. b.sw .. "}{" .. b.en .. "}") end
+    out("\\\\")
+  end
+end
+
+-- Wortleiste der Übungsstufe 2: „english = kiswahili“ in einer Zeile.
+function M.strip(list)
+  local t = ids(list)
+  for i, id in ipairs(t) do
+    local r = get(id)
+    if i > 1 then out("\\wortleistentrenner ") end
+    out("\\wortleistenpaar{" .. r.en .. "}{" .. r.sw .. "}")
+  end
+end
+
+-- Vokabelkarten Kiswahili → English, als Zeilen der Lernkarten-Tabelle.
+function M.cards(list)
+  for _, id in ipairs(ids(list)) do
+    local r = get(id)
+    out("\\wortkarte{" .. r.sw .. "}{" .. r.en .. "}{" .. r.sym .. "}")
+  end
 end
 
 -- Zeilen der Schülerliste: je Thema eine Überschrift, dann Kiswahili | Zeichen | English | Deutsch.

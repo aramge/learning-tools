@@ -21,9 +21,59 @@
 \providecolor{linie}{HTML}{C9CED6}
 
 % --- im Text --------------------------------------------------------------------
+%   \begriff{id}   asili (denominator): beim ersten Auftreten in einem Abschnitt
+%   \neno{id}      nur Kiswahili, für Wiederholungen
+%   \eng{id}       nur English
+%   \Begriff, \Neno  dasselbe mit großem Anfangsbuchstaben (Satzanfang, Überschrift)
+% Gebeugte Formen (Plural vizima, viasi) stehen von Hand im Text.
 \newcommand{\begriffsatz}[2]{#1\nobreak\hspace{0.3em}{\color{grauton}\footnotesize
   \hyphenpenalty=10000(\textit{#2})}}
 \newcommand{\begriff}[1]{\directlua{begriffe.term("\luaescapestring{#1}")}}
+\newcommand{\neno}[1]{\directlua{begriffe.field("\luaescapestring{#1}", "sw")}}
+\newcommand{\Begriff}[1]{\directlua{begriffe.term("\luaescapestring{#1}", true)}}
+\newcommand{\Neno}[1]{\directlua{begriffe.field("\luaescapestring{#1}", "sw", true)}}
+\newcommand{\eng}[1]{\directlua{begriffe.field("\luaescapestring{#1}", "en")}}
+
+% --- Wortschatz eines Kapitels ----------------------------------------------------
+%   \wortschatz{fraction, numerator, denominator}
+% Kasten oben auf dem Merkblatt: die Wörter des Kapitels, bevor die Erklärung beginnt.
+\newcommand{\wortpaar}[2]{\textbf{#1}\enspace{\color{grauton}#2}}
+\newcommand{\wortschatz}[1]{%
+  \par\vspace{2mm}%
+  \noindent\fcolorbox{akzent}{akzent!6}{\begin{minipage}{\dimexpr\linewidth-2\fboxsep-2\fboxrule\relax}
+    {\color{akzent}\small\bfseries Maneno ya sura hii}\enspace
+    {\footnotesize\color{grauton}Words in this chapter}\par\vspace{1mm}
+    \small\renewcommand{\arraystretch}{1.15}%
+    \begin{tabular}{@{}p{0.48\linewidth}p{0.48\linewidth}@{}}
+      \directlua{begriffe.vocab("\luaescapestring{#1}")}
+    \end{tabular}
+  \end{minipage}}\par\vspace{1mm}}
+
+% --- Wortleiste (Übungen, Stufe 2) -----------------------------------------------
+%   \wortleiste{same, different, write}
+% Eine Zeile unter dem Merkkasten: die englischen Wörter der Aufgaben mit Kiswahili.
+\newcommand{\wortleistenpaar}[2]{\mbox{#1 = \textit{#2}}}
+% \hskip statt \enspace: \enspace ist ein Kern, an dem die Zeile nicht umbrechen kann.
+\newcommand{\wortleistentrenner}{\hskip 0.5em\textperiodcentered\hskip 0.5em plus 0.5em\relax}
+% Auf einem Arbeitsblatt so breit wie die Aufgabenspalte, sonst läuft sie über den Knick.
+\newcommand{\wortleiste}[1]{%
+  \par\vspace{1mm}%
+  \parbox{\ifdefined\aufgabenbreite\aufgabenbreite\else\linewidth\fi}{%
+    \footnotesize\color{grauton}\raggedright
+    \mbox{\color{akzent}\bfseries Maneno:}\enspace
+    \directlua{begriffe.strip("\luaescapestring{#1}")}}\par\vspace{1mm}}
+
+% --- Vokabelkarten (in einer karten-Umgebung aus lib/lernkarten.tex) -------------
+%   \wortkarten{fraction, numerator}
+% Ohne Karten-ID: die Karten kommen aus der Begriffsliste und werden nicht von
+% flashcards/ids.py gezählt. In der ID-Spalte steht „W“ für Wortkarte.
+\newcommand{\wortkarte}[3]{%
+  \kasten & \kasten &
+  \leavevmode{\fontsize{6.5}{7.2}\selectfont\bfseries\color{zusatzton}W} &
+  \textbf{#1}\newline{\small\color{grauton}Kwa Kiingereza?}\abstand &
+  \textbf{#2}\ifx\relax#3\relax\else\quad #3\fi\abstand \\
+  \arrayrulecolor{gitter}\hline}
+\newcommand{\wortkarten}[1]{\directlua{begriffe.cards("\luaescapestring{#1}")}}
 
 % --- Linien ---------------------------------------------------------------------
 % Linien zwischen den Zeilen nur als \hline mit \arrayrulecolor (colortbl; setzt in einer

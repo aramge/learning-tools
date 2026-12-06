@@ -51,7 +51,7 @@
 \newcommand{\kartenluft}{}
 
 \newcommand{\zusatz}[1]{\par\vspace{0.8mm}%
-  {\color{zusatzton}{\color{akzent}\footnotesize\bfseries \txt{Zusatz:}{Note:}}\enspace #1}}
+  {\color{zusatzton}{\color{akzent}\footnotesize\bfseries \txt{Zusatz:}{Note:}{Kumbuka:}}\enspace #1}}
 
 \newcounter{kartenplatz}
 \newsavebox{\kartenmass}
@@ -63,7 +63,7 @@
 % Klasse L heißt Lehrerkarte und wird als „Lehrer“ gesetzt, jede andere als „Kl. …“
 % (dieselbe Weiche wie in lernkarten.tex).
 \providecommand{\klassenzeichen}[1]{\def\kz@a{#1}\def\kz@L{L}%
-  \ifx\kz@a\kz@L \txt{Lehrer}{Teacher}\else \txt{Kl.}{Yr}~#1\fi}
+  \ifx\kz@a\kz@L \txt{Lehrer}{Teacher}{Mwalimu}\else \txt{Kl.}{Yr}{Dar.}~#1\fi}
 
 % Inhalt einer Karte, Vorderseite: ID und Klasse oben links, Frage in der Mitte,
 % Merkblatt unten.
@@ -75,7 +75,7 @@
       at (6mm,\kartenhoehe-5mm) {{\color{zusatzton}#1}\enspace{\color{akzent}\klassenzeichen{#2}}};
     \node[inner sep=0pt] at (0.5\kartenbreite,0.5\kartenhoehe+1mm) {\usebox{\kartenmass}};
     \node[anchor=south,inner sep=0pt,font=\footnotesize,text=grauton]
-      at (0.5\kartenbreite,10mm) {\txt{Merkblatt}{Fact sheet}: \merkblattname};
+      at (0.5\kartenbreite,10mm) {\txt{Merkblatt}{Fact sheet}{Karatasi ya maelezo}: \merkblattname};
   \end{tikzpicture}}
 
 % Rückseite: Antwort oben links, ID klein oben rechts.

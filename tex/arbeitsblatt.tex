@@ -39,7 +39,7 @@
       ([xshift=\knickx,yshift=8mm]current page.south west);
     \node[grauton,font=\scriptsize,rotate=90,anchor=south,inner sep=1.5mm]
       at ([xshift=\knickx,yshift=0mm]current page.west |- current page.center)
-      {\txt{hier nach hinten knicken -- Lösungen erst danach anschauen}{fold back here -- look at the answers only afterwards}};
+      {\txt{hier nach hinten knicken -- Lösungen erst danach anschauen}{fold back here -- look at the answers only afterwards}{kunja hapa kwa nyuma -- angalia majibu baada ya kumaliza}};
   \end{tikzpicture}}
 
 % Schreiblinien: #1 Stück.
@@ -52,7 +52,7 @@
 \newcommand{\blattkopf}[2]{%
   {\color{akzent}\LARGE\bfseries #1}\par\vspace{1mm}
   {\small #2}\par\vspace{2mm}
-  {\small Name: \rule[-0.4ex]{42mm}{0.4pt} \qquad \txt{Datum}{Date}: \rule[-0.4ex]{26mm}{0.4pt}}
+  {\small \txt{Name}{Name}{Jina}: \rule[-0.4ex]{42mm}{0.4pt} \qquad \txt{Datum}{Date}{Tarehe}: \rule[-0.4ex]{26mm}{0.4pt}}
   \par\vspace{3mm}}
 
 \newcommand{\merkkasten}[1]{%
@@ -88,7 +88,7 @@
   \noindent
   \begin{tikzpicture}
     \node[grauton,font=\scriptsize,inner sep=1.2mm] (s) at (0.5\aufgabenbreite,0)
-      {\txt{bis hier Pflicht -- alles danach ist Zugabe}{required up to here -- everything after is extra}};
+      {\txt{bis hier Pflicht -- alles danach ist Zugabe}{required up to here -- everything after is extra}{lazima hadi hapa -- baada ya hapa ni ziada}};
     \draw[grauton,dashed] (0,0) -- (s.west);
     \draw[grauton,dashed] (s.east) -- (\dimexpr\aufgabenbreite-0.4pt\relax,0);
   \end{tikzpicture}%

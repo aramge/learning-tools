@@ -5,8 +5,9 @@
   python3 flashcards/ids.py --check      nur prüfen, nichts ändern
   python3 flashcards/ids.py a.tex …    fehlende IDs in dieser Dateireihenfolge
 
-IDs vergeben nur die deutschen Quellen. Eine englische Fassung (….en.tex) trägt die ID ihrer
-deutschen Karte; geprüft wird, dass es sie gibt und die Klasse gleich ist.
+IDs vergeben nur die deutschen Quellen. Eine Übersetzung (….en.tex, ….sw.tex) trägt die ID
+ihrer deutschen Karte; geprüft wird, dass es sie gibt und die Klasse gleich ist. Vokabelkarten
+aus der Begriffsliste (\\wortkarten) haben keine ID und werden hier nicht gezählt.
 
 Eine neue Karte steht in der Quelle als \\karte{}{6}{Frage}{Antwort}: die ID leer, die Klasse
 von Hand (G oder 5 bis 13, mit Stern, wenn das Thema in keinem Lehrplan steht; L für Lehrerkarten). Die ID steht
@@ -24,6 +25,7 @@ REGISTER = WURZEL / "flashcards/register.tsv"
 ID_MUSTER = re.compile(r"K\d{4}\Z")
 KLASSE_MUSTER = re.compile(r"((G|[5-9]|1[0-3])\*?|L)\Z")
 KOPF = ["ID", "Klasse", "Status", "Datei", "Frage"]
+UEBERSETZT = (".en.tex", ".sw.tex")
 
 
 def alle_tex():
@@ -38,12 +40,12 @@ def alle_tex():
 
 def quellen():
     """Die deutschen Quellen: nur sie vergeben IDs."""
-    return [p for p in alle_tex() if not p.name.endswith(".en.tex")]
+    return [p for p in alle_tex() if not p.name.endswith(UEBERSETZT)]
 
 
 def uebersetzungen():
-    """Englische Fassungen: tragen die IDs ihrer deutschen Karten, vergeben keine eigenen."""
-    return [p for p in alle_tex() if p.name.endswith(".en.tex")]
+    """Übersetzungen: tragen die IDs ihrer deutschen Karten, vergeben keine eigenen."""
+    return [p for p in alle_tex() if p.name.endswith(UEBERSETZT)]
 
 
 def pruefe_uebersetzungen(klasse_je_id):

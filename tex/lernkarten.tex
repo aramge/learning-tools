@@ -47,7 +47,7 @@
       ([xshift=\knickx,yshift=8mm]current page.south west);
     \node[grauton,font=\scriptsize,rotate=90,anchor=south,inner sep=1.5mm]
       at ([xshift=\knickx]current page.west |- current page.center)
-      {\txt{hier nach hinten knicken -- Antworten erst danach anschauen}{fold back here -- look at the answers only afterwards}};
+      {\txt{hier nach hinten knicken -- Antworten erst danach anschauen}{fold back here -- look at the answers only afterwards}{kunja hapa kwa nyuma -- angalia majibu baadaye}};
   \end{tikzpicture}}
 
 \setlength{\arrayrulewidth}{0.4pt}
@@ -80,7 +80,7 @@
 % Klasse L heißt Lehrerkarte und wird als „Lehrer“ gesetzt, jede andere als „Kl. …“.
 \makeatletter
 \providecommand{\klassenzeichen}[1]{\def\kz@a{#1}\def\kz@L{L}%
-  \ifx\kz@a\kz@L \txt{Lehrer}{Teacher}\else \txt{Kl.}{Yr}~#1\fi}
+  \ifx\kz@a\kz@L \txt{Lehrer}{Teacher}{Mwalimu}\else \txt{Kl.}{Yr}{Dar.}~#1\fi}
 \makeatother
 
 % \karte{ID}{Klasse}{Frage}{Antwort}
@@ -92,7 +92,11 @@
   \arrayrulecolor{gitter}\hline}
 
 \newcommand{\zusatz}[1]{\par\vspace{0.8mm}%
-  {\color{zusatzton}{\color{akzent}\footnotesize\bfseries \txt{Zusatz:}{Note:}}\enspace #1}}
+  {\color{zusatzton}{\color{akzent}\footnotesize\bfseries \txt{Zusatz:}{Note:}{Kumbuka:}}\enspace #1}}
+
+% Swahili-Karten: ein englischer Satz zum Laut-Sagen unter der Antwort.
+\newcommand{\sema}[1]{\par\vspace{0.8mm}%
+  {{\color{akzent}\footnotesize\bfseries \txt{Sag:}{Say:}{Sema:}}\enspace\textit{#1}}}
 
 \newcommand{\thema}[1]{%
   \multicolumn{5}{@{}l@{}}{\rule{0pt}{7mm}{\color{akzent}\large\bfseries #1}} \\
@@ -100,7 +104,7 @@
 
 \newenvironment{karten}{%
   \begin{longtable}{@{}K@{\hspace{1mm}}K@{\hspace{2mm}}I@{\hspace{1.5mm}}F@{\hspace{8mm}}A@{}}
-  \kopf{\txt{Schüler}{Learner}\newline 1} & \kopf{\txt{Schüler}{Learner}\newline 2} & \kopf{ID\newline \txt{Klasse}{Year}} &
-    \kopf{\normalsize \txt{Frage}{Question}} & \kopf{\normalsize \txt{Antwort}{Answer}} \\
+  \kopf{\txt{Schüler}{Learner}{Mwanafunzi}\newline 1} & \kopf{\txt{Schüler}{Learner}{Mwanafunzi}\newline 2} & \kopf{ID\newline \txt{Klasse}{Year}{Darasa}} &
+    \kopf{\normalsize \txt{Frage}{Question}{Swali}} & \kopf{\normalsize \txt{Antwort}{Answer}{Jibu}} \\
   \arrayrulecolor{akzent}\hline
   \endhead}{\end{longtable}}
