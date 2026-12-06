@@ -26,7 +26,8 @@ NgarumaVTC/lernkasten: =montage.pdf=, die Lernanleitung, die Leitner-Karten (eng
 Seite: =leitner.sw.pdf=, deutsche: =leitner.pdf=), Blankokarten und das Repo selbst. Die
 PDFs werden direkt von GitHub verlinkt, nicht kopiert; der Block steht in
 =scripts/publish.sh= (=lernkasten=), nicht in =www/release.list=, weil die Liste nur
-Dateien dieses Repos kennt. Die Lernanleitung gibt es nur deutsch.
+Dateien dieses Repos kennt. Die englische Seite verlinkt die Lernanleitung auf Kiswahili
+(=lernkasten_anleitung.sw.pdf=, seit 06.12.2026, ungeprüft).
 * TODO Anki als Ergänzung prüfen, nicht als Ersatz
 
 * Bau mit Schülerinnen

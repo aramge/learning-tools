@@ -230,7 +230,7 @@ lernkasten() {
 <p class="rubrik">A Leitner box for A7 flashcards, built from corrugated cardboard and glued with white glue. Cards you know move on and come back less often; cards you do not know go back to the first compartment.</p>
 <ul>
   <li><a href="$raw/build/montage.pdf">Assembly instructions with cutting list</a> <span class="datei">PDF, English, Kiswahili and German</span></li>
-  <li><a href="$raw/build/lernkasten_anleitung.pdf" hreflang="de">How to learn with the learning box</a> <span class="datei">PDF, German</span></li>
+  <li><a href="$raw/build/lernkasten_anleitung.sw.pdf" hreflang="sw">How to learn with the learning box</a> <span class="datei">PDF, Kiswahili and English</span></li>
   <li><a href="$raw/karten/build/leitner.sw.pdf" hreflang="sw">Flashcards for the learning box, to cut out</a> <span class="datei">PDF, Kiswahili and English</span></li>
   <li><a href="$raw/karten/build/blanko.pdf">Blank flashcards, to cut out</a> <span class="datei">PDF</span></li>
   <li><a href="$gh">Everything about the learning box</a> <span class="datei">GitHub: drawings, cutting jig, sources</span></li>
