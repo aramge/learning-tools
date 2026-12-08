@@ -7,7 +7,8 @@ Je Sprache (de, sw): liest jedes Faltblatt basics/*/flashcards-*.<sprache>.tex, 
 jede Karte der Klassen G bis 6 (mit 5* und 6*) wörtlich und schreibt sie, je mit ihrem
 Merkblatt, nach flashcards/cut-out/flashcards-cut-out.<sprache>.tex; die Lehrerkarten
 (Klasse L) ebenso nach teacher-cards-cut-out.<sprache>.tex daneben. Das Layout steht in
-lib/karteikarten.tex. Nach jeder Änderung an einer Karte neu laufen lassen, dann
+lib/karteikarten.tex. Für Swahili zusätzlich die Schülerkarten in A8, sechzehn je Bogen,
+nach flashcards-cut-out-a8.sw.tex (Layout lib/karteikarten-a8.tex). Nach jeder Änderung an einer Karte neu laufen lassen, dann
 mit make bauen.
 """
 import pathlib
@@ -97,7 +98,12 @@ def karten_mit_text(text):
         yield start, kid, klasse, text[auf - len("\\karte"):zu]
 
 
-def schreiben(ziel, klassen, art, sprache):
+# Formate: Name im Dateikopf und Layout-Datei in lib/.
+FORMATE = {"a7": ("A7", "karteikarten"), "a8": ("A8", "karteikarten-a8")}
+
+
+def schreiben(ziel, klassen, art, sprache, format="a7"):
+    name, layout = FORMATE[format]
     sp = SPRACHEN[sprache]
     blaetter = []
     for pfad in sorted(GRUNDLAGEN.glob(f"*/flashcards-*.{sprache}.tex")):
@@ -133,12 +139,12 @@ def schreiben(ziel, klassen, art, sprache):
 
     ziel.parent.mkdir(parents=True, exist_ok=True)
     ziel.write_text(
-        f"% {art} zum Ausschneiden, A7 beidseitig. ERZEUGT von\n"
+        f"% {art} zum Ausschneiden, {name} beidseitig. ERZEUGT von\n"
         "% flashcards/cut_out.py aus den Lernkarten-Faltblättern; nicht von Hand\n"
         "% ändern, sondern die Faltblätter und dann das Skript neu laufen lassen.\n"
         "\\documentclass[11pt]{article}\n"
         "\\input{praeambel}\n"
-        "\\input{karteikarten}\n"
+        f"\\input{{{layout}}}\n"
         + ("\\usepackage{longtable}\n\\input{begriffe}\n" if sprache == "sw" else "")
         + "\n".join(praeambeln) + "\n\n"
         "\\begin{document}\n"
@@ -155,6 +161,8 @@ def main():
                   KLASSEN_SCHUELER, schueler, sprache)
         schreiben(WURZEL / f"flashcards/cut-out/teacher-cards-cut-out.{sprache}.tex",
                   {"L"}, lehrer, sprache)
+    schreiben(WURZEL / "flashcards/cut-out/flashcards-cut-out-a8.sw.tex",
+              KLASSEN_SCHUELER, SPRACHEN["sw"]["art"][0], "sw", "a8")
 
 
 if __name__ == "__main__":

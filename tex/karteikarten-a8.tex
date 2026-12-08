@@ -1,0 +1,135 @@
+% Lernkarten zum Ausschneiden in DIN A8 (74 × 52 mm), sechzehn Karten je A4-Bogen statt
+% acht: halb so viel Papier wie karteikarten.tex (A7). Aufbau wie dort, beidseitig über die
+% lange Kante (DuplexNoTumble), ungerade Seiten Fragen, gerade Antworten.
+%
+% Lädt karteikarten.tex und ersetzt nur Kartenmaß, \karte und den Bogen. Statt der
+% Schriftgröße \large dort nimmt jede Frage und Antwort die größte Stufe, in die sie passt:
+% Frage \large, \normalsize, \small; Antwort \normalsize, \small, \footnotesize. Passt
+% auch die kleinste nicht, meldet das Log „Karte K…: zu hoch“; gestaucht wird nicht.
+% Welche Stufe jede Karte bekam, steht im Log als „Karte K… Antwort: \small“.
+%
+% Lage: Auf dem hochkant liegenden A4-Bogen stehen 4 × 4 Zellen von 52,5 × 74 mm; jede Karte
+% liegt darin um 90° gedreht, gelesen wird sie quer. Die Vorderseite ist gegen den
+% Uhrzeigersinn gedreht, die Rückseite im Uhrzeigersinn: Beim Duplex über die lange Kante
+% kippt das Blatt um die Längsachse der Karte, die Gegendrehung stellt die Antwort wieder
+% aufrecht, wenn man die Karte seitlich umdreht.
+%
+% Ränder: Die Lesekante, die auf dem Bogen unten liegt (vorn links, hinten rechts), hat
+% 9 mm, weil der Brother die letzten rund 7 mm des Blattes nicht druckt (siehe
+% karteikarten.tex). Die übrigen Kanten 5 mm, die gegenüberliegende 4 mm.
+\input{karteikarten}
+
+% Kartenmaß in Leserichtung: quer. 52,5 statt 52 mm, damit vier Karten die 210 mm
+% genau füllen.
+\setlength{\kartenbreite}{74mm}
+\setlength{\kartenhoehe}{52.5mm}
+\newlength{\zellenbreite}\setlength{\zellenbreite}{52.5mm}
+\newlength{\zellenhoehe}\setlength{\zellenhoehe}{74mm}
+\newlength{\randunten}\setlength{\randunten}{9mm}  % Lesekante, die auf dem Bogen unten liegt
+\newlength{\randgegen}\setlength{\randgegen}{4mm}  % die Kante gegenüber
+\setlength{\fragebreite}{\dimexpr\kartenbreite-\randunten-\randgegen\relax}
+\setlength{\antwortbreite}{\fragebreite}
+\setlength{\fragehoehe}{31mm}
+\setlength{\antworthoehe}{39mm}
+
+% \zusatz und \sema in der Schriftgröße der Antwort statt fest in \footnotesize: Sonst
+% wüchse bei einer verkleinerten Antwort der Anhang nicht mit.
+\renewcommand{\zusatz}[1]{\par\vspace{0.6mm}%
+  {\color{zusatzton}{\color{akzent}\bfseries \txt{Zusatz:}{Note:}{Kumbuka:}}\enspace #1}}
+\renewcommand{\sema}[1]{\par\vspace{0.6mm}%
+  {{\color{akzent}\bfseries \txt{Sag:}{Say:}{Sema:}}\enspace\textit{#1}}}
+
+\makeatletter
+\@for\kp@i:={9,10,11,12,13,14,15,16}\do{%
+  \expandafter\newsavebox\csname vorne@\kp@i\endcsname
+  \expandafter\newsavebox\csname hinten@\kp@i\endcsname}
+
+\newif\ifkp@passt
+% \kp@einpassen{Name}{Breite}{Höhe}{Ausrichtung}{Größen}{Inhalt}: setzt den Inhalt in
+% \kartenmass, in der ersten der Größen, in der er nicht höher als Höhe wird.
+\newcommand{\kp@einpassen}[6]{%
+  \kp@passtfalse
+  \@for\kp@g:=#5\do{%
+    \ifkp@passt\else
+      \sbox{\kartenmass}{\parbox[t]{#2}{#4\kp@g\relax #6\par}}%
+      \ifdim\dimexpr\ht\kartenmass+\dp\kartenmass\relax>#3\relax\else
+        \kp@passttrue
+        \typeout{Karte #1: \expandafter\detokenize\expandafter{\kp@g}}%
+      \fi
+    \fi}%
+  \ifkp@passt\else
+    \typeout{Karte #1: zu hoch (\the\dimexpr\ht\kartenmass+\dp\kartenmass\relax)}%
+  \fi}
+
+% Vorderseite in Leserichtung: ID und Klasse oben links, Frage in der Mitte des Raums
+% zwischen ihnen und der Merkblattzeile, Merkblatt unten.
+\renewcommand{\kp@vorne}[3]{%
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (\kartenbreite,\kartenhoehe);
+    \node[anchor=north west,inner sep=0pt,align=left,
+          font=\fontsize{6.5}{7.5}\selectfont\bfseries]
+      at (\randunten,\kartenhoehe-5mm) {{\color{zusatzton}#1}\enspace{\color{akzent}\klassenzeichen{#2}}};
+    \node[inner sep=0pt] at (\randunten+0.5\fragebreite,0.5\kartenhoehe+0.5mm)
+      {\usebox{\kartenmass}};
+    \node[anchor=south,inner sep=0pt,text width=\fragebreite,align=center,
+          font=\fontsize{6.5}{7.5}\selectfont,text=grauton]
+      at (\randunten+0.5\fragebreite,5mm) {\txt{Merkblatt}{Fact sheet}{Karatasi ya maelezo}: \merkblattname};
+  \end{tikzpicture}}
+
+% Rückseite: Antwort oben links, ID klein oben rechts.
+\renewcommand{\kp@hinten}[1]{%
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (\kartenbreite,\kartenhoehe);
+    \node[anchor=north east,inner sep=0pt,font=\fontsize{6}{7}\selectfont\bfseries,
+          text=grauton]
+      at (\kartenbreite-\randunten,\kartenhoehe-4.5mm) {#1};
+    \node[anchor=north west,inner sep=0pt] at (\randgegen,\kartenhoehe-8.5mm)
+      {\usebox{\kartenmass}};
+  \end{tikzpicture}}
+
+\renewcommand{\karte}[4]{%
+  \stepcounter{kartenplatz}%
+  \kp@einpassen{#1 Frage}{\fragebreite}{\fragehoehe}{\centering}{\large,\normalsize,\small}{#3}%
+  \global\expandafter\setbox\csname vorne@\the\value{kartenplatz}\endcsname
+    \hbox{\kp@vorne{#1}{#2}{#3}}%
+  \kp@einpassen{#1 Antwort}{\antwortbreite}{\antworthoehe}{\raggedright}{\normalsize,\small,\footnotesize}{#4}%
+  \global\expandafter\setbox\csname hinten@\the\value{kartenplatz}\endcsname
+    \hbox{\kp@hinten{#1}}%
+  \ifnum\value{kartenplatz}=16 \kp@bogen\fi}
+
+% Karte in Zelle (Spalte #2 0–3, Zeile #3 0–3), um #4 Grad gedreht.
+\newcommand{\kp@zelle}[4]{%
+  \node[inner sep=0pt,rotate=#4]
+    at ([xshift=#2\zellenbreite+0.5\zellenbreite,
+         yshift=-\kartenoben-#3\zellenhoehe-0.5\zellenhoehe]current page.north west)
+    {\usebox{#1}};}
+
+\renewcommand{\kp@bogen}{%
+  % Vorderseite mit Schnittlinien
+  \null
+  \begin{tikzpicture}[remember picture,overlay]
+    \foreach \s in {1,2,3}
+      \draw[schnitt,line width=0.3pt]
+        ([xshift=\s\zellenbreite]current page.north west) --
+        ([xshift=\s\zellenbreite]current page.south west);
+    \foreach \z in {1,2,3}
+      \draw[schnitt,line width=0.3pt]
+        ([yshift=-\kartenoben-\z\zellenhoehe]current page.north west) --
+        ([yshift=-\kartenoben-\z\zellenhoehe]current page.north east);
+    \foreach \n in {1,...,\the\value{kartenplatz}} {%
+      \pgfmathtruncatemacro{\sp}{mod(\n-1,4)}%
+      \pgfmathtruncatemacro{\ze}{div(\n-1,4)}%
+      \kp@zelle{\csname vorne@\n\endcsname}{\sp}{\ze}{90}}
+  \end{tikzpicture}%
+  \newpage
+  % Rückseite: Spalten gespiegelt, Drehung entgegen
+  \null
+  \begin{tikzpicture}[remember picture,overlay]
+    \foreach \n in {1,...,\the\value{kartenplatz}} {%
+      \pgfmathtruncatemacro{\sp}{3-mod(\n-1,4)}%
+      \pgfmathtruncatemacro{\ze}{div(\n-1,4)}%
+      \kp@zelle{\csname hinten@\n\endcsname}{\sp}{\ze}{-90}}
+  \end{tikzpicture}%
+  \newpage
+  \setcounter{kartenplatz}{0}}
+\makeatother
