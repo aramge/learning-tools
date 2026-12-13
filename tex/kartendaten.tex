@@ -1,0 +1,27 @@
+% Attribute der Lernkarten aus den Tabellen flashcards/cards.tsv und flashcards/schedule.tsv,
+% gelesen beim Setzen von lib/kartendaten.lua. Geladen von lernkarten.tex (Faltblätter) und
+% karteikarten.tex (zum Ausschneiden). Braucht lualatex.
+%
+% Bereitgestellt:
+%   \kartenschulart{vtc}     Schulart des Blattes; Vorgabe gymnasium
+%   \kartenstufe{K0109}      Stufe der Karte in dieser Schulart, etwa „Kl. 6“
+%   \kartenfach{K0109}       Fach der Karte, ausgeschrieben („Mathematik“, „Hisabati“)
+%   \stufenzeichen{Schulart}{Stufe}   wie eine Stufe gesetzt wird
+%
+% Die Klasse steht nicht mehr in der Quelle der Karte, sondern nur in schedule.tsv.
+\ifdefined\directlua\else
+  \errmessage{kartendaten.tex braucht lualatex}
+\fi
+\directlua{kartendaten = dofile(kpse.find_file("kartendaten.lua", "tex"))}
+
+\newcommand{\kartenschulart}[1]{\directlua{kartendaten.schulart = "\luaescapestring{#1}"}}
+\newcommand{\kartenstufe}[1]{\directlua{kartendaten.stufe("\luaescapestring{#1}")}}
+\newcommand{\kartenfach}[1]{\directlua{kartendaten.fach("\luaescapestring{#1}")}}
+
+% Gymnasium: Klasse L heißt Lehrerkarte und wird als „Lehrer“ gesetzt, jede andere als
+% „Kl. …“. VTC: die Stufe der Ausbildung (VETA Level I).
+\makeatletter
+\newcommand{\stufenzeichen}[2]{\def\kz@s{#1}\def\kz@v{vtc}\def\kz@a{#2}\def\kz@L{L}%
+  \ifx\kz@s\kz@v \txt{Stufe}{Level}{Ngazi}~#2%
+  \else\ifx\kz@a\kz@L \txt{Lehrer}{Teacher}{Mwalimu}\else \txt{Kl.}{Yr}{Dar.}~#2\fi\fi}
+\makeatother

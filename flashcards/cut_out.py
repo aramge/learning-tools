@@ -2,14 +2,21 @@
 """Schreibt die Lernkarten zum Ausschneiden aus den Lernkarten-Faltblättern.
 
   python3 flashcards/cut_out.py
+  python3 flashcards/cut_out.py --out DATEI.sw.tex [--school vtc] [--grade I]
+                                [--weeks 4-7] [--topic fractions] [--format a8]
 
-Je Sprache (de, sw): liest jedes Faltblatt basics/*/flashcards-*.<sprache>.tex, nimmt
-jede Karte der Klassen G bis 6 (mit 5* und 6*) wörtlich und schreibt sie, je mit ihrem
-Merkblatt, nach flashcards/cut-out/flashcards-cut-out.<sprache>.tex; die Lehrerkarten
-(Klasse L) ebenso nach teacher-cards-cut-out.<sprache>.tex daneben. Das Layout steht in
-lib/karteikarten.tex. Für Swahili zusätzlich die Schülerkarten in A8, sechzehn je Bogen,
-nach flashcards-cut-out-a8.sw.tex (Layout lib/karteikarten-a8.tex). Nach jeder Änderung an einer Karte neu laufen lassen, dann
-mit make bauen.
+Ohne Schalter: Je Sprache (de, sw) liest es jedes Faltblatt basics/*/flashcards-*.<sprache>.tex,
+nimmt jede Karte, die am Gymnasium in Klasse G bis 6 (mit 5* und 6*) steht, wörtlich und
+schreibt sie, je mit ihrem Merkblatt, nach flashcards/cut-out/flashcards-cut-out.<sprache>.tex;
+die Lehrerkarten (Klasse L) ebenso nach teacher-cards-cut-out.<sprache>.tex daneben. Das
+Layout steht in lib/karteikarten.tex. Für Swahili zusätzlich die Schülerkarten in A8, sechzehn
+je Bogen, nach flashcards-cut-out-a8.sw.tex (Layout lib/karteikarten-a8.tex). Nach jeder
+Änderung an einer Karte neu laufen lassen, dann mit make bauen.
+
+Mit --out: ein Auswahlblatt nach DATEI, die Sprache aus deren Endung (.de.tex, .sw.tex).
+Ausgewählt wird über flashcards/schedule.tsv (Schulart, Stufe, Woche; eine Woche 4-7 zählt,
+wenn sie den gesuchten Bereich berührt) und flashcards/cards.tsv (Thema). Die Karten
+zeigen dann die Stufe dieser Schulart. Vorgabe für --school ist gymnasium.
 """
 import pathlib
 import re
@@ -18,37 +25,22 @@ import sys
 sys.dont_write_bytecode = True  # kein __pycache__ neben ids.py
 
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from ids import WURZEL, karten, klammer  # noqa: E402
+import argparse  # noqa: E402
+
+from ids import WURZEL, karten, lies_cards, lies_schedule, schluessel  # noqa: E402
 
 GRUNDLAGEN = WURZEL / "basics"
 KLASSEN_SCHUELER = {"G", "5", "5*", "6", "6*"}
 
-# Je Sprache: Kopfzeilen der erzeugten Dateien, das Sammelblatt mit seinen
-# Zwischenüberschriften (\thema) und den Ordnern ihrer Merkblätter, Faltblätter, deren
-# Merkblatt nicht im selben Ordner liegt, und Ordner ohne Merkblatt mit ihrer Überschrift.
+# Je Sprache: Kopfzeilen der erzeugten Dateien und Themen ohne Merkblatt mit ihrer
+# Überschrift. Das Thema jeder Karte (= Ordner ihres Merkblatts) steht in cards.tsv.
 SPRACHEN = {
     "de": {
         "art": ("Lernkarten", "Lehrerkarten"),
-        "sammelblatt": "flashcards-basics.de.tex",
-        "ordner_fuer_thema": {
-            "Einheiten umwandeln": "unit-conversion",
-            "Schriftlich plus und minus": "column-addition-subtraction",
-            "Schriftlich mal": "long-multiplication",
-            "Schriftlich teilen": "long-division",
-        },
-        "ordner_fuer_blatt": {"flashcards-terms.de.tex": "order-of-operations"},
         "titel_ohne_merkblatt": {"learning": "Wie Lernen funktioniert"},
     },
     "sw": {
         "art": ("Kadi za kujifunzia", "Kadi za walimu"),
-        "sammelblatt": "flashcards-basics.sw.tex",
-        "ordner_fuer_thema": {
-            "Kubadilisha vipimo": "unit-conversion",
-            "Kujumlisha na kutoa kwa safu": "column-addition-subtraction",
-            "Kuzidisha kwa safu": "long-multiplication",
-            "Kugawanya kwa njia ndefu": "long-division",
-        },
-        "ordner_fuer_blatt": {"flashcards-terms.sw.tex": "order-of-operations"},
         "titel_ohne_merkblatt": {"learning": "Jinsi kujifunza kunavyofanya kazi"},
     },
 }
@@ -82,36 +74,50 @@ def praeambel(text):
     return "\n".join(z for z in rest if z.strip() and not NICHT_UEBERNEHMEN.match(z))
 
 
-def themen(text):
-    return [(t.start(), text[t.end():klammer(text, t.end() - 1) - 1])
-            for t in re.finditer(r"\\thema\{", text)]
-
-
 def karten_mit_text(text):
-    """(Start, ID, Klasse, wörtlicher \\karte-Aufruf) je Karte."""
-    for start, ende, kid, klasse, _ in karten(text):
-        auf = start - 1                       # '{' der ID
-        zu = klammer(text, auf)               # hinter der ID
-        zu = klammer(text, zu)                # hinter der Klasse
-        zu = klammer(text, zu)                # hinter der Frage
-        zu = klammer(text, zu)                # hinter der Antwort
-        yield start, kid, klasse, text[auf - len("\\karte"):zu]
+    """(ID, wörtlicher \\karte-Aufruf) je Karte."""
+    for start, _, kid, _, ende in karten(text):
+        yield kid, text[start - 1 - len("\\karte"):ende]
+
+
+def wochen(text):
+    """'4-7' -> (4, 7), '12' -> (12, 12), '' -> None"""
+    if not text:
+        return None
+    a, _, b = text.partition("-")
+    return int(a), int(b or a)
+
+
+def auswahl(schulart="gymnasium", stufen=None, woche=None, themen=None):
+    """Prüffunktion je Karten-ID nach Schulart, Stufen, Wochenbereich und Themen."""
+    cards, plan = lies_cards(), lies_schedule()
+
+    def passt(kid):
+        z = plan.get((kid, schulart))
+        if z is None or (stufen and z["Stufe"] not in stufen):
+            return False
+        if woche:
+            w = wochen(z["Woche"])
+            if w is None or w[1] < woche[0] or w[0] > woche[1]:
+                return False
+        return not themen or cards[kid]["Thema"] in themen
+    return passt
 
 
 # Formate: Name im Dateikopf und Layout-Datei in lib/.
 FORMATE = {"a7": ("A7", "karteikarten"), "a8": ("A8", "karteikarten-a8")}
 
 
-def schreiben(ziel, klassen, art, sprache, format="a7"):
+def schreiben(ziel, passt, art, sprache, format="a7", schulart="gymnasium"):
     name, layout = FORMATE[format]
-    sp = SPRACHEN[sprache]
+    cards = lies_cards()
     blaetter = []
     for pfad in sorted(GRUNDLAGEN.glob(f"*/flashcards-*.{sprache}.tex")):
         text = pfad.read_text(encoding="utf-8")
         liste = list(karten_mit_text(text))
         if liste:
-            blaetter.append((min(k[1] for k in liste), pfad, text, liste))
-    blaetter.sort()
+            blaetter.append((min(schluessel(k[0]) for k in liste), pfad, text, liste))
+    blaetter.sort(key=lambda b: b[0])
 
     teile, praeambeln, anzahl = [], [], 0
     for _, pfad, text, liste in blaetter:
@@ -119,18 +125,12 @@ def schreiben(ziel, klassen, art, sprache, format="a7"):
         p = praeambel(text)
         if p:
             praeambeln.append(f"% aus {rel}\n{p}")
-        zwischen = themen(text)
         teile.append(f"\n% ---- {rel}")
         aktuell = None
-        for start, kid, klasse, aufruf in liste:
-            if klasse not in klassen:
+        for kid, aufruf in liste:
+            if not passt(kid):
                 continue
-            if pfad.name == sp["sammelblatt"]:
-                thema = [t for s, t in zwischen if s < start][-1]
-                ordner = sp["ordner_fuer_thema"][thema]
-            else:
-                ordner = sp["ordner_fuer_blatt"].get(pfad.name, pfad.parent.name)
-            titel = merkblatt_titel(ordner, sprache)
+            titel = merkblatt_titel(cards[kid]["Thema"], sprache)
             if titel != aktuell:
                 teile.append(f"\\merkblatt{{{titel}}}")
                 aktuell = titel
@@ -145,6 +145,7 @@ def schreiben(ziel, klassen, art, sprache, format="a7"):
         "\\documentclass[11pt]{article}\n"
         "\\input{praeambel}\n"
         f"\\input{{{layout}}}\n"
+        + (f"\\kartenschulart{{{schulart}}}\n" if schulart != "gymnasium" else "")
         + ("\\usepackage{longtable}\n\\input{begriffe}\n" if sprache == "sw" else "")
         + "\n".join(praeambeln) + "\n\n"
         "\\begin{document}\n"
@@ -154,16 +155,38 @@ def schreiben(ziel, klassen, art, sprache, format="a7"):
     print(f"{anzahl} Karten nach {ziel.relative_to(WURZEL)}")
 
 
-def main():
+def main(argumente):
+    a = argparse.ArgumentParser(description="Lernkarten zum Ausschneiden")
+    a.add_argument("--out", help="Auswahlblatt, Sprache aus der Endung .de.tex oder .sw.tex")
+    a.add_argument("--school", default="gymnasium", help="gymnasium oder vtc")
+    a.add_argument("--grade", help="Stufen, durch Komma getrennt: 6 oder G,5,6 oder I")
+    a.add_argument("--weeks", help="Woche oder Bereich: 12 oder 4-7")
+    a.add_argument("--topic", help="Themen (Ordner in basics/), durch Komma getrennt")
+    a.add_argument("--format", default="a7", choices=sorted(FORMATE))
+    s = a.parse_args(argumente)
+
+    if s.out:
+        ziel = pathlib.Path(s.out).resolve()
+        sprache = ziel.name.rsplit(".", 2)[-2]
+        if sprache not in SPRACHEN:
+            a.error(f"Sprache {sprache!r} aus {ziel.name}: erlaubt {', '.join(SPRACHEN)}")
+        passt = auswahl(s.school, s.grade and set(s.grade.split(",")),
+                        s.weeks and wochen(s.weeks), s.topic and set(s.topic.split(",")))
+        schreiben(ziel, passt, SPRACHEN[sprache]["art"][0], sprache, s.format, s.school)
+        return
+    if any([s.grade, s.weeks, s.topic, s.school != "gymnasium", s.format != "a7"]):
+        a.error("Auswahl nur zusammen mit --out")
+
+    schueler_karten = auswahl(stufen=KLASSEN_SCHUELER)
     for sprache, sp in SPRACHEN.items():
         schueler, lehrer = sp["art"]
         schreiben(WURZEL / f"flashcards/cut-out/flashcards-cut-out.{sprache}.tex",
-                  KLASSEN_SCHUELER, schueler, sprache)
+                  schueler_karten, schueler, sprache)
         schreiben(WURZEL / f"flashcards/cut-out/teacher-cards-cut-out.{sprache}.tex",
-                  {"L"}, lehrer, sprache)
+                  auswahl(stufen={"L"}), lehrer, sprache)
     schreiben(WURZEL / "flashcards/cut-out/flashcards-cut-out-a8.sw.tex",
-              KLASSEN_SCHUELER, SPRACHEN["sw"]["art"][0], "sw", "a8")
+              schueler_karten, SPRACHEN["sw"]["art"][0], "sw", "a8")
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

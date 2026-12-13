@@ -1,19 +1,27 @@
 #!/usr/bin/env python3
-"""Vergibt und prüft die Karten-IDs (K0001, K0002, …) für das ganze Repo.
+"""Vergibt und prüft die Karten-IDs (K0001, K0002, …, Nachträge K0109.1) und die Tabellen.
 
-  python3 flashcards/ids.py            fehlende IDs eintragen, Register schreiben
+  python3 flashcards/ids.py            fehlende IDs eintragen, Tabellen nachführen
   python3 flashcards/ids.py --check      nur prüfen, nichts ändern
   python3 flashcards/ids.py a.tex …    fehlende IDs in dieser Dateireihenfolge
 
-IDs vergeben nur die deutschen Quellen. Eine Übersetzung (….en.tex, ….sw.tex) trägt die ID
-ihrer deutschen Karte; geprüft wird, dass es sie gibt und die Klasse gleich ist. Vokabelkarten
-aus der Begriffsliste (\\wortkarten) haben keine ID und werden hier nicht gezählt.
+Eine Karte steht in ihrem Faltblatt als \\karte{ID}{Frage}{Antwort}. Ihre Attribute stehen in
+zwei Tabellen daneben:
 
-Eine neue Karte steht in der Quelle als \\karte{}{6}{Frage}{Antwort}: die ID leer, die Klasse
-von Hand (G oder 5 bis 13, mit Stern, wenn das Thema in keinem Lehrplan steht; L für Lehrerkarten). Die ID steht
-danach fest in der Quelle und bleibt, auch wenn die Karte umzieht. Das Register hält jede je vergebene
-ID fest: Eine Karte, die aus den Quellen verschwindet, wird „eingezogen“, ihre Nummer aber
-nie wieder vergeben.
+  flashcards/cards.tsv     je Karte: Fach, Leitidee, Thema (von Hand), Status, Datei, Frage
+                           (vom Skript)
+  flashcards/schedule.tsv  je Karte und Schulart: Stufe, Modul, Woche (von Hand)
+
+Neue Karte: \\karte{}{Frage}{Antwort} bekommt die nächste freie Nummer. Nachtrag hinter einer
+bestehenden Karte: \\karte{K0109.}{Frage}{Antwort} bekommt die nächste freie Nummer
+K0109.1, K0109.2, …; ebenso K0109.1. → K0109.1.1. Die neue Karte übernimmt Fach, Leitidee,
+Thema und ihre Zeilen in schedule.tsv von der Karte davor (bei einem Nachtrag von der Karte,
+hinter der sie steht); das Skript nennt sie, damit man die Werte prüft.
+
+IDs vergeben nur die deutschen Quellen. Eine Übersetzung (….en.tex, ….sw.tex) trägt die ID
+ihrer deutschen Karte; geprüft wird, dass es sie gibt. Vokabelkarten aus der Begriffsliste
+(\\wortkarten) haben keine ID und werden hier nicht gezählt. Eine Karte, die aus den Quellen
+verschwindet, wird „eingezogen“, ihre Nummer aber nie wieder vergeben.
 """
 import csv
 import pathlib
@@ -21,11 +29,29 @@ import re
 import sys
 
 WURZEL = pathlib.Path(__file__).resolve().parents[1]
-REGISTER = WURZEL / "flashcards/register.tsv"
-ID_MUSTER = re.compile(r"K\d{4}\Z")
-KLASSE_MUSTER = re.compile(r"((G|[5-9]|1[0-3])\*?|L)\Z")
-KOPF = ["ID", "Klasse", "Status", "Datei", "Frage"]
+CARDS = WURZEL / "flashcards/cards.tsv"
+SCHEDULE = WURZEL / "flashcards/schedule.tsv"
+GLOSSAR = WURZEL / "basics/glossary/glossary.tsv"
+KOPF_CARDS = ["ID", "Fach", "Leitidee", "Thema", "Status", "Datei", "Frage"]
+KOPF_SCHEDULE = ["ID", "Schulart", "Stufe", "Modul", "Woche"]
+
+ID_MUSTER = re.compile(r"K\d{4}(\.[1-9]\d*)*\Z")
+NACHTRAG_MUSTER = re.compile(r"(K\d{4}(\.[1-9]\d*)*)\.\Z")
+LEITIDEEN = {"", "L1", "L2", "L3", "L4", "L5"}
+# Stufe je Schulart: Gymnasium G (Grundschule) oder 5 bis 13, mit Stern, wenn das Thema in
+# keinem Lehrplan steht, L für Lehrerkarten; VTC das Level der Ausbildung (VETA, NVA).
+STUFE_MUSTER = {
+    "gymnasium": re.compile(r"((G|[5-9]|1[0-3])\*?|L)\Z"),
+    "vtc": re.compile(r"(I|II|III)\Z"),
+}
+MODUL_MUSTER = re.compile(r"(MATH \d\d)?\Z")
+WOCHE_MUSTER = re.compile(r"(\d+(-\d+)?)?\Z")
 UEBERSETZT = (".en.tex", ".sw.tex")
+
+
+def schluessel(kid):
+    """Sortierschlüssel: K0109 < K0109.1 < K0109.2 < K0109.10 < K0110."""
+    return tuple(int(t) for t in kid[1:].split("."))
 
 
 def alle_tex():
@@ -48,21 +74,6 @@ def uebersetzungen():
     return [p for p in alle_tex() if p.name.endswith(UEBERSETZT)]
 
 
-def pruefe_uebersetzungen(klasse_je_id):
-    """Jede Karte einer Übersetzung braucht eine ID, die es deutsch gibt, mit derselben Klasse."""
-    fehler = []
-    for pfad in uebersetzungen():
-        rel = pfad.relative_to(WURZEL).as_posix()
-        for _, _, kid, klasse, _ in karten(pfad.read_text(encoding="utf-8")):
-            if not kid:
-                fehler.append(f"{rel}: Karte ohne ID — Übersetzungen tragen die ID der deutschen Karte")
-            elif kid not in klasse_je_id:
-                fehler.append(f"{rel}: {kid} gibt es deutsch nicht")
-            elif klasse != klasse_je_id[kid]:
-                fehler.append(f"{rel}: {kid} hat Klasse {klasse!r}, deutsch {klasse_je_id[kid]!r}")
-    return fehler
-
-
 def klammer(text, start):
     """Index hinter der Klammer, die bei text[start] == '{' beginnt."""
     tiefe = 0
@@ -83,7 +94,8 @@ def klammer(text, start):
 
 
 def karten(text):
-    """Liefert (Start der ID, Ende der ID, ID, Klasse, Frage) je Karte außerhalb von Kommentaren."""
+    """Liefert (Start der ID, Ende der ID, ID, Frage, Ende der Karte) je Karte außerhalb von
+    Kommentaren. \\karte{ID}{Frage}{Antwort}."""
     for treffer in re.finditer(r"\\karte\{", text):
         zeile = text[text.rfind("\n", 0, treffer.start()) + 1 : treffer.start()]
         if "%" in zeile.replace("\\%", ""):
@@ -91,20 +103,81 @@ def karten(text):
         auf = treffer.end() - 1
         zu = klammer(text, auf)
         if text[zu] != "{":
-            raise ValueError("Karte ohne Klasse: " + text[auf:zu])
-        klasse_zu = klammer(text, zu)
-        if text[klasse_zu] != "{":
-            raise ValueError("Karte ohne Frage: " + text[auf:klasse_zu])
-        frage_zu = klammer(text, klasse_zu)
-        yield (auf + 1, zu - 1, text[auf + 1 : zu - 1], text[zu + 1 : klasse_zu - 1],
-               text[klasse_zu + 1 : frage_zu - 1])
+            raise ValueError("Karte ohne Frage: " + text[auf:zu])
+        frage_zu = klammer(text, zu)
+        if text[frage_zu] != "{":
+            raise ValueError("Karte ohne Antwort: " + text[auf:frage_zu])
+        ende = klammer(text, frage_zu)
+        yield (auf + 1, zu - 1, text[auf + 1 : zu - 1], text[zu + 1 : frage_zu - 1], ende)
 
 
-def lies_register():
-    if not REGISTER.exists():
-        return {}
-    with REGISTER.open(encoding="utf-8", newline="") as f:
-        return {z["ID"]: z for z in csv.DictReader(f, delimiter="\t")}
+def lies_tsv(pfad):
+    if not pfad.exists():
+        return []
+    with pfad.open(encoding="utf-8", newline="") as f:
+        return list(csv.DictReader(f, delimiter="\t"))
+
+
+def schreib_tsv(pfad, kopf, zeilen):
+    with pfad.open("w", encoding="utf-8", newline="") as f:
+        schreiber = csv.DictWriter(f, kopf, delimiter="\t", lineterminator="\n")
+        schreiber.writeheader()
+        schreiber.writerows(zeilen)
+
+
+def lies_cards():
+    return {z["ID"]: z for z in lies_tsv(CARDS)}
+
+
+def lies_schedule():
+    """{(ID, Schulart): Zeile}"""
+    return {(z["ID"], z["Schulart"]): z for z in lies_tsv(SCHEDULE)}
+
+
+def pruefe_tabellen(cards, schedule, aktiv):
+    fehler = []
+    faecher = {z["id"] for z in lies_tsv(GLOSSAR)}
+    themen = {p.name for p in (WURZEL / "basics").iterdir() if p.is_dir()}
+    for kid, z in cards.items():
+        if not ID_MUSTER.match(kid):
+            fehler.append(f"cards.tsv: ungültige ID {kid!r}")
+        if z["Fach"] not in faecher:
+            fehler.append(f"cards.tsv: {kid}: Fach {z['Fach']!r} steht nicht in der Begriffsliste")
+        if z["Leitidee"] not in LEITIDEEN:
+            fehler.append(f"cards.tsv: {kid}: Leitidee {z['Leitidee']!r}, erlaubt L1 bis L5 oder leer")
+        if z["Thema"] not in themen:
+            fehler.append(f"cards.tsv: {kid}: Thema {z['Thema']!r} ist kein Ordner in basics/")
+        if z["Status"] not in ("aktiv", "eingezogen"):
+            fehler.append(f"cards.tsv: {kid}: Status {z['Status']!r}")
+    for (kid, schulart), z in schedule.items():
+        if kid not in cards:
+            fehler.append(f"schedule.tsv: {kid} fehlt in cards.tsv")
+        if schulart not in STUFE_MUSTER:
+            fehler.append(f"schedule.tsv: {kid}: Schulart {schulart!r}, erlaubt {', '.join(STUFE_MUSTER)}")
+            continue
+        if not STUFE_MUSTER[schulart].match(z["Stufe"]):
+            fehler.append(f"schedule.tsv: {kid} {schulart}: Stufe {z['Stufe']!r}")
+        if not MODUL_MUSTER.match(z["Modul"]):
+            fehler.append(f"schedule.tsv: {kid} {schulart}: Modul {z['Modul']!r}")
+        if not WOCHE_MUSTER.match(z["Woche"]):
+            fehler.append(f"schedule.tsv: {kid} {schulart}: Woche {z['Woche']!r}, erlaubt 12 oder 4-7")
+    for kid in aktiv:
+        if (kid, "gymnasium") not in schedule:
+            fehler.append(f"schedule.tsv: {kid} hat keine Zeile für gymnasium")
+    return fehler
+
+
+def pruefe_uebersetzungen(deutsch):
+    """Jede Karte einer Übersetzung braucht eine ID, die es deutsch gibt."""
+    fehler = []
+    for pfad in uebersetzungen():
+        rel = pfad.relative_to(WURZEL).as_posix()
+        for _, _, kid, _, _ in karten(pfad.read_text(encoding="utf-8")):
+            if not kid:
+                fehler.append(f"{rel}: Karte ohne ID — Übersetzungen tragen die ID der deutschen Karte")
+            elif kid not in deutsch:
+                fehler.append(f"{rel}: {kid} gibt es deutsch nicht")
+    return fehler
 
 
 def main(argumente):
@@ -114,69 +187,96 @@ def main(argumente):
     alle = list(quellen())
     reihenfolge = [p for p in zuerst if p in alle] + [p for p in alle if p not in zuerst]
 
-    register = lies_register()
+    cards = lies_cards()
+    schedule = lies_schedule()
     gesehen = {}
-    klasse_je_id = {}
     fehler = []
     fehlend = 0
     for pfad in reihenfolge:
         rel = pfad.relative_to(WURZEL).as_posix()
-        for _, _, kid, klasse, _ in karten(pfad.read_text(encoding="utf-8")):
-            if not KLASSE_MUSTER.match(klasse):
-                fehler.append(f"{rel}: {kid or 'neue Karte'} hat keine gültige Klasse: {klasse!r}")
-            if not kid:
+        for _, _, kid, _, _ in karten(pfad.read_text(encoding="utf-8")):
+            if not kid or NACHTRAG_MUSTER.match(kid):
                 fehlend += 1
+                basis = NACHTRAG_MUSTER.match(kid)
+                if basis and basis.group(1) not in cards:
+                    fehler.append(f"{rel}: Nachtrag zu {basis.group(1)}, die es nicht gibt")
             elif not ID_MUSTER.match(kid):
                 fehler.append(f"{rel}: ungültige ID {kid!r}")
             elif kid in gesehen:
                 fehler.append(f"{kid} doppelt: {gesehen[kid]} und {rel}")
             else:
                 gesehen[kid] = rel
-                klasse_je_id[kid] = klasse
-    fehler += pruefe_uebersetzungen(klasse_je_id)
+    fehler += pruefe_uebersetzungen(gesehen)
     if fehler:
         print("\n".join(fehler), file=sys.stderr)
         return 1
     if pruefen:
-        unbekannt = sorted(set(gesehen) - set(register))
-        for kid in unbekannt:
-            print(f"{kid} fehlt im Register", file=sys.stderr)
+        fehler = [f"{kid} fehlt in cards.tsv" for kid in sorted(set(gesehen) - set(cards), key=schluessel)]
+        fehler += [f"{kid} steht in cards.tsv als aktiv, aber in keiner Quelle"
+                   for kid, z in cards.items() if z["Status"] == "aktiv" and kid not in gesehen]
+        fehler += pruefe_tabellen(cards, schedule, gesehen)
         if fehlend:
-            print(f"{fehlend} Karten ohne ID", file=sys.stderr)
-        if fehlend or unbekannt:
+            fehler.append(f"{fehlend} Karten ohne ID")
+        if fehler:
+            print("\n".join(fehler), file=sys.stderr)
             return 1
-        print(f"{len(gesehen)} Karten, alle IDs eindeutig; "
+        print(f"{len(gesehen)} Karten, alle IDs eindeutig, Tabellen stimmig; "
               f"{len(uebersetzungen())} Übersetzungen passen dazu.")
         return 0
 
-    naechste = max((int(k[1:]) for k in set(gesehen) | set(register)), default=0) + 1
+    vergeben = set(gesehen) | set(cards)
+
+    def naechste(basis):
+        if basis is None:
+            n = max((schluessel(k)[0] for k in vergeben), default=0) + 1
+            return f"K{n:04d}"
+        tiefe = len(schluessel(basis))
+        kinder = [schluessel(k)[tiefe] for k in vergeben
+                  if k.startswith(basis + ".") and len(schluessel(k)) > tiefe]
+        return f"{basis}.{max(kinder, default=0) + 1}"
+
+    neu_vergeben = []
     aktuell = {}
     for pfad in reihenfolge:
         rel = pfad.relative_to(WURZEL).as_posix()
         text = pfad.read_text(encoding="utf-8")
-        teile, pos = [], 0
-        for start, ende, kid, klasse, frage in karten(text):
-            if not kid:
-                kid = f"K{naechste:04d}"
-                naechste += 1
+        teile, pos, vorige = [], 0, None
+        for start, ende, kid, frage, _ in karten(text):
+            if not kid or NACHTRAG_MUSTER.match(kid):
+                basis = NACHTRAG_MUSTER.match(kid).group(1) if kid else None
+                vorbild = basis or vorige
+                kid = naechste(basis)
+                vergeben.add(kid)
+                neu_vergeben.append((kid, vorbild, rel))
+                for (vid, schulart), z in list(schedule.items()):
+                    if vid == vorbild:
+                        schedule[(kid, schulart)] = {**z, "ID": kid}
+                alt = aktuell.get(vorbild) or cards.get(vorbild) or {}
+            else:
+                alt = cards.get(kid, {})
             teile += [text[pos:start], kid]
             pos = ende
-            aktuell[kid] = {"ID": kid, "Klasse": klasse, "Status": "aktiv", "Datei": rel,
-                            "Frage": " ".join(frage.split())}
+            aktuell[kid] = {"ID": kid, "Fach": alt.get("Fach", ""),
+                            "Leitidee": alt.get("Leitidee", ""), "Thema": alt.get("Thema", ""),
+                            "Status": "aktiv", "Datei": rel, "Frage": " ".join(frage.split())}
+            vorige = kid
         neu = "".join(teile) + text[pos:]
         if neu != text:
             pfad.write_text(neu, encoding="utf-8")
 
-    for kid, zeile in register.items():
+    for kid, zeile in cards.items():
         if kid not in aktuell:
             aktuell[kid] = {**zeile, "Status": "eingezogen"}
-    with REGISTER.open("w", encoding="utf-8", newline="") as f:
-        schreiber = csv.DictWriter(f, KOPF, delimiter="\t", lineterminator="\n")
-        schreiber.writeheader()
-        for kid in sorted(aktuell):
-            schreiber.writerow(aktuell[kid])
+    schreib_tsv(CARDS, KOPF_CARDS, [aktuell[k] for k in sorted(aktuell, key=schluessel)])
+    schreib_tsv(SCHEDULE, KOPF_SCHEDULE,
+                [schedule[s] for s in sorted(schedule, key=lambda s: (schluessel(s[0]), s[1]))])
+    for kid, vorbild, rel in neu_vergeben:
+        if vorbild:
+            print(f"neu: {kid} in {rel}, Attribute von {vorbild} übernommen — bitte prüfen")
+        else:
+            print(f"neu: {kid} in {rel}, ohne Vorbild — Attribute in cards.tsv und schedule.tsv eintragen")
     aktiv = sum(z["Status"] == "aktiv" for z in aktuell.values())
-    print(f"{aktiv} aktive Karten, nächste freie ID: K{naechste:04d}")
+    print(f"{aktiv} aktive Karten, nächste freie ID: {naechste(None)}")
     return 0
 
 

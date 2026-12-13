@@ -9,10 +9,13 @@
 %
 % Bereitgestellt:
 %   \merkblatt{Titel}                    Merkblatt für die folgenden Karten
-%   \karte{K0001}{6}{Frage}{Antwort}     eine Karte, dieselbe Form wie in lernkarten.tex
+%   \karte{K0001}{Frage}{Antwort}        eine Karte, dieselbe Form wie in lernkarten.tex
 %   \zusatz{Text}                        Zusatzinformation in einer Antwort
 %   \sema{Sentence}                     englischer Satz zum Laut-Sagen (Swahili-Karten)
 %   \thema, \kartenluft                  tun hier nichts; nur damit Quellen übersetzen
+%
+% Oben links auf der Vorderseite stehen ID, Klasse und Fach; Klasse und Fach kommen aus
+% flashcards/schedule.tsv und cards.tsv (kartendaten.tex, braucht lualatex).
 %
 % Eine Karte, deren Frage oder Antwort nicht auf die Karte passt, wird nicht gestaucht;
 % das Log meldet „Karte K…: Frage/Antwort zu hoch“.
@@ -21,6 +24,7 @@
 % Lernkarten-Faltblättern; von Hand wird hier nichts gepflegt.
 \usepackage[a4paper,margin=0mm]{geometry}
 \usepackage{tikz}
+\input{kartendaten}
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
 
@@ -65,19 +69,18 @@
   \expandafter\newsavebox\csname vorne@\kp@i\endcsname
   \expandafter\newsavebox\csname hinten@\kp@i\endcsname}
 
-% Klasse L heißt Lehrerkarte und wird als „Lehrer“ gesetzt, jede andere als „Kl. …“
-% (dieselbe Weiche wie in lernkarten.tex).
-\providecommand{\klassenzeichen}[1]{\def\kz@a{#1}\def\kz@L{L}%
-  \ifx\kz@a\kz@L \txt{Lehrer}{Teacher}{Mwalimu}\else \txt{Kl.}{Yr}{Dar.}~#1\fi}
+% Kopf der Vorderseite: ID, Klasse, Fach.
+\newcommand{\kp@kopf}[1]{{\color{zusatzton}#1}\enspace{\color{akzent}\kartenstufe{#1}}%
+  \enspace{\color{grauton}\kartenfach{#1}}}
 
-% Inhalt einer Karte, Vorderseite: ID und Klasse oben links, Frage in der Mitte,
+% Inhalt einer Karte, Vorderseite: ID, Klasse und Fach oben links, Frage in der Mitte,
 % Merkblatt unten.
-\newcommand{\kp@vorne}[3]{%
+\newcommand{\kp@vorne}[1]{%
   \begin{tikzpicture}
     \useasboundingbox (0,0) rectangle (\kartenbreite,\kartenhoehe);
     \node[anchor=north west,inner sep=0pt,align=left,
           font=\fontsize{7.5}{8.5}\selectfont\bfseries]
-      at (6mm,\kartenhoehe-5mm) {{\color{zusatzton}#1}\enspace{\color{akzent}\klassenzeichen{#2}}};
+      at (6mm,\kartenhoehe-5mm) {\kp@kopf{#1}};
     \node[inner sep=0pt] at (0.5\kartenbreite,0.5\kartenhoehe+1mm) {\usebox{\kartenmass}};
     \node[anchor=south,inner sep=0pt,font=\footnotesize,text=grauton]
       at (0.5\kartenbreite,10mm) {\txt{Merkblatt}{Fact sheet}{Karatasi ya maelezo}: \merkblattname};
@@ -99,13 +102,13 @@
     \typeout{Karte #1: zu hoch (\the\dimexpr\ht\kartenmass+\dp\kartenmass\relax)}%
   \fi}
 
-\newcommand{\karte}[4]{%
+\newcommand{\karte}[3]{%
   \stepcounter{kartenplatz}%
-  \sbox{\kartenmass}{\parbox{\fragebreite}{\centering\large #3\par}}%
+  \sbox{\kartenmass}{\parbox{\fragebreite}{\centering\large #2\par}}%
   \kp@pruefen{#1 Frage}{\fragehoehe}%
   \global\expandafter\setbox\csname vorne@\the\value{kartenplatz}\endcsname
-    \hbox{\kp@vorne{#1}{#2}{#3}}%
-  \sbox{\kartenmass}{\parbox[t]{\antwortbreite}{\raggedright\large #4\par}}%
+    \hbox{\kp@vorne{#1}}%
+  \sbox{\kartenmass}{\parbox[t]{\antwortbreite}{\raggedright\large #3\par}}%
   \kp@pruefen{#1 Antwort}{\antworthoehe}%
   \global\expandafter\setbox\csname hinten@\the\value{kartenplatz}\endcsname
     \hbox{\kp@hinten{#1}}%
