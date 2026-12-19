@@ -17,8 +17,8 @@ das dem Bildschirm vorzuziehen.
 
 * Veröffentlicht
 
-Unter https://math.ngarumavtc.org/wuerfeldeck.html (deutsch) und
-https://math.ngarumavtc.org/dice-deck.html (englisch), Rubrik „Hilfsmittel“ in
+Unter https://www.ngarumavtc.org/math/wuerfeldeck.html (deutsch) und
+https://www.ngarumavtc.org/math/dice-deck.html (englisch), Rubrik „Hilfsmittel“ in
 =www/release.list=. Die Seite lädt nichts von fremden Servern; die Content-Security-Policy
 im Kopf (=default-src 'none'=) lässt der Browser auch nichts laden. =scripts/publish.sh=
 prüft beides. Schrift: Latin Modern, falls auf dem Gerät installiert — die Seite zeigt

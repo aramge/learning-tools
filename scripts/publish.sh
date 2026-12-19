@@ -6,7 +6,8 @@
 #                                             Schülerinnen und private Metadaten prüfen,
 #                                             HTML auch auf Anfragen an fremde Server
 #   scripts/publish.sh stage <ordner>    <ordner> leeren und mit Dateien und index.html füllen
-#   scripts/publish.sh site <ordner>     wie stage, aber ohne Sperrliste: für GitHub Pages.
+#   scripts/publish.sh site <ordner>     wie stage, aber ohne Sperrliste: für den Webserver
+#                                        (www.ngarumavtc.org/math/, holt das Repo alle 15 min).
 #                                        Die Prüfung auf Privates ist dann schon beim
 #                                        Commit und Push gelaufen (scripts/check_private.py);
 #                                        HTML wird auch hier auf fremde Anfragen geprüft.
@@ -211,7 +212,7 @@ pruefe_html() {
   treffer=$(grep -noE "(/home/|/tmp/|/nix/store/|/run/user/|[A-Z]:\\\\Users|file:|sync/gh)[^ \"'<>]{0,60}" "$q" | head -5 || true)  # check_private: allow
   [[ -z $treffer ]] || fehler "$q, lokaler Pfad: $(tr '\n' ' ' <<<"$treffer")"
   if [[ -n $(git status --porcelain -- "$q" 2>/dev/null) ]]; then
-    echo "Hinweis: $q ist nicht committet — GitHub Pages veröffentlicht den committeten Stand." >&2
+    echo "Hinweis: $q ist nicht committet — der Webserver veröffentlicht nur den gepushten Stand." >&2
   fi
 }
 
@@ -298,8 +299,8 @@ schreibe_index() {
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>$t_titel</title>
-<link rel="alternate" hreflang="en" href="https://math.ngarumavtc.org/">
-<link rel="alternate" hreflang="de" href="https://math.ngarumavtc.org/de/">
+<link rel="alternate" hreflang="en" href="https://www.ngarumavtc.org/math/">
+<link rel="alternate" hreflang="de" href="https://www.ngarumavtc.org/math/de/">
 <style>
   :root { --bg: #fdfcf9; --fg: #1d1d1b; --muted: #6b6a66; --link: #1f4e8c; --rule: #dcdad3; }
   @media (prefers-color-scheme: dark) {
@@ -374,7 +375,7 @@ KOPF
 </main>
 
 <footer>
-<p><a href="https://github.com/NgarumaVTC/math">$t_quellen</a> · <a href="https://www.ramge-pm.de/impressum.html">$t_impressum</a> · <a href="https://www.ramge-pm.de/datenschutz.html">$t_datenschutz</a></p>
+<p><a href="https://github.com/NgarumaVTC/math">$t_quellen</a> · <a href="/impressum.html">$t_impressum</a> · <a href="/datenschutz.html">$t_datenschutz</a></p>
 </footer>
 </body>
 </html>
