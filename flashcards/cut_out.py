@@ -40,7 +40,9 @@ SPRACHEN = {
     },
     "sw": {
         "art": ("Kadi za kujifunzia", "Kadi za walimu"),
-        "titel_ohne_merkblatt": {"learning": "Jinsi kujifunza kunavyofanya kazi"},
+        # benchmarks: bis es das Merkblatt auf Kiswahili gibt.
+        "titel_ohne_merkblatt": {"learning": "Jinsi kujifunza kunavyofanya kazi",
+                                 "benchmarks": "Urefu gani? Uzani gani?"},
     },
 }
 
