@@ -3,14 +3,13 @@
 
   python3 flashcards/cut_out.py
   python3 flashcards/cut_out.py --out DATEI.sw.tex [--school vtc] [--grade I]
-                                [--weeks 4-7] [--topic fractions] [--format a8]
+                                [--weeks 4-7] [--topic fractions]
 
 Ohne Schalter: Je Sprache (de, sw) liest es jedes Faltblatt basics/*/flashcards-*.<sprache>.tex,
 nimmt jede Karte, die am Gymnasium in Klasse G bis 6 (mit 5* und 6*) steht, wörtlich und
 schreibt sie, je mit ihrem Merkblatt, nach flashcards/cut-out/flashcards-cut-out.<sprache>.tex;
 die Lehrerkarten (Klasse L) ebenso nach teacher-cards-cut-out.<sprache>.tex daneben. Das
-Layout steht in lib/karteikarten.tex. Für Swahili zusätzlich die Schülerkarten in A8, sechzehn
-je Bogen, nach flashcards-cut-out-a8.sw.tex (Layout lib/karteikarten-a8.tex). Nach jeder
+Layout steht in lib/karteikarten.tex (A7, acht je Bogen). Nach jeder
 Änderung an einer Karte neu laufen lassen, dann mit make bauen.
 
 Mit --out: ein Auswahlblatt nach DATEI, die Sprache aus deren Endung (.de.tex, .sw.tex).
@@ -104,12 +103,7 @@ def auswahl(schulart="gymnasium", stufen=None, woche=None, themen=None):
     return passt
 
 
-# Formate: Name im Dateikopf und Layout-Datei in lib/.
-FORMATE = {"a7": ("A7", "karteikarten"), "a8": ("A8", "karteikarten-a8")}
-
-
-def schreiben(ziel, passt, art, sprache, format="a7", schulart="gymnasium"):
-    name, layout = FORMATE[format]
+def schreiben(ziel, passt, art, sprache, schulart="gymnasium"):
     cards = lies_cards()
     blaetter = []
     for pfad in sorted(GRUNDLAGEN.glob(f"*/flashcards-*.{sprache}.tex")):
@@ -139,12 +133,12 @@ def schreiben(ziel, passt, art, sprache, format="a7", schulart="gymnasium"):
 
     ziel.parent.mkdir(parents=True, exist_ok=True)
     ziel.write_text(
-        f"% {art} zum Ausschneiden, {name} beidseitig. ERZEUGT von\n"
+        f"% {art} zum Ausschneiden, A7 beidseitig. ERZEUGT von\n"
         "% flashcards/cut_out.py aus den Lernkarten-Faltblättern; nicht von Hand\n"
         "% ändern, sondern die Faltblätter und dann das Skript neu laufen lassen.\n"
         "\\documentclass[11pt]{article}\n"
         "\\input{praeambel}\n"
-        f"\\input{{{layout}}}\n"
+        "\\input{karteikarten}\n"
         + (f"\\kartenschulart{{{schulart}}}\n" if schulart != "gymnasium" else "")
         + ("\\usepackage{longtable}\n\\input{begriffe}\n" if sprache == "sw" else "")
         + "\n".join(praeambeln) + "\n\n"
@@ -162,7 +156,6 @@ def main(argumente):
     a.add_argument("--grade", help="Stufen, durch Komma getrennt: 6 oder G,5,6 oder I")
     a.add_argument("--weeks", help="Woche oder Bereich: 12 oder 4-7")
     a.add_argument("--topic", help="Themen (Ordner in basics/), durch Komma getrennt")
-    a.add_argument("--format", default="a7", choices=sorted(FORMATE))
     s = a.parse_args(argumente)
 
     if s.out:
@@ -172,9 +165,9 @@ def main(argumente):
             a.error(f"Sprache {sprache!r} aus {ziel.name}: erlaubt {', '.join(SPRACHEN)}")
         passt = auswahl(s.school, s.grade and set(s.grade.split(",")),
                         s.weeks and wochen(s.weeks), s.topic and set(s.topic.split(",")))
-        schreiben(ziel, passt, SPRACHEN[sprache]["art"][0], sprache, s.format, s.school)
+        schreiben(ziel, passt, SPRACHEN[sprache]["art"][0], sprache, s.school)
         return
-    if any([s.grade, s.weeks, s.topic, s.school != "gymnasium", s.format != "a7"]):
+    if any([s.grade, s.weeks, s.topic, s.school != "gymnasium"]):
         a.error("Auswahl nur zusammen mit --out")
 
     schueler_karten = auswahl(stufen=KLASSEN_SCHUELER)
@@ -184,8 +177,6 @@ def main(argumente):
                   schueler_karten, schueler, sprache)
         schreiben(WURZEL / f"flashcards/cut-out/teacher-cards-cut-out.{sprache}.tex",
                   auswahl(stufen={"L"}), lehrer, sprache)
-    schreiben(WURZEL / "flashcards/cut-out/flashcards-cut-out-a8.sw.tex",
-              schueler_karten, SPRACHEN["sw"]["art"][0], "sw", "a8")
 
 
 if __name__ == "__main__":
