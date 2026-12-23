@@ -15,6 +15,7 @@
 # Liste: www/release.list im aufrufenden Repo. Was nicht darauf steht, geht nicht hinaus.
 #   [Rubrik] Beschreibung                       beginnt eine Rubrik der Startseite
 #   Quelle<TAB>Zielname<TAB>Titel[<TAB>Sprache]  ein Eintrag; Sprache ersetzt site_sprache
+#   Quelle mit tools: davor liegt in learning-tools (z. B. tools:dice-deck/dice-deck.en.html).
 #
 # www/site.conf (Shell-Variablen, wird eingelesen): site_lang, site_titel, site_url,
 # site_lede (HTML), site_lizenz (HTML, {stand} wird ersetzt), site_fuss (HTML),
@@ -67,9 +68,12 @@ lies_liste() {
       fehler "$wo: erwartet Quelle<TAB>Zielname<TAB>Titel[<TAB>Sprache]"; continue
     fi
     [[ -n $rubrik ]] || fehler "$wo: Eintrag vor der ersten [Rubrik]"
+    local repo=$wurzel
+    if [[ $q == tools:* ]]; then q=${q#tools:} repo=$werkzeuge; fi
     if [[ $q == /* || $q =~ (^|/)\.\.?(/|$) || $q == *//* ]]; then
       fehler "$wo: $q ist kein sauberer relativer Pfad"; continue
     fi
+    [[ $repo == "$wurzel" ]] || q=$repo/$q
     # PDF: gebaut, mit .tex daneben. HTML: eigenständige Seite, im Git committet.
     case $q in
       *.pdf)
@@ -77,7 +81,7 @@ lies_liste() {
         [[ -f ${q%.pdf}.tex ]] || fehler "$wo: zu $q gibt es keine .tex — nur gebaute PDFs dürfen hinaus" ;;
       *.html)
         art=html
-        git ls-files --error-unmatch -- "$q" >/dev/null 2>&1 \
+        git -C "$repo" ls-files --error-unmatch -- "$q" >/dev/null 2>&1 \
           || fehler "$wo: $q ist nicht im Git — nur committete HTML-Seiten dürfen hinaus" ;;
       *) fehler "$wo: $q ist weder PDF noch HTML"; continue ;;
     esac
