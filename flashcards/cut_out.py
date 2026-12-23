@@ -9,7 +9,7 @@ Ohne Schalter: Je Sprache (de, sw) liest es jedes Faltblatt basics/*/flashcards-
 nimmt jede Karte, die am Gymnasium in Klasse G bis 6 (mit 5* und 6*) steht, wörtlich und
 schreibt sie, je mit ihrem Merkblatt, nach flashcards/cut-out/flashcards-cut-out.<sprache>.tex;
 die Lehrerkarten (Klasse L) ebenso nach teacher-cards-cut-out.<sprache>.tex daneben. Das
-Layout steht in lib/karteikarten.tex (A7, acht je Bogen). Nach jeder
+Layout steht in tex/karteikarten.tex (A7, acht je Bogen). Nach jeder
 Änderung an einer Karte neu laufen lassen, dann mit make bauen.
 
 Mit --out: ein Auswahlblatt nach DATEI, die Sprache aus deren Endung (.de.tex, .sw.tex).

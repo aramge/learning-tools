@@ -1,5 +1,5 @@
 -- Begriffsliste Kiswahili · English · Deutsch, gelesen aus basics/glossary/glossary.tsv
--- und topics.tsv. Geladen von lib/begriffe.tex; Erklärung dort und in
+-- und topics.tsv. Geladen von tex/begriffe.tex; Erklärung dort und in
 -- basics/glossary/notes.de.org.
 --
 -- Die TSV-Felder sind LaTeX-Quelltext und werden unverändert gesetzt.

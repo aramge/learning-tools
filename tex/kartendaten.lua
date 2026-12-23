@@ -1,6 +1,6 @@
 -- Attribute der Lernkarten, gelesen aus flashcards/cards.tsv (je Karte: Fach, Leitidee,
 -- Thema, Status) und flashcards/schedule.tsv (je Karte und Schulart: Stufe, Modul, Woche).
--- Geladen von lib/kartendaten.tex; Erklärung in flashcards/notes.de.org.
+-- Geladen von tex/kartendaten.tex; Erklärung in flashcards/notes.de.org.
 --
 -- Das Fach steht in cards.tsv als ID der Begriffsliste basics/glossary/glossary.tsv und wird
 -- in der Sprache des Blattes ausgeschrieben.

@@ -1,0 +1,6 @@
+# Blocklists for scripts/check_private.py (format: see there). Paths relative to this repo.
+# This repo serves both sides, so it is checked against both private repositories.
+folders ../mathe-nachhilfe except common www build
+words ../mathe-nachhilfe/www/sperrwoerter.txt
+word mathe-nachhilfe
+# words ../NgarumaVTC/internal/blocklist.txt   (from step 4 of the move)

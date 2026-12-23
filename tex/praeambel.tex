@@ -44,12 +44,12 @@
   \usepackage[ngerman]{babel}
 \fi\fi
 % Feste Texte der Layouts in drei Sprachen: \txt{deutsch}{english}{kiswahili}. Das
-% Kiswahili steht in den Dateien von lib/ und wird mit den Swahili-Blättern geprüft.
+% Kiswahili steht in den Dateien von tex/ und wird mit den Swahili-Blättern geprüft.
 \newcommand{\txt}[3]{\ifcase\blattsprache #1\or #2\or #3\fi}
 % Swahili inline hinter dem englischen Fachwort: fraction\sw{sehemu}. Klein, grau,
 % kursiv, ohne Silbentrennung (babel kennt für Swahili keine Muster). Die Wörter stehen in
 % basics/glossary/glossary.tsv und gelten als ungeprüft. Für Swahili-Blätter gilt
-% umgekehrt \begriff{…} aus lib/begriffe.tex.
+% umgekehrt \begriff{…} aus tex/begriffe.tex.
 \newcommand{\sw}[1]{\nobreak\hspace{0.3em}{\color{grauton}\footnotesize\hyphenpenalty=10000
   \exhyphenpenalty=10000(\textit{#1})}}
 \usepackage{microtype}

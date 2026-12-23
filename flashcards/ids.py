@@ -26,9 +26,12 @@ verschwindet, wird „eingezogen“, ihre Nummer aber nie wieder vergeben.
 import csv
 import pathlib
 import re
+import subprocess
 import sys
 
-WURZEL = pathlib.Path(__file__).resolve().parents[1]
+# Das Skript liegt in learning-tools; Wurzel ist das Repo, aus dem es aufgerufen wird.
+WURZEL = pathlib.Path(subprocess.run(["git", "rev-parse", "--show-toplevel"],
+                                     capture_output=True, text=True, check=True).stdout.strip())
 CARDS = WURZEL / "flashcards/cards.tsv"
 SCHEDULE = WURZEL / "flashcards/schedule.tsv"
 GLOSSAR = WURZEL / "basics/glossary/glossary.tsv"

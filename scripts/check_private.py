@@ -5,42 +5,85 @@
   scripts/check_private.py --staged   check only files staged for commit (pre-commit hook)
   scripts/check_private.py FILE …     check these files
 
-The blocked words are not stored here. They come from the private tutoring repository:
-every top-level folder name there except common/, www/ and build/ (one folder per
-student), plus every line of its www/sperrwoerter.txt. Point MATH_PRIVATE_REPO at that
-repository; the default is ../mathe-nachhilfe next to NgarumaVTC/, i.e.
-~/sync/gh/mathe-nachhilfe. Without it the check fails rather than passing silently.
+Kept in learning-tools; every public repository calls it from its hooks.
 
-Also refused: links into the private repository's student folders, local paths
-(/home/…, sync/gh), and PDFs whose text or metadata contain a blocked word. PDFs are
-read with pdftotext/pdfinfo from poppler-utils if they are on the PATH, otherwise via
-`nix shell nixpkgs#poppler-utils`.
+The blocked words are not stored in any public repository. The repository being checked
+(the git top level of the current directory) names their sources in its file
+.check-private, one per line, paths relative to that top level, ~ allowed:
+
+  words FILE                  every line of FILE is a blocked word (# starts a comment)
+  word WORD                   WORD itself is blocked, as written (case matters), e.g. the
+                              name of a private repository as it appears in a path
+  folders DIR [except A B …]  every top-level folder name in DIR is blocked, apart from
+                              .git and the names after except; links into these folders too
+
+A missing .check-private, or a FILE or DIR it names that does not exist, makes the check
+fail rather than pass silently. The file .check-private itself is not checked.
+
+  scripts/check_private.py --print-words   print the blocked words (not those from word), one per line
+                                           (used by scripts/publish.sh)
+
+Also refused: local paths (/home/…, sync/gh), and PDFs whose text or metadata contain a
+blocked word. PDFs are read with pdftotext/pdfinfo from poppler-utils if they are on the
+PATH, otherwise via `nix shell nixpkgs#poppler-utils`.
 
 A line containing the marker `check_private: allow` is skipped, for code that itself
 searches for local paths.
 """
 import os, pathlib, re, shutil, subprocess, sys
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
-PRIVATE = pathlib.Path(os.environ.get(
-    "MATH_PRIVATE_REPO", ROOT.parent.parent / "mathe-nachhilfe")).expanduser()
+def toplevel():
+    out = subprocess.run(["git", "rev-parse", "--show-toplevel"],
+                         capture_output=True, text=True)
+    if out.returncode:
+        sys.exit("check_private: not inside a git repository")
+    return pathlib.Path(out.stdout.strip())
+
+
+ROOT = toplevel()
+CONFIG = ROOT / ".check-private"
 SKIP_DIRS = {".git", "build"}
 TEXT_SUFFIXES = {".tex", ".org", ".md", ".py", ".sh", ".lua", ".html", ".tsv", ".list",
                  ".txt", ".bib", ".gitignore", ""}
 
 
-def blocked_words():
-    if not (PRIVATE / "www" / "sperrwoerter.txt").is_file():
-        sys.exit(f"check_private: blocklist not found in {PRIVATE} "
-                 "(set MATH_PRIVATE_REPO)")
-    words = {d.name for d in PRIVATE.iterdir()
-             if d.is_dir() and not d.name.startswith(".")
-             and d.name not in {"common", "www", "build"}}
-    for line in (PRIVATE / "www" / "sperrwoerter.txt").read_text().splitlines():
-        w = line.split("#", 1)[0].strip()
-        if w:
-            words.add(w)
-    return sorted(words)
+def config():
+    """Blocked words, and the folders whose names they partly are."""
+    if not CONFIG.is_file():
+        sys.exit(f"check_private: {CONFIG} not found; it names the blocklists")
+    words, folders, exact = set(), set(), set()
+    for n, line in enumerate(CONFIG.read_text().splitlines(), 1):
+        line = line.split("#", 1)[0].split()
+        if not line:
+            continue
+        kind, args = line[0], line[1:]
+        where = f"{CONFIG.name}:{n}"
+        if kind == "word" and len(args) == 1:
+            exact.add(args[0])
+            continue
+        if kind not in {"words", "folders"} or not args:
+            sys.exit(f"check_private: {where}: cannot read this line")
+        path = (ROOT / pathlib.Path(args[0]).expanduser()).resolve()
+        if kind == "words":
+            if not path.is_file():
+                sys.exit(f"check_private: {where}: blocklist {args[0]} not found")
+            for w in path.read_text().splitlines():
+                w = w.split("#", 1)[0].strip()
+                if w:
+                    words.add(w)
+        else:
+            if not path.is_dir():
+                sys.exit(f"check_private: {where}: folder {args[0]} not found")
+            keep = set(args[2:]) if args[1:2] == ["except"] else set()
+            if args[1:] and args[1] != "except":
+                sys.exit(f"check_private: {where}: expected 'except' after the folder")
+            names = {d.name for d in path.iterdir()
+                     if d.is_dir() and not d.name.startswith(".") and d.name not in keep}
+            words |= names
+            folders |= names
+    if not words and not exact:
+        sys.exit("check_private: no blocked words found")
+    return sorted(words), sorted(folders), sorted(exact)
 
 
 def poppler(tool, *args):
@@ -62,18 +105,21 @@ def files(argv):
 
 
 def main(argv):
-    words = blocked_words()
-    # A trailing s catches the German genitive (Gretas, Merles).
-    word_re = re.compile(r"(?<!\w)(" + "|".join(map(re.escape, words)) + r")s?(?!\w)", re.I)
-    folders = [w for w in words if (PRIVATE / w).is_dir()]
-    link_re = re.compile(r"\.\./(" + "|".join(map(re.escape, folders)) + r")/|"
-                         r"/home/|sync/gh/", re.I)
-    repo_re = re.compile(r"mathe-nachhilfe")  # the private repo's name, lower case as a path
+    words, folders, exact = config()
+    if argv == ["--print-words"]:
+        print("\n".join(words))  # not the exact words: publish.sh matches ignoring case
+        return 0
+    # A trailing s catches the German genitive.
+    word_re = re.compile(r"(?<!\w)(" + "|".join(map(re.escape, words)) + r")s?(?!\w)"
+                         if words else r"(?!)", re.I)
+    exact_re = re.compile("|".join(map(re.escape, exact)) or r"(?!)")
+    link_re = re.compile((r"\.\./(" + "|".join(map(re.escape, folders)) + r")/|"
+                          if folders else "") + r"/home/|sync/gh/", re.I)
     me = pathlib.Path(__file__).resolve()
     findings = 0
     for path in files(argv):
         rel = path.relative_to(ROOT) if path.is_relative_to(ROOT) else path
-        if path == me or not path.is_file():
+        if path in (me, CONFIG) or not path.is_file():
             continue
         if path.suffix == ".pdf":
             sources = [("text", poppler("pdftotext", "-layout", str(path), "-")),
@@ -86,7 +132,7 @@ def main(argv):
             for n, line in enumerate(text.splitlines(), 1):
                 if "check_private: allow" in line:
                     continue
-                for m in list(word_re.finditer(line)) + list(link_re.finditer(line)) + list(repo_re.finditer(line)):
+                for m in list(word_re.finditer(line)) + list(link_re.finditer(line)) + list(exact_re.finditer(line)):
                     where = f"{rel}:{n}" + (f" ({kind})" if kind else "")
                     print(f"{where}: {m.group(0)!r} in: {line.strip()[:120]}")
                     findings += 1

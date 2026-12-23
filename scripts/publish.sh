@@ -15,10 +15,11 @@
 # Aufgerufen von make check-public / publish / publish-dry; die PDFs baut make vorher.
 # Die Liste ist www/release.list, Aufbau dort. Was nicht darauf steht, geht nicht hinaus.
 #
-# Gesperrte Wörter: wie in scripts/check_private.py die Ordnernamen auf oberster Ebene des
-# privaten Nachhilfe-Repos (außer common/, www/, build/) und jede Zeile seiner
-# www/sperrwoerter.txt. Das Repo liegt unter $MATH_PRIVATE_REPO, Standard
-# das private Nachbar-Repo. Ohne Sperrliste bricht das Skript ab.
+# Gesperrte Wörter: dieselben wie in scripts/check_private.py, also aus der Datei
+# .check-private des aufrufenden Repos. Ohne Sperrliste bricht das Skript ab.
+#
+# Noch zweisprachig (deutsche und englische Übersichtsseite); wird beim Umzug auf eine
+# Sprache je Repo umgestellt (Plan mathe-umzug, Schritt 5 und 6).
 set -euo pipefail
 
 # poppler-utils und qpdf liegen auf diesem NixOS-Rechner nicht immer im Pfad.
@@ -28,11 +29,11 @@ if ! command -v pdftotext >/dev/null || ! command -v qpdf >/dev/null; then
   exec nix shell nixpkgs#poppler-utils nixpkgs#qpdf -c "$0" "$@"
 fi
 
-wurzel=$(cd "$(dirname "$0")/.." && pwd)
+# Das Skript liegt in learning-tools; gearbeitet wird im Repo, aus dem es aufgerufen wird.
+werkzeuge=$(cd "$(dirname "$0")/.." && pwd)
+wurzel=$(git rev-parse --show-toplevel)
 cd "$wurzel"
 liste=www/release.list
-privat=${MATH_PRIVATE_REPO:-$wurzel/../../mathe-nachhilfe}  # check_private: allow
-sperrdatei=$privat/www/sperrwoerter.txt
 
 fehler() { echo "FEHLER: $*" >&2; fehlerzahl=$((fehlerzahl + 1)); }
 fehlerzahl=0
@@ -116,19 +117,12 @@ lies_liste() {
 # --- gesperrte Wörter ---------------------------------------------------------------
 sperrwoerter=()
 lies_sperrwoerter() {
-  local d w
-  [[ -f $sperrdatei ]] || { echo "FEHLER: Sperrliste fehlt: $sperrdatei (MATH_PRIVATE_REPO setzen)" >&2; exit 1; }
-  for d in "$privat"/*/; do
-    d=${d%/}; d=${d##*/}
-    case $d in common | www | build) continue ;; esac
-    sperrwoerter+=("$d")
-  done
-  if [[ -f $sperrdatei ]]; then
-    while IFS= read -r w || [[ -n $w ]]; do
-      w=${w%%#*}; w=${w//[[:space:]]/}
-      [[ -n $w ]] && sperrwoerter+=("$w")
-    done <"$sperrdatei"
-  fi
+  local w liste_w
+  # Dieselben Wörter wie beim Commit: .check-private des Repos, gelesen von check_private.py.
+  liste_w=$("$werkzeuge/scripts/check_private.py" --print-words) || exit 1
+  while IFS= read -r w; do
+    [[ -n $w ]] && sperrwoerter+=("$w")
+  done <<<"$liste_w"
   [[ ${#sperrwoerter[@]} -gt 0 ]] || { echo "FEHLER: keine gesperrten Wörter gefunden" >&2; exit 1; }
 }
 

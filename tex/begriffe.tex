@@ -1,6 +1,6 @@
 % Begriffsliste Kiswahili · English · Deutsch. Quelle ist allein
 % basics/glossary/glossary.tsv (dazu topics.tsv für die Themen); gelesen von
-% lib/begriffe.lua. Kein Fachwort wird von Hand ein zweites Mal geschrieben.
+% tex/begriffe.lua. Kein Fachwort wird von Hand ein zweites Mal geschrieben.
 %
 %   \input{begriffe}        nach praeambel; braucht lualatex, longtable und array
 %   \begriff{denominator}   im Text: Kiswahili, dahinter klein das englische Wort
@@ -75,7 +75,7 @@
     \mbox{\color{akzent}\bfseries Maneno:}\enspace
     \directlua{begriffe.strip("\luaescapestring{#1}")}}\par\vspace{1mm}}
 
-% --- Vokabelkarten (in einer karten-Umgebung aus lib/lernkarten.tex) -------------
+% --- Vokabelkarten (in einer karten-Umgebung aus tex/lernkarten.tex) -------------
 %   \wortkarten{fraction, numerator}
 % Ohne Karten-ID: die Karten kommen aus der Begriffsliste und werden nicht von
 % flashcards/ids.py gezählt. In der ID-Spalte steht „W“ für Wortkarte.
