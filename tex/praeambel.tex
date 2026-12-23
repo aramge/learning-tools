@@ -52,13 +52,21 @@
 % umgekehrt \begriff{…} aus tex/begriffe.tex.
 \newcommand{\sw}[1]{\nobreak\hspace{0.3em}{\color{grauton}\footnotesize\hyphenpenalty=10000
   \exhyphenpenalty=10000(\textit{#1})}}
-% Kiswahili als eigener Absatz unter dem englischen, für Blätter mit Englisch als Quelle
-% (NgarumaVTC/math seit 23.12.2026). Etwas kleiner und dunkelgrau statt hellgrau: die
-% meisten Leser lesen gerade diesen Absatz, oft auf einem einfachen Schwarzweißdruck.
-% Flattersatz, weil es keine Trennmuster gibt. Steht direkt hinter dem englischen Absatz
-% oder im selben \item. Ungeprüft wie alles Kiswahili.
-\newcommand{\swabsatz}[1]{\par\nobreak\vspace{0.3mm}{\color{swtext}\small
+% Zweisprachige Blätter mit Englisch als Quelle (NgarumaVTC/math seit 23.12.2026).
+%   \zweisprachig{english}{kiswahili}   ein Absatz in beiden Sprachen
+% Die erste Sprache steht oben in normaler Größe, die zweite darunter als \zweitabsatz:
+% etwas kleiner, dunkelgrau (nicht hellgrau: auf einem einfachen Schwarzweißdruck wird
+% sie sonst blass), im Flattersatz, weil es für Kiswahili keine Trennmuster gibt.
+% Standard: Englisch zuerst. \swzuersttrue nach \input{praeambel} stellt Kiswahili
+% nach oben, für Blätter, deren Leser vor allem Kiswahili lesen. Kiswahili ist ungeprüft.
+% \swabsatz{…} ist der Kiswahili-Absatz allein, unter einem englischen.
+\newif\ifswzuerst
+\newcommand{\zweitabsatz}[1]{\par\nobreak\vspace{0.3mm}{\color{swtext}\small
   \hyphenpenalty=10000\exhyphenpenalty=10000\raggedright #1\par}}
+\newcommand{\swabsatz}[1]{\zweitabsatz{#1}}
+\newcommand{\zweisprachig}[2]{\ifswzuerst
+  {\hyphenpenalty=10000\exhyphenpenalty=10000\raggedright #2\par}\zweitabsatz{#1}%
+  \else #1\zweitabsatz{#2}\fi}
 \usepackage{microtype}
 \usepackage{amsmath}
 \usepackage{array}
