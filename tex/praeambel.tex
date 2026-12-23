@@ -18,18 +18,20 @@
   \setmathfont{Latin Modern Math}
 \fi
 
-% Sprache aus dem Dateinamen: blatt.en.tex ist englisch (britisch, wie in Tanzania),
-% blatt.sw.tex Kiswahili mit englischen Fachwörtern, alles andere deutsch. So braucht
-% kein Blatt einen Schalter, und das Buch erbt die Sprache seines eigenen Namens. Nur mit
-% lualatex; pdflatex setzt immer deutsch.
+% Sprache des Blattes (de, en = britisch wie in Tanzania, sw = Kiswahili), in dieser
+% Reihenfolge:
+%   1. \def\blattsprachename{en} vor \input{praeambel} im Blatt selbst,
+%   2. die Endung des Dateinamens: blatt.en.tex, blatt.sw.tex,
+%   3. die Zeile sprache=… in learning-tools.conf, gesucht vom Ordner des Blattes aufwärts
+%      bis zum Wurzelverzeichnis des Repos (so setzt NgarumaVTC/math sw ohne Endungen),
+%   4. sonst deutsch.
+% Das Buch erbt die Sprache auf demselben Weg. Nur mit lualatex; pdflatex setzt immer
+% deutsch.
 \newif\ifenglisch
 \newif\ifswahili
 \newcount\blattsprache
 \ifdefined\directlua
-  \directlua{
-    local s = string.sub(tex.jobname, -3)
-    if s == ".en" then tex.count["blattsprache"] = 1
-    elseif s == ".sw" then tex.count["blattsprache"] = 2 end}
+  \directlua{dofile(kpse.find_file("blattsprache.lua", "tex"))}
 \fi
 \ifnum\blattsprache=1 \englischtrue\fi
 \ifnum\blattsprache=2 \swahilitrue\fi

@@ -3,7 +3,8 @@
 % karteikarten.tex (zum Ausschneiden). Braucht lualatex.
 %
 % Bereitgestellt:
-%   \kartenschulart{vtc}     Schulart des Blattes; Vorgabe gymnasium
+%   \kartenschulart{vtc}     Schulart des Blattes; Vorgabe schulart=… in learning-tools.conf,
+%                            sonst gymnasium
 %   \kartenstufe{K0109}      Stufe der Karte in dieser Schulart, etwa „Kl. 6“
 %   \kartenfach{K0109}       Fach der Karte, ausgeschrieben („Mathematik“, „Hisabati“)
 %   \stufenzeichen{Schulart}{Stufe}   wie eine Stufe gesetzt wird
@@ -19,9 +20,10 @@
 \newcommand{\kartenfach}[1]{\directlua{kartendaten.fach("\luaescapestring{#1}")}}
 
 % Gymnasium: Klasse L heißt Lehrerkarte und wird als „Lehrer“ gesetzt, jede andere als
-% „Kl. …“. VTC: die Stufe der Ausbildung (VETA Level I).
+% „Kl. …“. VTC: die Stufe der Ausbildung (VETA Level I), L ebenso als Lehrerkarte.
 \makeatletter
 \newcommand{\stufenzeichen}[2]{\def\kz@s{#1}\def\kz@v{vtc}\def\kz@a{#2}\def\kz@L{L}%
-  \ifx\kz@s\kz@v \txt{Stufe}{Level}{Ngazi}~#2%
-  \else\ifx\kz@a\kz@L \txt{Lehrer}{Teacher}{Mwalimu}\else \txt{Kl.}{Yr}{Dar.}~#2\fi\fi}
+  \ifx\kz@a\kz@L \txt{Lehrer}{Teacher}{Mwalimu}%
+  \else\ifx\kz@s\kz@v \txt{Stufe}{Level}{Ngazi}~#2%
+  \else \txt{Kl.}{Yr}{Dar.}~#2\fi\fi}
 \makeatother

@@ -1,6 +1,6 @@
--- Begriffsliste Kiswahili · English · Deutsch, gelesen aus basics/glossary/glossary.tsv
--- und topics.tsv. Geladen von tex/begriffe.tex; Erklärung dort und in
--- basics/glossary/notes.de.org.
+-- Begriffsliste Kiswahili · English (· Deutsch, wenn die Spalte de da ist), gelesen aus
+-- basics/glossary/glossary.tsv und topics.tsv. Geladen von tex/begriffe.tex; Erklärung dort und in
+-- basics/glossary/notes.org (mathe) bzw. notes.md (NgarumaVTC/math).
 --
 -- Die TSV-Felder sind LaTeX-Quelltext und werden unverändert gesetzt.
 
@@ -42,6 +42,9 @@ local function read(name)
 end
 
 M.terms = read("glossary.tsv")
+-- Hat die Liste eine Spalte de? Ohne sie (NgarumaVTC/math) fällt die Spalte Deutsch weg.
+M.hasde = M.terms[1] ~= nil and M.terms[1].de ~= nil
+tex.sprint(M.hasde and "\\begriffedeutschtrue" or "\\begriffedeutschfalse")
 M.topics = read("topics.tsv")
 M.byid = {}
 for _, r in ipairs(M.terms) do
@@ -120,10 +123,18 @@ end
 -- Zeilen der Schülerliste: je Thema eine Überschrift, dann Kiswahili | Zeichen | English | Deutsch.
 function M.table()
   for _, t in ipairs(M.topics) do
-    out("\\begriffthema{" .. t.sw .. "}{" .. t.en .. "}{" .. t.de .. "}")
+    if M.hasde then
+      out("\\begriffthema{" .. t.sw .. "}{" .. t.en .. "}{" .. t.de .. "}")
+    else
+      out("\\begriffthemadrei{" .. t.sw .. "}{" .. t.en .. "}")
+    end
     for _, r in ipairs(M.terms) do
       if r.topic == t.id then
-        out("\\begriffzeile{" .. r.sw .. "}{" .. r.sym .. "}{" .. r.en .. "}{" .. r.de .. "}")
+        if M.hasde then
+          out("\\begriffzeile{" .. r.sw .. "}{" .. r.sym .. "}{" .. r.en .. "}{" .. r.de .. "}")
+        else
+          out("\\begriffzeiledrei{" .. r.sw .. "}{" .. r.sym .. "}{" .. r.en .. "}")
+        end
       end
     end
   end

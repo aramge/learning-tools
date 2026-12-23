@@ -14,6 +14,7 @@
 \ifdefined\directlua\else
   \errmessage{begriffe.tex braucht lualatex}
 \fi
+\newif\ifbegriffedeutsch
 \directlua{begriffe = dofile(kpse.find_file("begriffe.lua", "tex"))}
 
 \providecolor{akzent}{HTML}{1F5F8B}
@@ -99,7 +100,8 @@
 % dann vor dem ersten Kasten der Zelle. Darum \leavevmode davor.
 
 % --- Schülerliste ---------------------------------------------------------------
-% Spalten 48 + 34 + 46 + 34 mm, dazu 3 × 2 × 1,5 mm Abstand: 171 mm.
+% Mit Spalte de (Begriffsliste mit Deutsch): 48 + 34 + 46 + 34 mm, dazu 3 × 2 × 1,5 mm
+% Abstand: 171 mm. Ohne: Kiswahili | Zeichen | English, 60 + 40 + 62 mm, dazu 2 × 2 × 1,5 mm.
 \newcommand{\begriffthema}[3]{%
   \noalign{\vskip 3mm}%
   \multicolumn{4}{@{}l@{}}{{\color{akzent}\large\bfseries #1}\hspace{3mm}%
@@ -107,9 +109,17 @@
   \themenlinie}
 \newcommand{\begriffzeile}[4]{#1 & #2 & #3 & \leavevmode{\color{grauton}#4}\\
   \begriffslinie}
+\newcommand{\begriffthemadrei}[2]{%
+  \noalign{\vskip 3mm}%
+  \multicolumn{3}{@{}l@{}}{{\color{akzent}\large\bfseries #1}\hspace{3mm}%
+    {\small\color{grauton}#2}}\\*%
+  \themenlinie}
+\newcommand{\begriffzeiledrei}[3]{#1 & #2 & #3\\
+  \begriffslinie}
 \newcommand{\begriffstabelle}{%
   \begingroup
   \setlength{\tabcolsep}{1.5mm}\renewcommand{\arraystretch}{1.2}%
+  \ifbegriffedeutsch
   \begin{longtable}{@{}>{\raggedright\arraybackslash\bfseries}p{48mm}
                       >{\centering\arraybackslash}p{34mm}
                       >{\raggedright\arraybackslash}p{46mm}
@@ -119,6 +129,16 @@
     \endhead
     \directlua{begriffe.table()}
   \end{longtable}
+  \else
+  \begin{longtable}{@{}>{\raggedright\arraybackslash\bfseries}p{60mm}
+                      >{\centering\arraybackslash}p{40mm}
+                      >{\raggedright\arraybackslash}p{62mm}@{}}
+    \leavevmode{\small\color{grauton}Kiswahili} & &
+      \leavevmode{\small\color{grauton}English}\\
+    \endhead
+    \directlua{begriffe.table()}
+  \end{longtable}
+  \fi
   \endgroup}
 
 % --- Prüfliste ------------------------------------------------------------------

@@ -13,6 +13,11 @@
   --show-toplevel`), nie auf diesem hier.
 - Keine Namen, keine Schule, keine Orte, keine lokalen Pfade. `scripts/check_private.py`
   prüft gegen beide privaten Repos (`.check-private`); Hooks: `git config core.hooksPath .githooks`.
+- Voreinstellungen je Repo in dessen `learning-tools.conf` (`sprache=…`, `schulart=…`):
+  Sprache der Dateien ohne Endung (`tex/blattsprache.lua`) und Schulart der Lernkarten
+  (`kartendaten.lua`, `cut_out.py`, `ids.py`). Ohne Datei: `de` und `gymnasium` (mathe).
+  NgarumaVTC/math hat `sw` und `vtc`. Hat die Begriffsliste keine Spalte `de`, setzt
+  `begriffe.tex` sie dreispaltig.
 - Schrift ausschließlich Latin Modern.
 - Code, Kommentare in Skripten, Schalter und Dateinamen englisch; ältere deutsche Kommentare
   bleiben, bis man die Datei anfasst.

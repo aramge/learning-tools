@@ -1,6 +1,6 @@
 -- Attribute der Lernkarten, gelesen aus flashcards/cards.tsv (je Karte: Fach, Leitidee,
 -- Thema, Status) und flashcards/schedule.tsv (je Karte und Schulart: Stufe, Modul, Woche).
--- Geladen von tex/kartendaten.tex; Erklärung in flashcards/notes.de.org.
+-- Geladen von tex/kartendaten.tex; Erklärung in flashcards/notes.org (aramge/mathe).
 --
 -- Das Fach steht in cards.tsv als ID der Begriffsliste basics/glossary/glossary.tsv und wird
 -- in der Sprache des Blattes ausgeschrieben.
@@ -53,7 +53,22 @@ end
 M.term = {}
 for _, r in ipairs(read("basics/glossary/glossary.tsv")) do M.term[r.id] = r end
 
-M.schulart = "gymnasium"
+-- Schulart: Vorgabe aus learning-tools.conf (schulart=vtc), sonst gymnasium; ein Blatt
+-- setzt sie mit \kartenschulart{…}.
+local function konf(schluessel)
+  for i = 0, 6 do
+    local f = string.rep("../", i) .. "learning-tools.conf"
+    if lfs.isfile(f) then
+      for zeile in io.lines(f) do
+        local w = zeile:match("^%s*" .. schluessel .. "%s*=%s*(%S+)")
+        if w then return w end
+      end
+      return nil
+    end
+    if lfs.attributes(string.rep("../", i) .. ".git") then return nil end
+  end
+end
+M.schulart = konf("schulart") or "gymnasium"
 
 local function out(s) tex.sprint(s) end
 
@@ -78,7 +93,7 @@ function M.fach(id)
     return
   end
   local function cap(s) return (s:gsub("^%l", string.upper)) end
-  out("\\txt{" .. cap(t.de) .. "}{" .. cap(t.en) .. "}{" .. cap(t.sw) .. "}")
+  out("\\txt{" .. cap(t.de or t.en) .. "}{" .. cap(t.en) .. "}{" .. cap(t.sw) .. "}")
 end
 
 return M

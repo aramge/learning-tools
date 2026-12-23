@@ -47,11 +47,25 @@ LEITIDEEN = {"", "L1", "L2", "L3", "L4", "L5"}
 # keinem Lehrplan steht, L für Lehrerkarten; VTC das Level der Ausbildung (VETA, NVA).
 STUFE_MUSTER = {
     "gymnasium": re.compile(r"((G|[5-9]|1[0-3])\*?|L)\Z"),
-    "vtc": re.compile(r"(I|II|III)\Z"),
+    "vtc": re.compile(r"(I|II|III|L)\Z"),
 }
 MODUL_MUSTER = re.compile(r"(MATH \d\d)?\Z")
 WOCHE_MUSTER = re.compile(r"(\d+(-\d+)?)?\Z")
 UEBERSETZT = "% translation-of:"
+KONF = WURZEL / "learning-tools.conf"
+
+
+def konf(schluessel, vorgabe):
+    """Wert aus learning-tools.conf im Repo (Zeilen schluessel=wert), sonst vorgabe.
+
+    sprache= gilt für Dateien ohne Sprachendung, schulart= für die Lernkarten.
+    """
+    if KONF.is_file():
+        for zeile in KONF.read_text(encoding="utf-8").splitlines():
+            k, _, w = zeile.partition("=")
+            if k.strip() == schluessel and not zeile.lstrip().startswith("#"):
+                return w.strip()
+    return vorgabe
 
 
 def ist_uebersetzung(pfad):
