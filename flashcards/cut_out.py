@@ -5,14 +5,16 @@
   python3 flashcards/cut_out.py --out DATEI.sw.tex [--school vtc] [--grade I]
                                 [--weeks 4-7] [--topic fractions]
 
-Ohne Schalter: Je Sprache (de, sw) liest es jedes Faltblatt basics/*/flashcards-*.<sprache>.tex,
+Deutsche Dateien tragen keine Sprachendung (mathe seit 23.12.2026), die übrigen .sw oder .en.
+
+Ohne Schalter: Je Sprache (de, sw) liest es jedes Faltblatt basics/*/flashcards-*[.<sprache>].tex,
 nimmt jede Karte, die am Gymnasium in Klasse G bis 6 (mit 5* und 6*) steht, wörtlich und
-schreibt sie, je mit ihrem Merkblatt, nach flashcards/cut-out/flashcards-cut-out.<sprache>.tex;
-die Lehrerkarten (Klasse L) ebenso nach teacher-cards-cut-out.<sprache>.tex daneben. Das
+schreibt sie, je mit ihrem Merkblatt, nach flashcards/cut-out/flashcards-cut-out[.<sprache>].tex;
+die Lehrerkarten (Klasse L) ebenso nach teacher-cards-cut-out[.<sprache>].tex daneben. Das
 Layout steht in tex/karteikarten.tex (A7, acht je Bogen). Nach jeder
 Änderung an einer Karte neu laufen lassen, dann mit make bauen.
 
-Mit --out: ein Auswahlblatt nach DATEI, die Sprache aus deren Endung (.de.tex, .sw.tex).
+Mit --out: ein Auswahlblatt nach DATEI, die Sprache aus deren Endung (.sw.tex; ohne: de).
 Ausgewählt wird über flashcards/schedule.tsv (Schulart, Stufe, Woche; eine Woche 4-7 zählt,
 wenn sie den gesuchten Bereich berührt) und flashcards/cards.tsv (Thema). Die Karten
 zeigen dann die Stufe dieser Schulart. Vorgabe für --school ist gymnasium.
@@ -46,6 +48,22 @@ SPRACHEN = {
     },
 }
 
+def endung(sprache):
+    """Sprachendung im Dateinamen: Deutsch hat keine."""
+    return "" if sprache == "de" else f".{sprache}"
+
+
+def sprache_von(name):
+    """Sprache aus einem Dateinamen wie blatt.sw.tex oder blatt.tex."""
+    teile = name.split(".")
+    return teile[-2] if len(teile) > 2 and teile[-2] in SPRACHEN else "de"
+
+
+def faltblaetter(muster, sprache):
+    """Dateien nach muster (ohne .tex) in dieser Sprache, sortiert."""
+    return sorted(p for p in GRUNDLAGEN.glob(f"{muster}*.tex") if sprache_von(p.name) == sprache)
+
+
 # Präambelzeilen des Faltblatts, die zum Faltblatt-Layout gehören, und die Begriffsliste,
 # die jedes Swahili-Faltblatt lädt: Sie kommt einmal in den Kopf.
 NICHT_UEBERNEHMEN = re.compile(r"\s*\\(kartenluft|renewcommand\{\\arraystretch\}|input\{begriffe\})")
@@ -57,7 +75,7 @@ def merkblatt_titel(ordner, sprache):
     if ordner in ohne:
         return ohne[ordner]
     for pfad in sorted((GRUNDLAGEN / ordner).glob("*.tex")):
-        if pfad.name.startswith(("flashcards-", "exercise-")) or not pfad.name.endswith(f".{sprache}.tex"):
+        if pfad.name.startswith(("flashcards-", "exercise-")) or sprache_von(pfad.name) != sprache:
             continue
         text = pfad.read_text(encoding="utf-8")
         treffer = re.search(r"\\LARGE\\bfseries ([^}]*)\}", text) or \
@@ -108,7 +126,7 @@ def auswahl(schulart="gymnasium", stufen=None, woche=None, themen=None):
 def schreiben(ziel, passt, art, sprache, schulart="gymnasium"):
     cards = lies_cards()
     blaetter = []
-    for pfad in sorted(GRUNDLAGEN.glob(f"*/flashcards-*.{sprache}.tex")):
+    for pfad in faltblaetter("*/flashcards-", sprache):
         text = pfad.read_text(encoding="utf-8")
         liste = list(karten_mit_text(text))
         if liste:
@@ -153,7 +171,7 @@ def schreiben(ziel, passt, art, sprache, schulart="gymnasium"):
 
 def main(argumente):
     a = argparse.ArgumentParser(description="Lernkarten zum Ausschneiden")
-    a.add_argument("--out", help="Auswahlblatt, Sprache aus der Endung .de.tex oder .sw.tex")
+    a.add_argument("--out", help="Auswahlblatt, Sprache aus der Endung .sw.tex (ohne: de)")
     a.add_argument("--school", default="gymnasium", help="gymnasium oder vtc")
     a.add_argument("--grade", help="Stufen, durch Komma getrennt: 6 oder G,5,6 oder I")
     a.add_argument("--weeks", help="Woche oder Bereich: 12 oder 4-7")
@@ -162,9 +180,7 @@ def main(argumente):
 
     if s.out:
         ziel = pathlib.Path(s.out).resolve()
-        sprache = ziel.name.rsplit(".", 2)[-2]
-        if sprache not in SPRACHEN:
-            a.error(f"Sprache {sprache!r} aus {ziel.name}: erlaubt {', '.join(SPRACHEN)}")
+        sprache = sprache_von(ziel.name)
         passt = auswahl(s.school, s.grade and set(s.grade.split(",")),
                         s.weeks and wochen(s.weeks), s.topic and set(s.topic.split(",")))
         schreiben(ziel, passt, SPRACHEN[sprache]["art"][0], sprache, s.school)
@@ -175,12 +191,12 @@ def main(argumente):
     schueler_karten = auswahl(stufen=KLASSEN_SCHUELER)
     for sprache, sp in SPRACHEN.items():
         # Nur Sprachen, in denen das Repo Faltblätter hat (mathe: de, NgarumaVTC/math: sw).
-        if not any(GRUNDLAGEN.glob(f"*/flashcards-*.{sprache}.tex")):
+        if not faltblaetter("*/flashcards-", sprache):
             continue
         schueler, lehrer = sp["art"]
-        schreiben(WURZEL / f"flashcards/cut-out/flashcards-cut-out.{sprache}.tex",
+        schreiben(WURZEL / f"flashcards/cut-out/flashcards-cut-out{endung(sprache)}.tex",
                   schueler_karten, schueler, sprache)
-        schreiben(WURZEL / f"flashcards/cut-out/teacher-cards-cut-out.{sprache}.tex",
+        schreiben(WURZEL / f"flashcards/cut-out/teacher-cards-cut-out{endung(sprache)}.tex",
                   auswahl(stufen={"L"}), lehrer, sprache)
 
 
