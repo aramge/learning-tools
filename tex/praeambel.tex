@@ -52,6 +52,13 @@
 % umgekehrt \begriff{…} aus tex/begriffe.tex.
 \newcommand{\sw}[1]{\nobreak\hspace{0.3em}{\color{grauton}\footnotesize\hyphenpenalty=10000
   \exhyphenpenalty=10000(\textit{#1})}}
+% Kiswahili als eigener Absatz unter dem englischen, für Blätter mit Englisch als Quelle
+% (NgarumaVTC/math seit 23.12.2026). Etwas kleiner und dunkelgrau statt hellgrau: die
+% meisten Leser lesen gerade diesen Absatz, oft auf einem einfachen Schwarzweißdruck.
+% Flattersatz, weil es keine Trennmuster gibt. Steht direkt hinter dem englischen Absatz
+% oder im selben \item. Ungeprüft wie alles Kiswahili.
+\newcommand{\swabsatz}[1]{\par\nobreak\vspace{0.3mm}{\color{swtext}\small
+  \hyphenpenalty=10000\exhyphenpenalty=10000\raggedright #1\par}}
 \usepackage{microtype}
 \usepackage{amsmath}
 \usepackage{array}
@@ -69,6 +76,7 @@
 % Zerlegt wird mit \@for und einem begrenzten Makro statt mit \foreach — so hängt die
 % Präambel nicht an pgf, das längst nicht jedes Dokument lädt.
 \providecolor{grauton}{HTML}{6B7280}
+\providecolor{swtext}{HTML}{3F3F46}   % \swabsatz
 \makeatletter
 \newcounter{zeitplanposten}
 \def\zp@teile#1/#2\@nil{\mbox{#1~#2}}
