@@ -3,4 +3,4 @@
 folders ../mathe-nachhilfe except common www build
 words ../mathe-nachhilfe/www/sperrwoerter.txt
 word mathe-nachhilfe
-# words ../NgarumaVTC/internal/blocklist.txt   (from step 4 of the move)
+words ../NgarumaVTC/internal/blocklist.txt
