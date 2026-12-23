@@ -61,8 +61,11 @@
 % nach oben, für Blätter, deren Leser vor allem Kiswahili lesen. Kiswahili ist ungeprüft.
 % \swabsatz{…} ist der Kiswahili-Absatz allein, unter einem englischen.
 \newif\ifswzuerst
-\newcommand{\zweitabsatz}[1]{\par\nobreak\vspace{0.3mm}{\color{swtext}\small
+\makeatletter
+\newcommand{\zweitabsatz}[1]{\par\nobreak\vspace{0.3mm}{\color{swtext}%
+  \ifdim\f@size pt>10pt\small\fi   % kleiner nur in Textgröße, nicht in Lösungsspalten
   \hyphenpenalty=10000\exhyphenpenalty=10000\raggedright #1\par}}
+\makeatother
 \newcommand{\swabsatz}[1]{\zweitabsatz{#1}}
 \newcommand{\zweisprachig}[2]{\ifswzuerst
   {\hyphenpenalty=10000\exhyphenpenalty=10000\raggedright #2\par}\zweitabsatz{#1}%
