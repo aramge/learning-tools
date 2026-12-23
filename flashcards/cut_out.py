@@ -174,6 +174,9 @@ def main(argumente):
 
     schueler_karten = auswahl(stufen=KLASSEN_SCHUELER)
     for sprache, sp in SPRACHEN.items():
+        # Nur Sprachen, in denen das Repo Faltblätter hat (mathe: de, NgarumaVTC/math: sw).
+        if not any(GRUNDLAGEN.glob(f"*/flashcards-*.{sprache}.tex")):
+            continue
         schueler, lehrer = sp["art"]
         schreiben(WURZEL / f"flashcards/cut-out/flashcards-cut-out.{sprache}.tex",
                   schueler_karten, schueler, sprache)

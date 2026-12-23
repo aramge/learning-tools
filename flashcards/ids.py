@@ -18,8 +18,10 @@ K0109.1, K0109.2, …; ebenso K0109.1. → K0109.1.1. Die neue Karte übernimmt 
 Thema und ihre Zeilen in schedule.tsv von der Karte davor (bei einem Nachtrag von der Karte,
 hinter der sie steht); das Skript nennt sie, damit man die Werte prüft.
 
-IDs vergeben nur die deutschen Quellen. Eine Übersetzung (….en.tex, ….sw.tex) trägt die ID
-ihrer deutschen Karte; geprüft wird, dass es sie gibt. Vokabelkarten aus der Begriffsliste
+IDs vergeben die Quellen. Eine Übersetzung — eine Datei, deren erste Zeile mit
+„% translation-of:“ beginnt — trägt die ID ihrer Vorlage; geprüft wird, dass es sie gibt.
+Seit 23.12.2026 hat jedes Repo seine eigene Kartenliste: aramge/mathe (deutsch),
+NgarumaVTC/math (englisch mit Swahili). Vokabelkarten aus der Begriffsliste
 (\\wortkarten) haben keine ID und werden hier nicht gezählt. Eine Karte, die aus den Quellen
 verschwindet, wird „eingezogen“, ihre Nummer aber nie wieder vergeben.
 """
@@ -49,7 +51,15 @@ STUFE_MUSTER = {
 }
 MODUL_MUSTER = re.compile(r"(MATH \d\d)?\Z")
 WOCHE_MUSTER = re.compile(r"(\d+(-\d+)?)?\Z")
-UEBERSETZT = (".en.tex", ".sw.tex")
+UEBERSETZT = "% translation-of:"
+
+
+def ist_uebersetzung(pfad):
+    with pfad.open(encoding="utf-8") as f:
+        for zeile in f:
+            if zeile.strip():
+                return zeile.startswith(UEBERSETZT)
+    return False
 
 
 def schluessel(kid):
@@ -68,13 +78,13 @@ def alle_tex():
 
 
 def quellen():
-    """Die deutschen Quellen: nur sie vergeben IDs."""
-    return [p for p in alle_tex() if not p.name.endswith(UEBERSETZT)]
+    """Die Quellen: nur sie vergeben IDs."""
+    return [p for p in alle_tex() if not ist_uebersetzung(p)]
 
 
 def uebersetzungen():
-    """Übersetzungen: tragen die IDs ihrer deutschen Karten, vergeben keine eigenen."""
-    return [p for p in alle_tex() if p.name.endswith(UEBERSETZT)]
+    """Übersetzungen: tragen die IDs ihrer Vorlagen, vergeben keine eigenen."""
+    return [p for p in alle_tex() if ist_uebersetzung(p)]
 
 
 def klammer(text, start):
@@ -164,22 +174,25 @@ def pruefe_tabellen(cards, schedule, aktiv):
             fehler.append(f"schedule.tsv: {kid} {schulart}: Modul {z['Modul']!r}")
         if not WOCHE_MUSTER.match(z["Woche"]):
             fehler.append(f"schedule.tsv: {kid} {schulart}: Woche {z['Woche']!r}, erlaubt 12 oder 4-7")
-    for kid in aktiv:
-        if (kid, "gymnasium") not in schedule:
-            fehler.append(f"schedule.tsv: {kid} hat keine Zeile für gymnasium")
     return fehler
 
 
+def ungeplant(schedule, aktiv):
+    """Aktive Karten ohne Zeile in schedule.tsv: kein Fehler, aber zu melden."""
+    geplant = {kid for kid, _ in schedule}
+    return sorted((k for k in aktiv if k not in geplant), key=schluessel)
+
+
 def pruefe_uebersetzungen(deutsch):
-    """Jede Karte einer Übersetzung braucht eine ID, die es deutsch gibt."""
+    """Jede Karte einer Übersetzung braucht eine ID, die es in einer Quelle gibt."""
     fehler = []
     for pfad in uebersetzungen():
         rel = pfad.relative_to(WURZEL).as_posix()
         for _, _, kid, _, _ in karten(pfad.read_text(encoding="utf-8")):
             if not kid:
-                fehler.append(f"{rel}: Karte ohne ID — Übersetzungen tragen die ID der deutschen Karte")
+                fehler.append(f"{rel}: Karte ohne ID — Übersetzungen tragen die ID ihrer Vorlage")
             elif kid not in deutsch:
-                fehler.append(f"{rel}: {kid} gibt es deutsch nicht")
+                fehler.append(f"{rel}: {kid} gibt es in keiner Quelle")
     return fehler
 
 
@@ -223,6 +236,10 @@ def main(argumente):
         if fehler:
             print("\n".join(fehler), file=sys.stderr)
             return 1
+        offen = ungeplant(schedule, gesehen)
+        if offen:
+            print(f"Hinweis: {len(offen)} Karten ohne Zeile in schedule.tsv: "
+                  f"{offen[0]} … {offen[-1]}", file=sys.stderr)
         print(f"{len(gesehen)} Karten, alle IDs eindeutig, Tabellen stimmig; "
               f"{len(uebersetzungen())} Übersetzungen passen dazu.")
         return 0

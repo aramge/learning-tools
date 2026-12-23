@@ -1,25 +1,28 @@
 #!/usr/bin/env bash
 # Freigegebene PDFs und HTML-Seiten prüfen und für die Website bereitstellen.
+# Eine Sprache je Repo; Texte der Startseite aus www/site.conf des aufrufenden Repos.
 #
-#   scripts/publish.sh validate          nur die Freigabeliste prüfen (Pfade, Namen)
-#   scripts/publish.sh check             validate, dazu jede Datei auf Namen der
-#                                             Schülerinnen und private Metadaten prüfen,
-#                                             HTML auch auf Anfragen an fremde Server
-#   scripts/publish.sh stage <ordner>    <ordner> leeren und mit Dateien und index.html füllen
-#   scripts/publish.sh site <ordner>     wie stage, aber ohne Sperrliste: für den Webserver
-#                                        (www.ngarumavtc.org/math/, holt das Repo alle 15 min).
-#                                        Die Prüfung auf Privates ist dann schon beim
-#                                        Commit und Push gelaufen (scripts/check_private.py);
-#                                        HTML wird auch hier auf fremde Anfragen geprüft.
+#   publish.sh validate          nur die Freigabeliste prüfen (Pfade, Namen)
+#   publish.sh check             validate, dazu jede Datei auf gesperrte Wörter und
+#                                     private Metadaten prüfen, HTML auch auf Anfragen an
+#                                     fremde Server
+#   publish.sh stage <ordner>    <ordner> leeren und mit Dateien und index.html füllen
+#   publish.sh site <ordner>     wie stage, aber ohne Sperrliste: für einen Webserver, der
+#                                das Repo selbst holt. Die Prüfung auf Privates ist dann
+#                                schon beim Commit und Push gelaufen (check_private.py);
+#                                HTML wird auch hier auf fremde Anfragen geprüft.
 #
-# Aufgerufen von make check-public / publish / publish-dry; die PDFs baut make vorher.
-# Die Liste ist www/release.list, Aufbau dort. Was nicht darauf steht, geht nicht hinaus.
+# Liste: www/release.list im aufrufenden Repo. Was nicht darauf steht, geht nicht hinaus.
+#   [Rubrik] Beschreibung                       beginnt eine Rubrik der Startseite
+#   Quelle<TAB>Zielname<TAB>Titel[<TAB>Sprache]  ein Eintrag; Sprache ersetzt site_sprache
 #
-# Gesperrte Wörter: dieselben wie in scripts/check_private.py, also aus der Datei
-# .check-private des aufrufenden Repos. Ohne Sperrliste bricht das Skript ab.
+# www/site.conf (Shell-Variablen, wird eingelesen): site_lang, site_titel, site_url,
+# site_lede (HTML), site_lizenz (HTML, {stand} wird ersetzt), site_fuss (HTML),
+# site_sprache, site_seite, site_seiten, site_webseite, site_datum (date-Format).
+# Optional www/extra.html: wird nach den Rubriken eingefügt (geprüft wie eine HTML-Seite).
 #
-# Noch zweisprachig (deutsche und englische Übersichtsseite); wird beim Umzug auf eine
-# Sprache je Repo umgestellt (Plan mathe-umzug, Schritt 5 und 6).
+# Gesperrte Wörter: dieselben wie in check_private.py, also aus der Datei .check-private
+# des aufrufenden Repos. Ohne Sperrliste bricht das Skript ab.
 set -euo pipefail
 
 # poppler-utils und qpdf liegen auf diesem NixOS-Rechner nicht immer im Pfad.
@@ -40,37 +43,28 @@ fehlerzahl=0
 
 # --- Liste einlesen und Pfade prüfen ------------------------------------------------
 # Ergebnis: Felder je Eintrag in parallelen Arrays, Rubriken in Reihenfolge.
-quellen=() ziele=() titel=() titel_en=() ziele_en=() quellen_en=() rubrik_je=() arten=()
-rubriken=() rubriken_en=() beschreibungen=() beschreibungen_en=()
-
-# Datei für die englische Seite zu einer deutschen Quelle: die Fassung für Tanzania
-# (….sw.*, Kiswahili mit englischen Fachwörtern), sonst die englische (….en.*).
-fassung_en() {
-  local q=$1 art=$2 b=${1%.de.$2}
-  if [[ -f $b.sw.$art ]]; then printf '%s' "$b.sw.$art"; else printf '%s' "$b.en.$art"; fi
-}
+quellen=() ziele=() titel=() sprachen=() rubrik_je=() arten=()
+rubriken=() beschreibungen=()
 
 lies_liste() {
   [[ -f $liste ]] || { echo "FEHLER: $liste fehlt" >&2; exit 1; }
-  local nr=0 zeile rubrik="" q z t te ze rest art qe
+  local nr=0 zeile rubrik="" q z t sp rest art
   declare -A gesehen=()
   while IFS= read -r zeile || [[ -n $zeile ]]; do
     nr=$((nr + 1))
     [[ -z ${zeile//[[:space:]]/} || $zeile == \#* ]] && continue
-    if [[ $zeile =~ ^\[([^]|]+)\|([^]]+)\][[:space:]]*([^$'\t']*)$'\t'(.*)$ ]]; then
+    if [[ $zeile =~ ^\[([^]|]+)\][[:space:]]*([^$'\t']*)$ ]]; then
       rubrik=${BASH_REMATCH[1]}
       rubriken+=("$rubrik")
-      rubriken_en+=("${BASH_REMATCH[2]}")
-      beschreibungen+=("${BASH_REMATCH[3]}")
-      beschreibungen_en+=("${BASH_REMATCH[4]}")
+      beschreibungen+=("${BASH_REMATCH[2]}")
       continue
     elif [[ $zeile == \[* ]]; then
-      fehler "$liste:$nr: erwartet [Rubrik|Rubric] Beschreibung<TAB>Description"; continue
+      fehler "$liste:$nr: erwartet [Rubrik] Beschreibung"; continue
     fi
-    IFS=$'\t' read -r q z t te ze rest <<<"$zeile"
+    IFS=$'\t' read -r q z t sp rest <<<"$zeile"
     local wo="$liste:$nr"
-    if [[ -z $q || -z $z || -z $t || -z $te || -n ${rest:-} ]]; then
-      fehler "$wo: erwartet Quelle<TAB>Zielname<TAB>Titel<TAB>English title[<TAB>English file]"; continue
+    if [[ -z $q || -z $z || -z $t || -n ${rest:-} ]]; then
+      fehler "$wo: erwartet Quelle<TAB>Zielname<TAB>Titel[<TAB>Sprache]"; continue
     fi
     [[ -n $rubrik ]] || fehler "$wo: Eintrag vor der ersten [Rubrik]"
     if [[ $q == /* || $q =~ (^|/)\.\.?(/|$) || $q == *//* ]]; then
@@ -87,21 +81,6 @@ lies_liste() {
           || fehler "$wo: $q ist nicht im Git — nur committete HTML-Seiten dürfen hinaus" ;;
       *) fehler "$wo: $q ist weder PDF noch HTML"; continue ;;
     esac
-    qe=""
-    if [[ -n ${ze:-} ]]; then
-      [[ $ze =~ ^[a-z0-9]+(-[a-z0-9]+)*\.$art$ ]] \
-        || fehler "$wo: English file '$ze' — nur Kleinbuchstaben, Ziffern, Bindestriche, .$art"
-      qe=$(fassung_en "$q" "$art")
-      [[ $q == *.de.$art && -f $qe ]] \
-        || fehler "$wo: English file angegeben, aber weder ….sw.$art noch ….en.$art neben $q"
-      [[ $art == pdf ]] || git ls-files --error-unmatch -- "$qe" >/dev/null 2>&1 \
-        || fehler "$wo: $qe ist nicht im Git"
-      [[ $ze != index.$art ]] || fehler "$wo: Zielname index.$art ist reserviert"
-      if [[ -n ${gesehen[$ze]:-} ]]; then
-        fehler "$wo: Zielname $ze doppelt (auch Zeile ${gesehen[$ze]})"
-      fi
-      gesehen[$ze]=$nr
-    fi
     [[ $z =~ ^[a-z0-9]+(-[a-z0-9]+)*\.$art$ ]] \
       || fehler "$wo: Zielname '$z' — nur Kleinbuchstaben, Ziffern, Bindestriche, .$art"
     [[ $z != index.$art ]] || fehler "$wo: Zielname index.$art ist reserviert"
@@ -109,9 +88,23 @@ lies_liste() {
       fehler "$wo: Zielname $z doppelt (auch Zeile ${gesehen[$z]})"
     fi
     gesehen[$z]=$nr
-    quellen+=("$q") ziele+=("$z") titel+=("$t") titel_en+=("$te") ziele_en+=("${ze:-}") quellen_en+=("$qe") rubrik_je+=("$rubrik") arten+=("$art")
+    quellen+=("$q") ziele+=("$z") titel+=("$t") sprachen+=("${sp:-$site_sprache}") rubrik_je+=("$rubrik") arten+=("$art")
   done <"$liste"
   [[ ${#quellen[@]} -gt 0 ]] || fehler "$liste nennt keine einzige Datei"
+}
+
+# --- Texte der Startseite -------------------------------------------------------------
+konf=www/site.conf
+extra=www/extra.html
+lies_konf() {
+  [[ -f $konf ]] || { echo "FEHLER: $konf fehlt (Texte der Startseite)" >&2; exit 1; }
+  # shellcheck source=/dev/null
+  source "./$konf"
+  local v
+  for v in site_lang site_titel site_url site_lede site_lizenz site_fuss site_sprache \
+           site_seite site_seiten site_webseite site_datum; do
+    [[ -n ${!v:-} ]] || fehler "$konf: $v fehlt"
+  done
 }
 
 # --- gesperrte Wörter ---------------------------------------------------------------
@@ -210,43 +203,22 @@ pruefe_html() {
   fi
 }
 
+# www/extra.html ist ein Fragment der Startseite: keine eigene CSP, aber dieselben Wörter
+# und Pfade wie eine Seite, und keine eingebetteten Inhalte von fremden Servern.
+pruefe_html_extra() {
+  local m treffer
+  m=$(muster)
+  treffer=$(grep -inwE "$m" "$extra" || true)
+  while IFS= read -r zeile; do
+    [[ -n $zeile ]] && fehler "$extra, Zeile ${zeile%%:*}: ${zeile#*:}"
+  done <<<"$treffer"
+  treffer=$(grep -noiE "(/home/|sync/gh|<(script|img|iframe|link|style)\b)" "$extra" | head -5 || true)  # check_private: allow
+  [[ -z $treffer ]] || fehler "$extra: nur Text und Links erlaubt: $(tr '\n' ' ' <<<"$treffer")"
+}
+
 pruefe() { if [[ $1 == *.html ]]; then pruefe_html "$1"; else pruefe_pdf "$1"; fi; }
 
 # --- index.html ---------------------------------------------------------------------
-# Am Ende der Startseiten: der Lernkasten aus dem Nachbar-Repo NgarumaVTC/lernkasten. Seine
-# PDFs liegen dort im Git und werden direkt von GitHub verlinkt, nicht hierher kopiert.
-lernkasten() {
-  local gh=https://github.com/NgarumaVTC/lernkasten
-  local raw=$gh/raw/main
-  if [[ $1 == en ]]; then
-    cat <<LK
-
-<h2>Learning box</h2>
-<p class="rubrik">A Leitner box for A7 flashcards, built from corrugated cardboard and glued with white glue. Cards you know move on and come back less often; cards you do not know go back to the first compartment.</p>
-<ul>
-  <li><a href="$raw/build/montage.pdf">Assembly instructions with cutting list</a> <span class="datei">PDF, English, Kiswahili and German</span></li>
-  <li><a href="$raw/build/lernkasten_anleitung.sw.pdf" hreflang="sw">How to learn with the learning box</a> <span class="datei">PDF, Kiswahili and English</span></li>
-  <li><a href="$raw/karten/build/leitner.sw.pdf" hreflang="sw">Flashcards for the learning box, to cut out</a> <span class="datei">PDF, Kiswahili and English</span></li>
-  <li><a href="$raw/karten/build/blanko.pdf">Blank flashcards, to cut out</a> <span class="datei">PDF</span></li>
-  <li><a href="$gh">Everything about the learning box</a> <span class="datei">GitHub: drawings, cutting jig, sources</span></li>
-</ul>
-LK
-  else
-    cat <<LK
-
-<h2>Lernkasten</h2>
-<p class="rubrik">Ein Leitner-Kasten für Karteikarten DIN A7, aus Wellpappe, mit Weißleim geklebt. Gewusste Karten wandern weiter und kommen seltener dran, nicht gewusste zurück ins erste Fach.</p>
-<ul>
-  <li><a href="$raw/build/montage.pdf">Montageanleitung mit Zuschnittliste</a> <span class="datei">PDF, englisch, Kiswahili und deutsch</span></li>
-  <li><a href="$raw/build/lernkasten_anleitung.pdf">So lernst du mit dem Lernkasten</a> <span class="datei">PDF, deutsch</span></li>
-  <li><a href="$raw/karten/build/leitner.pdf">Lernkarten zum Lernkasten, zum Ausschneiden</a> <span class="datei">PDF, deutsch</span></li>
-  <li><a href="$raw/karten/build/blanko.pdf">Leere Karteikarten zum Ausschneiden</a> <span class="datei">PDF</span></li>
-  <li><a href="$gh" hreflang="de">Alles zum Lernkasten</a> <span class="datei">GitHub: Zeichnungen, Schneidlade, Quellen</span></li>
-</ul>
-LK
-  fi
-}
-
 html() { local s=$1; s=${s//&/&amp;}; s=${s//</&lt;}; s=${s//>/&gt;}; s=${s//\"/&quot;}; printf '%s' "$s"; }
 
 groesse() {
@@ -258,43 +230,18 @@ groesse() {
   fi
 }
 
-# Startseiten: englisch unter <ziel>/index.html, deutsch unter <ziel>/de/index.html.
-# Die PDFs liegen einmal im Wurzelordner; die deutsche Seite verweist mit ../ darauf.
-# Die englische Seite verlinkt die Fassung für Tanzania (Kiswahili mit englischen
-# Fachwörtern), wo es eine gibt, sonst die englische, sonst die deutsche.
 schreibe_index() {
-  local ziel=$1 sprache=$2 datei vor i r k s b stand
-  local t_titel t_lede t_sprache t_seite t_seiten t_webseite t_lizenz t_quellen t_impressum t_datenschutz umschalter
-  stand=$(date +%Y-%m-%d)
-  if [[ $sprache == en ]]; then
-    datei=$ziel/index.html vor=""
-    t_titel="Mathematics – Basics"
-    t_lede='Fact sheets, worksheets and flashcards for basic mathematics (<span lang="sw">hisabati ya msingi</span>) – for learners, parents and guardians, teachers and trainers. Everything is a PDF for A4, meant to be printed.</p>
-<p class="hinweis">The sheets for learners are in Kiswahili with the English terms beside them, because the exams are in English; the exercises lead step by step to exam English. The Kiswahili is not yet checked by a native speaker. The guide for parents and guardians is in English. The German originals are under DE.'
-    t_sprache="German" t_seite="page" t_seiten="pages" t_webseite="web page"
-    t_lizenz="© 2026 Axel Ramge. All files are licensed under <a href=\"https://creativecommons.org/licenses/by-sa/4.0/\">Creative Commons Attribution-ShareAlike 4.0 (CC BY-SA 4.0)</a>: copy, adapt and translate freely, with attribution and under the same licence. Set in Latin Modern. Updated $stand."
-    t_quellen="Sources" t_impressum="Imprint (German)" t_datenschutz="Privacy (German)"
-    umschalter='<span aria-current="page">EN</span> · <a href="de/" hreflang="de" lang="de">DE</a>'
-  else
-    mkdir -p -- "$ziel/de"
-    datei=$ziel/de/index.html vor="../"
-    t_titel="Mathematik – Grundlagen"
-    t_lede="Merkblätter, Übungsblätter und Lernkarten zur Grundlagenmathematik – für Schüler, Eltern und Lehrer. Alles als PDF für A4, zum Ausdrucken gedacht."
-    t_sprache="deutsch" t_seite="Seite" t_seiten="Seiten" t_webseite="Webseite"
-    t_lizenz="© 2026 Axel Ramge. Alle Dateien stehen unter der Lizenz <a href=\"https://creativecommons.org/licenses/by-sa/4.0/deed.de\">Creative Commons Namensnennung – Weitergabe unter gleichen Bedingungen 4.0 (CC BY-SA 4.0)</a>: kopieren, bearbeiten und übersetzen erlaubt, mit Namensnennung und unter derselben Lizenz. Gesetzt in Latin Modern. Stand: $(date +%d.%m.%Y)."
-    t_quellen="Quellen" t_impressum="Impressum" t_datenschutz="Datenschutz"
-    umschalter='<a href="../" hreflang="en" lang="en">EN</a> · <span aria-current="page">DE</span>'
-  fi
+  local ziel=$1 i r k s b lizenz
+  lizenz=${site_lizenz//\{stand\}/$(date "$site_datum")}
   {
     cat <<KOPF
 <!doctype html>
-<html lang="$sprache">
+<html lang="$site_lang">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>$t_titel</title>
-<link rel="alternate" hreflang="en" href="https://www.ngarumavtc.org/math/">
-<link rel="alternate" hreflang="de" href="https://www.ngarumavtc.org/math/de/">
+<title>$(html "$site_titel")</title>
+<link rel="canonical" href="$site_url">
 <style>
   :root { --bg: #fdfcf9; --fg: #1d1d1b; --muted: #6b6a66; --link: #1f4e8c; --rule: #dcdad3; }
   @media (prefers-color-scheme: dark) {
@@ -303,13 +250,8 @@ schreibe_index() {
   html { background: var(--bg); color: var(--fg); }
   body { margin: 0; font-family: "Latin Modern Roman", "CMU Serif", serif; font-size: 1.125rem;
          line-height: 1.5; }
-  header, main, footer { max-width: 44rem; margin: 0 auto; padding: 0 16px; }
-  header { display: flex; justify-content: flex-end; padding-top: 0.75rem;
-           font-size: 0.85rem; color: var(--muted); letter-spacing: 0.04em; }
-  header a { color: var(--muted); text-decoration: none; }
-  header a:hover { color: var(--link); text-decoration: underline; }
-  header [aria-current] { color: var(--fg); }
-  main { padding-top: 1rem; }
+  main, footer { max-width: 44rem; margin: 0 auto; padding: 0 16px; }
+  main { padding-top: 1.5rem; }
   h1 { font-size: 2rem; margin: 0 0 1rem; font-weight: normal; }
   h2 { font-size: 1.35rem; margin: 2rem 0 0.25rem; font-weight: normal;
        border-bottom: 1px solid var(--rule); padding-bottom: 0.2rem; }
@@ -323,67 +265,53 @@ schreibe_index() {
 </style>
 </head>
 <body>
-<header><nav aria-label="Language / Sprache">$umschalter</nav></header>
 <main>
-<h1>$t_titel</h1>
+<h1>$(html "$site_titel")</h1>
 
-<p>$t_lede</p>
+<p>$site_lede</p>
 KOPF
     for ((r = 0; r < ${#rubriken[@]}; r++)); do
-      local rn=${rubriken[r]} rb=${beschreibungen[r]}
-      [[ $sprache == en ]] && { rn=${rubriken_en[r]}; rb=${beschreibungen_en[r]}; }
-      printf '\n<h2>%s</h2>\n' "$(html "$rn")"
-      [[ -z $rb ]] || printf '<p class="rubrik">%s</p>\n' "$(html "$rb")"
+      printf '\n<h2>%s</h2>\n' "$(html "${rubriken[r]}")"
+      [[ -z ${beschreibungen[r]} ]] || printf '<p class="rubrik">%s</p>\n' "$(html "${beschreibungen[r]}")"
       printf '<ul>\n'
       for ((i = 0; i < ${#quellen[@]}; i++)); do
         [[ ${rubrik_je[i]} == "${rubriken[r]}" ]] || continue
-        local tt=${titel[i]} lang_attr="" datei_i=${ziele[i]} sprache_i=$t_sprache art_i=${arten[i]}
-        if [[ $sprache == en ]]; then
-          tt=${titel_en[i]}
-          if [[ -n ${ziele_en[i]} ]]; then
-            datei_i=${ziele_en[i]} sprache_i="English"
-            if [[ ${quellen_en[i]} == *.sw.* ]]; then
-              sprache_i="Kiswahili and English" lang_attr=' hreflang="sw"'
-            fi
-          else
-            lang_attr=' hreflang="de"'
-          fi
-        fi
-        b=$(stat -c %s "$ziel/$datei_i")
-        if [[ $art_i == html ]]; then
-          printf '  <li><a href="%s%s"%s>%s</a> <span class="datei">%s, %s</span></li>\n' \
-            "$vor" "$datei_i" "$lang_attr" "$(html "$tt")" "$t_webseite" "$sprache_i"
+        b=$(stat -c %s "$ziel/${ziele[i]}")
+        if [[ ${arten[i]} == html ]]; then
+          printf '  <li><a href="%s">%s</a> <span class="datei">%s, %s</span></li>\n' \
+            "${ziele[i]}" "$(html "${titel[i]}")" "$site_webseite" "$(html "${sprachen[i]}")"
           continue
         fi
-        s=$(pdfinfo "$ziel/$datei_i" | awk '/^Pages:/{print $2}')
-        k="$s $t_seite"; ((s == 1)) || k="$s $t_seiten"
-        printf '  <li><a href="%s%s"%s>%s</a> <span class="datei">PDF, %s, %s, %s</span></li>\n' \
-          "$vor" "$datei_i" "$lang_attr" "$(html "$tt")" "$sprache_i" "$k" "$(groesse "$b")"
+        s=$(pdfinfo "$ziel/${ziele[i]}" | awk '/^Pages:/{print $2}')
+        k="$s $site_seite"; ((s == 1)) || k="$s $site_seiten"
+        printf '  <li><a href="%s">%s</a> <span class="datei">PDF, %s, %s, %s</span></li>\n' \
+          "${ziele[i]}" "$(html "${titel[i]}")" "$(html "${sprachen[i]}")" "$k" "$(groesse "$b")"
       done
       printf '</ul>\n'
     done
-    lernkasten "$sprache"
+    [[ ! -f $extra ]] || { printf '\n'; cat "$extra"; }
     cat <<FUSS
 
-<p class="stand">$t_lizenz</p>
+<p class="stand">$lizenz</p>
 </main>
 
 <footer>
-<p><a href="https://github.com/NgarumaVTC/math">$t_quellen</a> · <a href="/impressum.html">$t_impressum</a> · <a href="/datenschutz.html">$t_datenschutz</a></p>
+<p>$site_fuss</p>
 </footer>
 </body>
 </html>
 FUSS
-  } >"$datei"
+  } >"$ziel/index.html"
 }
 
 # --- Ablauf -------------------------------------------------------------------------
 befehl=${1:-}
 case $befehl in
   validate | check | stage | site) ;;
-  *) sed -n '2,16p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2 ;;
+  *) sed -n '2,15p' "$0" | sed 's/^# \{0,1\}//' >&2; exit 2 ;;
 esac
 
+lies_konf
 lies_liste
 [[ $befehl == site ]] || lies_sperrwoerter
 if ((fehlerzahl > 0)); then
@@ -398,20 +326,17 @@ fi
 if [[ $befehl != site ]]; then
   for ((i = 0; i < ${#quellen[@]}; i++)); do
     pruefe "${quellen[i]}"
-    [[ -z ${ziele_en[i]} ]] || pruefe "${quellen_en[i]}"
   done
+  [[ ! -f $extra ]] || pruefe_html_extra
   if ((fehlerzahl > 0)); then
     echo "Abbruch: $fehlerzahl Fund(e). Nichts veröffentlicht." >&2; exit 1
   fi
-  echo "Geprüft: ${#quellen[@]} Einträge (deutsch und für die englische Seite), keine gesperrten Wörter (${#sperrwoerter[@]}), keine privaten Metadaten."
+  echo "Geprüft: ${#quellen[@]} Einträge, keine gesperrten Wörter (${#sperrwoerter[@]}), keine privaten Metadaten."
   [[ $befehl == check ]] && exit 0
 else
   for ((i = 0; i < ${#quellen[@]}; i++)); do
     [[ -f ${quellen[i]} ]] || fehler "${quellen[i]} fehlt — erst bauen und committen"
-    if [[ ${arten[i]} == html ]]; then
-      pruefe_html_fremd "${quellen[i]}"
-      [[ -z ${ziele_en[i]} ]] || pruefe_html_fremd "${quellen_en[i]}"
-    fi
+    [[ ${arten[i]} != html ]] || pruefe_html_fremd "${quellen[i]}"
   done
   ((fehlerzahl == 0)) || exit 1
 fi
@@ -422,8 +347,6 @@ rm -rf -- "$ziel"
 mkdir -p -- "$ziel"
 for ((i = 0; i < ${#quellen[@]}; i++)); do
   cp -- "${quellen[i]}" "$ziel/${ziele[i]}"
-  [[ -z ${ziele_en[i]} ]] || cp -- "${quellen_en[i]}" "$ziel/${ziele_en[i]}"
 done
-schreibe_index "$ziel" en
-schreibe_index "$ziel" de
-echo "Bereitgestellt in $ziel/: ${#quellen[@]} Einträge, index.html (en) und de/index.html."
+schreibe_index "$ziel"
+echo "Bereitgestellt in $ziel/: ${#quellen[@]} Einträge und index.html ($site_lang)."
