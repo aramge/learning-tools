@@ -1,29 +1,22 @@
 #!/usr/bin/env python3
-"""Flashcards A7 on A4, both sides, to cut out, from an Anki text file.
-
-Input is an Anki text file (Basic: front, back, tags; tab-separated, HTML allowed: <br>,
-<b>, <i>). It imports into Anki unchanged.
+"""Blank flashcards A7 on A4 to cut out: frames and cut lines, both sides.
 
 8 cards per A4 sheet (2 columns × 4 rows of 105 × 74 mm, no margin). Odd pages carry the
-questions and the cut lines, even pages the answers, mirrored left/right for duplex printing
-along the long edge. Each card has its own frame 7 mm from its edge, so the frame stays whole
-despite the printer margin and a slanted cut.
+cut lines, even pages are mirrored left/right for duplex printing along the long edge. Each
+card has its own frame 7 mm from its edge, so the frame stays whole despite the printer
+margin and a slanted cut.
 
-    ./karten.py file.txt           # file.txt -> build/file.pdf
     ./karten.py --blanko 1         # build/blanko.pdf, 1 sheet of blank cards
 
-A file ending in .sw.txt is Kiswahili: number "Na.", footer "Ukurasa", English hyphenation
-(babel has no hyphenation patterns for Kiswahili). Any other file is German: "Nr.", "Seite".
-
-The Leitner cards for the learning box are not made here but in the shared cut-out layout:
-leitner.tex, leitner.de.tex (make).
+Cards with text are made in the content repositories (tex/karteikarten.tex); the Leitner
+cards are part of basics/learning there. Until 24.12.2026 this script also read Anki text
+files; that is gone.
 
 Printing: A4, actual size (100 %, not "fit to page"), both sides, long edge.
 """
 
 import argparse
 import datetime
-import html
 import os
 import re
 import shutil
@@ -82,47 +75,8 @@ def tex_escape(s):
     return "".join(rep.get(c, c) for c in s)
 
 
-def html_to_tex(s):
-    """Anki HTML (only <br>, <b>, <i>, entities) to LaTeX."""
-    out = []
-    for part in re.split(r"(<[^>]+>)", s):
-        tag = part.lower().replace(" ", "")
-        if tag in ("<br>", "<br/>"):
-            out.append(r"\\")
-        elif tag in ("<b>", "<strong>"):
-            out.append(r"\textbf{")
-        elif tag in ("<i>", "<em>"):
-            out.append(r"\emph{")
-        elif tag in ("</b>", "</strong>", "</i>", "</em>"):
-            out.append("}")
-        elif tag.startswith("<"):
-            raise ValueError("HTML tag not supported: %s" % part)
-        else:
-            out.append(tex_escape(html.unescape(part)))
-    return "".join(out)
 
 
-def read_anki(path):
-    """Returns [(front, back, tags)] from an Anki text file."""
-    sep, tag_col, cards = "\t", None, []
-    with open(path, encoding="utf-8") as f:
-        for n, line in enumerate(f, 1):
-            line = line.rstrip("\n")
-            if line.startswith("#"):
-                key, _, val = line[1:].partition(":")
-                if key == "separator":
-                    sep = {"tab": "\t", "comma": ",", "semicolon": ";"}.get(val, val)
-                elif key == "tags column":
-                    tag_col = int(val) - 1
-                continue
-            if not line.strip():
-                continue
-            f_ = line.split(sep)
-            if len(f_) < 2:
-                raise ValueError("%s:%d: fewer than two fields" % (path, n))
-            tags = f_[tag_col] if tag_col is not None and tag_col < len(f_) else ""
-            cards.append((f_[0], f_[1], tags))
-    return cards
 
 
 def git_info(path):
@@ -195,7 +149,7 @@ def page_tex(cards, back, cutlines, foot):
     return "\n".join(s)
 
 
-def build(sheets, src, out_pdf, sw=False):
+def build(sheets, src, out_pdf):
     """sheets: list of (fronts, backs), up to 8 each (text, left, right)."""
     h, d = git_info(src)
     name = tex_escape(os.path.relpath(src, os.path.dirname(HERE)))
@@ -205,9 +159,9 @@ def build(sheets, src, out_pdf, sw=False):
         for side, cards in ((0, front), (1, back)):
             p = 2 * k + side + 1
             foot = (name, "%s, %s" % (tex_escape(h), d),
-                    "%s %d/%d" % ("Ukurasa" if sw else "Seite", p, n_pages))
+                    "%d/%d" % (p, n_pages))
             body.append(page_tex(cards, side == 1, side == 0, foot))
-    tex = (PREAMBLE.replace("%(babel)s", "british" if sw else "ngerman")
+    tex = (PREAMBLE.replace("%(babel)s", "british")
            + "\\newcommand\\fitsizes{%s}\n\\begin{document}\n%s\n\\end{document}\n"
            % (SIZES, "\n".join(body)))
 
@@ -232,38 +186,17 @@ def build(sheets, src, out_pdf, sw=False):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("anki", nargs="?")
     ap.add_argument("--blanko", type=int, default=0, metavar="N",
                     help="N sheets of blank cards to build/blanko.pdf")
     a = ap.parse_args()
-    if not a.anki and not a.blanko:
-        ap.error("give an Anki file or --blanko")
-
-    if a.anki:
-        cards_pdf(os.path.abspath(a.anki))
-
+    if not a.blanko:
+        ap.error("give --blanko N")
     if a.blanko:
         empty = [("", "", "")] * COLS * ROWS
         build([(empty, empty)] * a.blanko, os.path.abspath(__file__),
               os.path.join(HERE, "build", "blanko.pdf"))
 
 
-def cards_pdf(src):
-    """One Anki file to build/<name>.pdf."""
-    cards = read_anki(src)
-    per = COLS * ROWS
-    sw = src.endswith(".sw.txt")
-    sheets = []
-    for k in range(0, len(cards), per):
-        front, back = [], []
-        for j, (q, ans, tags) in enumerate(cards[k:k + per]):
-            nr = "%s~%d" % ("Na." if sw else "Nr.", k + j + 1)
-            tag = tex_escape(tags.replace("::", " · ").strip())
-            front.append((html_to_tex(q), tag, nr))
-            back.append((html_to_tex(ans), tag, nr))
-        sheets.append((front, back))
-    base = os.path.splitext(os.path.basename(src))[0]
-    build(sheets, src, os.path.join(HERE, "build", base + ".pdf"), sw)
 
 
 if __name__ == "__main__":

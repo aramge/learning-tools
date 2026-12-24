@@ -9,11 +9,14 @@ Everything here exists in two versions: **English with Kiswahili** below each pa
 Tanzania, files without a language suffix) and **German** (suffix `.de`). The Kiswahili is
 unchecked; someone local needs to read it before the series.
 
+The flashcards on the Leitner system are ordinary cards of the content repositories, section
+"Learning box" of `basics/learning/flashcards-learning.tex` (K0256–K0263 in both
+aramge/mathe and NgarumaVTC/math): on the folding sheet and among the cards to cut out.
+
 | What | English with Kiswahili | German |
 |---|---|---|
 | Assembly instructions with cutting list | [`build/montage.pdf`](build/montage.pdf) | [`build/montage.de.pdf`](build/montage.de.pdf) |
 | How to learn with the box | [`build/lernkasten_anleitung.pdf`](build/lernkasten_anleitung.pdf) | [`build/lernkasten_anleitung.de.pdf`](build/lernkasten_anleitung.de.pdf) |
-| 8 flashcards on the Leitner system | [`karten/build/leitner.pdf`](karten/build/leitner.pdf) | [`karten/build/leitner.de.pdf`](karten/build/leitner.de.pdf) |
 | Blank cards | [`karten/build/blanko.pdf`](karten/build/blanko.pdf) | |
 
 Published: the English/Kiswahili version on ngarumavtc.org/math/, the German one on
@@ -60,7 +63,7 @@ lengthwise.
 freecadcmd lernkasten.py                  # about 10 s: drawings, cutting list, assembly instructions
 LERNKASTEN_T=3 freecadcmd lernkasten.py   # other cardboard thickness
 ./build_anleitung.sh                      # the guides (Emacs org export)
-make -C karten                            # flashcards (lualatex, tex/ of this repository)
+make -C karten                            # blank cards and tab cards
 ```
 
 The parameters are at the top of `lernkasten.py`, among them `T`, `H`, `FACH`, `ANGLE_LEG`,
@@ -95,7 +98,6 @@ system, study plan, blank cards in class, finding answers), in simple English wi
 examples for Tanzania (Kilimanjaro, daladala, mtihani). German:
 [`lernkasten_anleitung.de.org`](lernkasten_anleitung.de.org), plain language from year 5.
 
-## Flashcards
+## Blank cards
 
-[`karten/`](karten/README.md): 8 cards on the Leitner system, in the cut-out layout shared with
-the content repositories (`tex/karteikarten.tex`), and a sheet of blank cards.
+[`karten/`](karten/README.md): a sheet of blank cards and five tab cards 1–5.

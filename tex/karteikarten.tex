@@ -16,9 +16,6 @@
 %
 % Oben links auf der Vorderseite stehen ID, Klasse und Fach; Klasse und Fach kommen aus
 % flashcards/schedule.tsv und cards.tsv (kartendaten.tex, braucht lualatex).
-% Karten ohne diese Tabellen (lernkasten/karten hier in learning-tools): vor
-% \input{karteikarten} \newcommand{\kartenkopf}[1]{…} setzen. Dann steht das im Kopf,
-% und kartendaten wird nicht geladen.
 %
 % Eine Karte, deren Frage oder Antwort nicht auf die Karte passt, wird nicht gestaucht;
 % das Log meldet „Karte K…: Frage/Antwort zu hoch“.
@@ -27,7 +24,7 @@
 % Lernkarten-Faltblättern; von Hand wird hier nichts gepflegt.
 \usepackage[a4paper,margin=0mm]{geometry}
 \usepackage{tikz}
-\ifdefined\kartenkopf\else\input{kartendaten}\fi
+\input{kartendaten}
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
 
@@ -73,12 +70,8 @@
   \expandafter\newsavebox\csname hinten@\kp@i\endcsname}
 
 % Kopf der Vorderseite: ID, Klasse, Fach.
-\ifdefined\kartenkopf
-  \newcommand{\kp@kopf}[1]{\kartenkopf{#1}}
-\else
-  \newcommand{\kp@kopf}[1]{{\color{zusatzton}#1}\enspace{\color{akzent}\kartenstufe{#1}}%
-    \enspace{\color{grauton}\kartenfach{#1}}}
-\fi
+\newcommand{\kp@kopf}[1]{{\color{zusatzton}#1}\enspace{\color{akzent}\kartenstufe{#1}}%
+  \enspace{\color{grauton}\kartenfach{#1}}}
 
 % Inhalt einer Karte, Vorderseite: ID, Klasse und Fach oben links, Frage in der Mitte,
 % Merkblatt unten.

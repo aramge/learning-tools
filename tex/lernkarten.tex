@@ -98,9 +98,29 @@
   \multicolumn{5}{@{}l@{}}{\rule{0pt}{7mm}{\color{akzent}\large\bfseries #1}} \\
   \arrayrulecolor{akzent}\hline}
 
+% Zwei Kästchen je Karte, im Kopf nur „1“ und „2“: Was sie bedeuten, entscheidet, wer den
+% Bogen führt. Der Bogen ist auch der Lehrerbogen: Eine Lehrkraft diktiert die Karten oder
+% schreibt sie an die Tafel und hakt ab. Die Legende über der Tabelle nennt eine Verwendung,
+% die aus der Nachhilfe: 1 = Karte besprochen und erklärt, 2 = Frage nach einigen Wochen
+% sicher gewusst (je Schülerin ein Bogen).
+% Einmal je Dokument, über der ersten Tabelle, links vom Knick.
+\newif\ifkastenlegendeda
+\newcommand{\kastenlegende}{\ifkastenlegendeda\else\global\kastenlegendedatrue
+  \parbox{\dimexpr\knickx-14mm-6mm\relax}{\footnotesize\color{zusatzton}\raggedright
+  \txt{\kasten\,1\enspace Karte besprochen und erklärt\par
+       \kasten\,2\enspace Frage nach \rule{6mm}{0.4pt} Wochen sicher gewusst}%
+      {\kasten\,1\enspace card discussed and explained\par
+       \kasten\,2\enspace question known for sure after \rule{6mm}{0.4pt} weeks}%
+      {\kasten\,1\enspace card discussed and explained\par
+       \hspace*{5.5mm}{\color{swtext}kadi imejadiliwa na kuelezwa}\par
+       \kasten\,2\enspace question known for sure after \rule{6mm}{0.4pt} weeks\par
+       \hspace*{5.5mm}{\color{swtext}swali limejulikana kwa uhakika baada ya wiki \rule{6mm}{0.4pt}}}%
+  }\par\vspace{1mm}\fi}
+
 \newenvironment{karten}{%
+  \kastenlegende
   \begin{longtable}{@{}K@{\hspace{1mm}}K@{\hspace{2mm}}I@{\hspace{1.5mm}}F@{\hspace{8mm}}A@{}}
-  \kopf{\txt{Schüler}{Learner}{Mwanafunzi}\newline 1} & \kopf{\txt{Schüler}{Learner}{Mwanafunzi}\newline 2} & \kopf{ID\newline \txt{Klasse}{Year}{Darasa}} &
+  \kopf{1} & \kopf{2} & \kopf{ID\newline \txt{Klasse}{Year}{Darasa}} &
     \kopf{\normalsize \txt{Frage}{Question}{Swali}} & \kopf{\normalsize \txt{Antwort}{Answer}{Jibu}} \\
   \arrayrulecolor{akzent}\hline
   \endhead}{\end{longtable}}

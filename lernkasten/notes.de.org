@@ -2,7 +2,7 @@
 #+author: Axel Ramge
 
 Ein physischer Leitner-Kasten für ihre handgeschriebenen Karten, als Geschenk gedacht
-(Weihnachten oder Geburtstag). Anki wäre die digitale Alternative.
+(Weihnachten oder Geburtstag). Eine App wie Anki ist bewusst keine Alternative (siehe unten).
 
 * Warum physisch
 
@@ -24,11 +24,14 @@ Sonderstunde für sich allein selbst basteln (geplant 14.11.2026, am 19.11.2026 
 Seit 24.12.2026 zwei Fassungen: Englisch mit Kiswahili darunter (ohne Endung) auf
 ngarumavtc.org/math/, Deutsch (=.de=) auf ramge-pm.de/mathe/. Je Seite verlinkt der Block
 =www/extra.html= (NgarumaVTC/math, aramge/mathe) =montage[.de].pdf=, die Lernanleitung
-=lernkasten_anleitung[.de].pdf=, die Leitner-Karten =leitner[.de].pdf= (8 Karten im
-gemeinsamen Kartenlayout), Blankokarten und den Ordner auf GitHub. Die PDFs werden direkt von
+=lernkasten_anleitung[.de].pdf=, die Leitner-Karten, Blankokarten und den Ordner auf GitHub.
+Die Leitner-Karten sind seit 24.12.2026 normale Karten mit ID (K0256–K0263) im Abschnitt
+„Lernkasten“ des Faltblatts =basics/learning/flashcards-learning.tex= beider Inhalts-Repos;
+der Link geht auf dieses Faltblatt der jeweiligen Seite. Die PDFs werden direkt von
 GitHub verlinkt, nicht kopiert. Die Schneidlade ist am 24.12.2026 entfallen: in Deutschland
 nicht nötig, in Tansania nicht umsetzbar.
-* TODO Anki als Ergänzung prüfen, nicht als Ersatz
+* Anki
+Verworfen am 24.12.2026: stört beim Lernen. Das Schreiben der Karte ist schon Lernen.
 
 * Bau mit Schülerinnen
 
