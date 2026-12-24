@@ -3,8 +3,7 @@
 <rect width="100%" height="100%" fill="#ffffff"/>
 <text x="15.00" y="20.00" font-size="7.00" text-anchor="start" fill="#1a1a1a" font-weight="bold">Learning card box A7 – assembly instructions</text>
 <text x="15.00" y="27.50" font-size="5.00" text-anchor="start" fill="#1a1a1a" font-style="italic">Sanduku la kadi za kujifunzia A7 – maelekezo ya kuunganisha</text>
-<text x="15.00" y="34.00" font-size="5.00" text-anchor="start" fill="#6b4a2b">Lernkasten A7 – Montageanleitung</text>
-<text x="15.00" y="40.50" font-size="3.40" text-anchor="start" fill="#444">Leitner box, 5 compartments · corrugated cardboard 4.0 mm · outside 398 × 125 × 50 mm</text>
+<text x="15.00" y="34.00" font-size="3.40" text-anchor="start" fill="#444">Leitner box, 5 compartments · corrugated cardboard 4.0 mm · outside 398 × 125 × 50 mm</text>
 <path d="M50.988,79.626 L146.392,55.390 L146.392,44.541 L50.988,68.778 L50.988,79.626 Z " fill="#a5865e" fill-rule="evenodd" stroke="#3b2a1a" stroke-width="0.18" stroke-linejoin="round"/>
 <path d="M50.556,68.236 L50.988,68.778 L146.392,44.541 L145.960,44.000 L50.556,68.236 Z " fill="#c7a271" fill-rule="evenodd" stroke="#3b2a1a" stroke-width="0.18" stroke-linejoin="round"/>
 <path d="M50.988,79.626 L50.988,68.778 L50.556,68.236 L50.556,79.085 L50.988,79.626 Z " fill="#967a55" fill-rule="evenodd" stroke="#3b2a1a" stroke-width="0.18" stroke-linejoin="round"/>
@@ -80,103 +79,84 @@
 <path d="M64.040,96.000 L159.444,71.764 L159.444,60.915 L64.040,85.152 L64.040,96.000 Z " fill="#a5865e" fill-rule="evenodd" stroke="#3b2a1a" stroke-width="0.18" stroke-linejoin="round"/>
 <path d="M63.608,84.610 L64.040,85.152 L159.444,60.915 L159.012,60.374 L63.608,84.610 Z " fill="#c7a271" fill-rule="evenodd" stroke="#3b2a1a" stroke-width="0.18" stroke-linejoin="round"/>
 <path d="M64.040,96.000 L64.040,85.152 L63.608,84.610 L63.608,95.459 L64.040,96.000 Z " fill="#967a55" fill-rule="evenodd" stroke="#3b2a1a" stroke-width="0.18" stroke-linejoin="round"/>
-<text x="15.00" y="105.00" font-size="4.40" text-anchor="start" xml:space="preserve"><tspan fill="#1a1a1a" font-weight="bold">Parts per box · </tspan><tspan fill="#1a1a1a" font-style="italic" font-weight="bold">Vipande kwa kila sanduku</tspan><tspan fill="#6b4a2b" font-weight="bold"> · Teile pro Kasten</tspan></text>
+<text x="15.00" y="105.00" font-size="4.40" text-anchor="start" xml:space="preserve"><tspan fill="#1a1a1a" font-weight="bold">Parts per box</tspan><tspan fill="#1a1a1a" font-style="italic" font-weight="bold"> · Vipande kwa kila sanduku</tspan></text>
 <text x="26.00" y="110.50" font-size="2.70" text-anchor="start" fill="#555">part</text>
 <text x="26.00" y="113.70" font-size="2.70" text-anchor="start" fill="#555" font-style="italic">kipande</text>
-<text x="26.00" y="116.90" font-size="2.70" text-anchor="start" fill="#6b4a2b">Teil</text>
 <text x="146.00" y="110.50" font-size="2.70" text-anchor="end" fill="#555">pcs</text>
 <text x="146.00" y="113.70" font-size="2.70" text-anchor="end" fill="#555" font-style="italic">idadi</text>
-<text x="146.00" y="116.90" font-size="2.70" text-anchor="end" fill="#6b4a2b">Stück</text>
 <text x="170.00" y="110.50" font-size="2.70" text-anchor="end" fill="#555">across flutes</text>
 <text x="170.00" y="113.70" font-size="2.70" text-anchor="end" fill="#555" font-style="italic">kuvuka mawimbi</text>
-<text x="170.00" y="116.90" font-size="2.70" text-anchor="end" fill="#6b4a2b">quer zur Welle</text>
 <text x="197.00" y="110.50" font-size="2.70" text-anchor="end" fill="#555">along flutes</text>
 <text x="197.00" y="113.70" font-size="2.70" text-anchor="end" fill="#555" font-style="italic">kufuata mawimbi</text>
-<text x="197.00" y="116.90" font-size="2.70" text-anchor="end" fill="#6b4a2b">längs der Welle</text>
-<text x="17.00" y="123.00" font-size="3.30" text-anchor="start" fill="#7a3e12" font-weight="bold">A</text>
-<text x="26.00" y="123.00" font-size="3.30" text-anchor="start" fill="#1a1a1a">Outer long wall</text>
-<text x="60.00" y="123.00" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Ukuta mrefu wa nje</text>
-<text x="105.00" y="123.00" font-size="3.30" text-anchor="start" fill="#6b4a2b">Außen-Längsseite</text>
-<text x="146.00" y="123.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">2</text>
-<text x="170.00" y="123.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">398 mm</text>
-<text x="197.00" y="123.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">50 mm</text>
-<text x="17.00" y="127.50" font-size="3.30" text-anchor="start" fill="#7a3e12" font-weight="bold">E</text>
-<text x="26.00" y="127.50" font-size="3.30" text-anchor="start" fill="#1a1a1a">Outer end wall</text>
-<text x="60.00" y="127.50" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Ukuta wa mwisho wa nje</text>
-<text x="105.00" y="127.50" font-size="3.30" text-anchor="start" fill="#6b4a2b">Außen-Stirnwand</text>
-<text x="146.00" y="127.50" font-size="3.30" text-anchor="end" fill="#1a1a1a">2</text>
-<text x="170.00" y="127.50" font-size="3.30" text-anchor="end" fill="#1a1a1a">117 mm</text>
-<text x="197.00" y="127.50" font-size="3.30" text-anchor="end" fill="#1a1a1a">50 mm</text>
-<text x="17.00" y="132.00" font-size="3.30" text-anchor="start" fill="#7a3e12" font-weight="bold">U</text>
-<text x="26.00" y="132.00" font-size="3.30" text-anchor="start" fill="#1a1a1a">Outer bottom</text>
-<text x="60.00" y="132.00" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Kitako cha nje</text>
-<text x="105.00" y="132.00" font-size="3.30" text-anchor="start" fill="#6b4a2b">Außenboden</text>
-<text x="146.00" y="132.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">1</text>
-<text x="170.00" y="132.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">117 mm</text>
-<text x="197.00" y="132.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">390 mm</text>
-<text x="17.00" y="136.50" font-size="3.30" text-anchor="start" fill="#7a3e12" font-weight="bold">S</text>
-<text x="26.00" y="136.50" font-size="3.30" text-anchor="start" fill="#1a1a1a">Inner end wall</text>
-<text x="60.00" y="136.50" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Ukuta wa mwisho wa ndani</text>
-<text x="105.00" y="136.50" font-size="3.30" text-anchor="start" fill="#6b4a2b">Stirnwand innen</text>
-<text x="146.00" y="136.50" font-size="3.30" text-anchor="end" fill="#1a1a1a">10</text>
-<text x="170.00" y="136.50" font-size="3.30" text-anchor="end" fill="#1a1a1a">117 mm</text>
-<text x="197.00" y="136.50" font-size="3.30" text-anchor="end" fill="#1a1a1a">46 mm</text>
-<text x="17.00" y="141.00" font-size="3.30" text-anchor="start" fill="#7a3e12" font-weight="bold">L1</text>
-<text x="26.00" y="141.00" font-size="3.30" text-anchor="start" fill="#1a1a1a">Long wall, box 1</text>
-<text x="60.00" y="141.00" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Ukuta mrefu, sanduku 1</text>
-<text x="105.00" y="141.00" font-size="3.30" text-anchor="start" fill="#6b4a2b">Längsseite Kasten 1</text>
-<text x="146.00" y="141.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">2</text>
-<text x="170.00" y="141.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">25 mm</text>
-<text x="197.00" y="141.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">46 mm</text>
-<text x="17.00" y="145.50" font-size="3.30" text-anchor="start" fill="#7a3e12" font-weight="bold">L2</text>
-<text x="26.00" y="145.50" font-size="3.30" text-anchor="start" fill="#1a1a1a">Long wall, box 2</text>
-<text x="60.00" y="145.50" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Ukuta mrefu, sanduku 2</text>
-<text x="105.00" y="145.50" font-size="3.30" text-anchor="start" fill="#6b4a2b">Längsseite Kasten 2</text>
-<text x="146.00" y="145.50" font-size="3.30" text-anchor="end" fill="#1a1a1a">2</text>
-<text x="170.00" y="145.50" font-size="3.30" text-anchor="end" fill="#1a1a1a">40 mm</text>
-<text x="197.00" y="145.50" font-size="3.30" text-anchor="end" fill="#1a1a1a">46 mm</text>
-<text x="17.00" y="150.00" font-size="3.30" text-anchor="start" fill="#7a3e12" font-weight="bold">L3</text>
-<text x="26.00" y="150.00" font-size="3.30" text-anchor="start" fill="#1a1a1a">Long wall, box 3</text>
-<text x="60.00" y="150.00" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Ukuta mrefu, sanduku 3</text>
-<text x="105.00" y="150.00" font-size="3.30" text-anchor="start" fill="#6b4a2b">Längsseite Kasten 3</text>
-<text x="146.00" y="150.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">2</text>
-<text x="170.00" y="150.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">60 mm</text>
-<text x="197.00" y="150.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">46 mm</text>
-<text x="17.00" y="154.50" font-size="3.30" text-anchor="start" fill="#7a3e12" font-weight="bold">L4</text>
-<text x="26.00" y="154.50" font-size="3.30" text-anchor="start" fill="#1a1a1a">Long wall, box 4</text>
-<text x="60.00" y="154.50" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Ukuta mrefu, sanduku 4</text>
-<text x="105.00" y="154.50" font-size="3.30" text-anchor="start" fill="#6b4a2b">Längsseite Kasten 4</text>
-<text x="146.00" y="154.50" font-size="3.30" text-anchor="end" fill="#1a1a1a">2</text>
-<text x="170.00" y="154.50" font-size="3.30" text-anchor="end" fill="#1a1a1a">90 mm</text>
-<text x="197.00" y="154.50" font-size="3.30" text-anchor="end" fill="#1a1a1a">46 mm</text>
-<text x="17.00" y="159.00" font-size="3.30" text-anchor="start" fill="#7a3e12" font-weight="bold">L5</text>
-<text x="26.00" y="159.00" font-size="3.30" text-anchor="start" fill="#1a1a1a">Long wall, box 5</text>
-<text x="60.00" y="159.00" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Ukuta mrefu, sanduku 5</text>
-<text x="105.00" y="159.00" font-size="3.30" text-anchor="start" fill="#6b4a2b">Längsseite Kasten 5</text>
-<text x="146.00" y="159.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">2</text>
-<text x="170.00" y="159.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">135 mm</text>
-<text x="197.00" y="159.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">46 mm</text>
-<text x="17.00" y="165.50" font-size="3.30" text-anchor="start" fill="#7a3e12" font-weight="bold">K</text>
-<text x="26.00" y="165.50" font-size="3.30" text-anchor="start" xml:space="preserve"><tspan fill="#1a1a1a">paper angles, strip 30 mm wide · </tspan><tspan fill="#1a1a1a" font-style="italic">pembe za karatasi, upana mm 30</tspan><tspan fill="#6b4a2b"> · Papierwinkel, Streifen 30 mm</tspan></text>
-<text x="26.00" y="170.00" font-size="3.20" text-anchor="start" fill="#333">each inner box · kila sanduku la ndani · je Innenkasten:  4 × 46 mm</text>
-<text x="15.00" y="179.20" font-size="4.40" text-anchor="start" xml:space="preserve"><tspan fill="#1a1a1a" font-weight="bold">Tools and material · </tspan><tspan fill="#1a1a1a" font-style="italic" font-weight="bold">Vifaa</tspan><tspan fill="#6b4a2b" font-weight="bold"> · Werkzeug und Material</tspan></text>
-<text x="15.00" y="185.20" font-size="3.30" text-anchor="start" fill="#1a1a1a">· Sharp cutter knife, spare blades</text>
-<text x="108.00" y="185.20" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Kisu kikali (cutter) na vipande vya akiba</text>
-<text x="17.60" y="189.10" font-size="3.30" text-anchor="start" fill="#6b4a2b">Scharfes Cuttermesser, Ersatzklingen</text>
-<text x="15.00" y="194.20" font-size="3.30" text-anchor="start" fill="#1a1a1a">· Steel ruler, square, pencil, cutting board</text>
-<text x="108.00" y="194.20" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Rula ya chuma, pembemraba, penseli, ubao mnene wa kukatia</text>
-<text x="17.60" y="198.10" font-size="3.30" text-anchor="start" fill="#6b4a2b">Stahllineal, Winkel, Bleistift, Schneidunterlage</text>
-<text x="15.00" y="203.20" font-size="3.30" text-anchor="start" fill="#1a1a1a">· Bone folder or blunt knife back for folding</text>
-<text x="108.00" y="203.20" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Kifaa cha kukunja au mgongo butu wa kisu</text>
-<text x="17.60" y="207.10" font-size="3.30" text-anchor="start" fill="#6b4a2b">Falzbein oder stumpfer Messerrücken zum Falzen</text>
-<text x="15.00" y="212.20" font-size="3.30" text-anchor="start" fill="#1a1a1a">· White glue (PVA wood glue), small brush, newspaper to cover the table</text>
-<text x="108.00" y="212.20" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Gundi nyeupe (gundi ya mbao), brashi ndogo, magazeti ya kufunika meza</text>
-<text x="17.60" y="216.10" font-size="3.30" text-anchor="start" fill="#6b4a2b">Weißleim (Holzleim), kleiner Pinsel, Zeitungspapier zum Abdecken des Tisches</text>
-<text x="15.00" y="221.20" font-size="3.30" text-anchor="start" fill="#1a1a1a">· Weights (books, bricks) or clothes pegs for pressing</text>
-<text x="108.00" y="221.20" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Vitu vizito (vitabu, matofali) au vibanio vya nguo vya kubana</text>
-<text x="17.60" y="225.10" font-size="3.30" text-anchor="start" fill="#6b4a2b">Gewichte (Bücher, Ziegel) oder Wäscheklammern zum Andrücken</text>
-<text x="15.00" y="230.20" font-size="3.30" text-anchor="start" fill="#1a1a1a">· Corrugated cardboard, copy paper A4 80 g</text>
-<text x="108.00" y="230.20" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Kadibodi ya mawimbi ya kahawia, karatasi ya kawaida A4 80 g</text>
-<text x="17.60" y="234.10" font-size="3.30" text-anchor="start" fill="#6b4a2b">Wellpappe, Kopierpapier A4 80 g</text>
-<text x="15.00" y="290.00" font-size="3.00" text-anchor="start" fill="#666">NgarumaVTC · Lernkasten A7, Wellpappe</text>
+<text x="17.00" y="120.00" font-size="3.30" text-anchor="start" fill="#7a3e12" font-weight="bold">A</text>
+<text x="26.00" y="120.00" font-size="3.30" text-anchor="start" fill="#1a1a1a">Outer long wall</text>
+<text x="70.00" y="120.00" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Ukuta mrefu wa nje</text>
+<text x="146.00" y="120.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">2</text>
+<text x="170.00" y="120.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">398 mm</text>
+<text x="197.00" y="120.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">50 mm</text>
+<text x="17.00" y="124.50" font-size="3.30" text-anchor="start" fill="#7a3e12" font-weight="bold">E</text>
+<text x="26.00" y="124.50" font-size="3.30" text-anchor="start" fill="#1a1a1a">Outer end wall</text>
+<text x="70.00" y="124.50" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Ukuta wa mwisho wa nje</text>
+<text x="146.00" y="124.50" font-size="3.30" text-anchor="end" fill="#1a1a1a">2</text>
+<text x="170.00" y="124.50" font-size="3.30" text-anchor="end" fill="#1a1a1a">117 mm</text>
+<text x="197.00" y="124.50" font-size="3.30" text-anchor="end" fill="#1a1a1a">50 mm</text>
+<text x="17.00" y="129.00" font-size="3.30" text-anchor="start" fill="#7a3e12" font-weight="bold">U</text>
+<text x="26.00" y="129.00" font-size="3.30" text-anchor="start" fill="#1a1a1a">Outer bottom</text>
+<text x="70.00" y="129.00" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Kitako cha nje</text>
+<text x="146.00" y="129.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">1</text>
+<text x="170.00" y="129.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">117 mm</text>
+<text x="197.00" y="129.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">390 mm</text>
+<text x="17.00" y="133.50" font-size="3.30" text-anchor="start" fill="#7a3e12" font-weight="bold">S</text>
+<text x="26.00" y="133.50" font-size="3.30" text-anchor="start" fill="#1a1a1a">Inner end wall</text>
+<text x="70.00" y="133.50" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Ukuta wa mwisho wa ndani</text>
+<text x="146.00" y="133.50" font-size="3.30" text-anchor="end" fill="#1a1a1a">10</text>
+<text x="170.00" y="133.50" font-size="3.30" text-anchor="end" fill="#1a1a1a">117 mm</text>
+<text x="197.00" y="133.50" font-size="3.30" text-anchor="end" fill="#1a1a1a">46 mm</text>
+<text x="17.00" y="138.00" font-size="3.30" text-anchor="start" fill="#7a3e12" font-weight="bold">L1</text>
+<text x="26.00" y="138.00" font-size="3.30" text-anchor="start" fill="#1a1a1a">Long wall, box 1</text>
+<text x="70.00" y="138.00" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Ukuta mrefu, sanduku 1</text>
+<text x="146.00" y="138.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">2</text>
+<text x="170.00" y="138.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">25 mm</text>
+<text x="197.00" y="138.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">46 mm</text>
+<text x="17.00" y="142.50" font-size="3.30" text-anchor="start" fill="#7a3e12" font-weight="bold">L2</text>
+<text x="26.00" y="142.50" font-size="3.30" text-anchor="start" fill="#1a1a1a">Long wall, box 2</text>
+<text x="70.00" y="142.50" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Ukuta mrefu, sanduku 2</text>
+<text x="146.00" y="142.50" font-size="3.30" text-anchor="end" fill="#1a1a1a">2</text>
+<text x="170.00" y="142.50" font-size="3.30" text-anchor="end" fill="#1a1a1a">40 mm</text>
+<text x="197.00" y="142.50" font-size="3.30" text-anchor="end" fill="#1a1a1a">46 mm</text>
+<text x="17.00" y="147.00" font-size="3.30" text-anchor="start" fill="#7a3e12" font-weight="bold">L3</text>
+<text x="26.00" y="147.00" font-size="3.30" text-anchor="start" fill="#1a1a1a">Long wall, box 3</text>
+<text x="70.00" y="147.00" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Ukuta mrefu, sanduku 3</text>
+<text x="146.00" y="147.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">2</text>
+<text x="170.00" y="147.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">60 mm</text>
+<text x="197.00" y="147.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">46 mm</text>
+<text x="17.00" y="151.50" font-size="3.30" text-anchor="start" fill="#7a3e12" font-weight="bold">L4</text>
+<text x="26.00" y="151.50" font-size="3.30" text-anchor="start" fill="#1a1a1a">Long wall, box 4</text>
+<text x="70.00" y="151.50" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Ukuta mrefu, sanduku 4</text>
+<text x="146.00" y="151.50" font-size="3.30" text-anchor="end" fill="#1a1a1a">2</text>
+<text x="170.00" y="151.50" font-size="3.30" text-anchor="end" fill="#1a1a1a">90 mm</text>
+<text x="197.00" y="151.50" font-size="3.30" text-anchor="end" fill="#1a1a1a">46 mm</text>
+<text x="17.00" y="156.00" font-size="3.30" text-anchor="start" fill="#7a3e12" font-weight="bold">L5</text>
+<text x="26.00" y="156.00" font-size="3.30" text-anchor="start" fill="#1a1a1a">Long wall, box 5</text>
+<text x="70.00" y="156.00" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Ukuta mrefu, sanduku 5</text>
+<text x="146.00" y="156.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">2</text>
+<text x="170.00" y="156.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">135 mm</text>
+<text x="197.00" y="156.00" font-size="3.30" text-anchor="end" fill="#1a1a1a">46 mm</text>
+<text x="17.00" y="162.50" font-size="3.30" text-anchor="start" fill="#7a3e12" font-weight="bold">K</text>
+<text x="26.00" y="162.50" font-size="3.30" text-anchor="start" xml:space="preserve"><tspan fill="#1a1a1a">paper angles, strip 30 mm wide</tspan><tspan fill="#1a1a1a" font-style="italic"> · pembe za karatasi, upana mm 30</tspan></text>
+<text x="26.00" y="167.00" font-size="3.20" text-anchor="start" fill="#333">each inner box · kila sanduku la ndani:  4 × 46 mm</text>
+<text x="15.00" y="176.20" font-size="4.40" text-anchor="start" xml:space="preserve"><tspan fill="#1a1a1a" font-weight="bold">Tools and material</tspan><tspan fill="#1a1a1a" font-style="italic" font-weight="bold"> · Vifaa</tspan></text>
+<text x="15.00" y="182.20" font-size="3.30" text-anchor="start" fill="#1a1a1a">· Sharp cutter knife, spare blades</text>
+<text x="17.60" y="186.10" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Kisu kikali (cutter) na vipande vya akiba</text>
+<text x="15.00" y="191.20" font-size="3.30" text-anchor="start" fill="#1a1a1a">· Steel ruler, square, pencil, cutting board</text>
+<text x="17.60" y="195.10" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Rula ya chuma, pembemraba, penseli, ubao mnene wa kukatia</text>
+<text x="15.00" y="200.20" font-size="3.30" text-anchor="start" fill="#1a1a1a">· Bone folder or blunt knife back for folding</text>
+<text x="17.60" y="204.10" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Kifaa cha kukunja au mgongo butu wa kisu</text>
+<text x="15.00" y="209.20" font-size="3.30" text-anchor="start" fill="#1a1a1a">· White glue (PVA wood glue), small brush, newspaper to cover the table</text>
+<text x="17.60" y="213.10" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Gundi nyeupe (gundi ya mbao), brashi ndogo, magazeti ya kufunika meza</text>
+<text x="15.00" y="218.20" font-size="3.30" text-anchor="start" fill="#1a1a1a">· Weights (books, bricks) or clothes pegs for pressing</text>
+<text x="17.60" y="222.10" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Vitu vizito (vitabu, matofali) au vibanio vya nguo vya kubana</text>
+<text x="15.00" y="227.20" font-size="3.30" text-anchor="start" fill="#1a1a1a">· Corrugated cardboard, copy paper A4 80 g</text>
+<text x="17.60" y="231.10" font-size="3.30" text-anchor="start" fill="#3d3d3d" font-style="italic">Kadibodi ya mawimbi ya kahawia, karatasi ya kawaida A4 80 g</text>
+<text x="15.00" y="290.00" font-size="3.00" text-anchor="start" fill="#666">NgarumaVTC · learning card box A7, corrugated cardboard</text>
 </svg>

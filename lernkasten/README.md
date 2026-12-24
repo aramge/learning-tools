@@ -1,122 +1,101 @@
-# Lernkasten DIN A7 – NgarumaVTC
+# Learning box A7 (Leitner box)
 
-Leitner-Lernkasten für DIN-A7-Karteikarten (105 × 74 mm, quer stehend) mit fünf Fächern, Serie von 120 Stück.
-Aus brauner Wellpappe, geklebt mit Weißleim (Holzleim) und Winkeln aus Kopierpapier (80 g/m², A4).
-Die Winkel übertragen nur Zug und Schub, dafür reicht normales Papier.
+A Leitner box for A7 flashcards (105 × 74 mm, standing landscape) with five compartments,
+for a series of 120. Made of brown corrugated cardboard, glued with white glue (PVA wood glue)
+and angles of copy paper (80 g/m², A4). The angles carry only tension and shear, so normal paper
+is enough.
 
-## Aufbau
+Everything here exists in two versions: **English with Kiswahili** below each paragraph (for
+Tanzania, files without a language suffix) and **German** (suffix `.de`). The Kiswahili is
+unchecked; someone local needs to read it before the series.
 
-1. **Fünf Innenkästen ohne Boden**, oben offen, alle gleich breit und hoch, verschieden tief. Jeder Kasten hat
-   2 Stirnwände über die ganze Breite und 2 Längsseiten, die zwischen den Stirnwänden stehen. Die Trennwände
-   reichen also bis an die Außen-Längsseiten. Die 4 senkrechten Ecken werden **außen** mit Papierwinkeln verklebt.
-2. Die Innenkästen werden in einer Reihe **aneinandergeklebt**. Zwei Stirnwände nebeneinander ergeben die Trennwand.
-3. Der **Außenkasten** hat keine Winkel. Er wird mit Weißleim in Streifen auf den Block geklebt, nicht vollflächig,
-   damit die Pappe nicht durchfeuchtet: zuerst der Boden unter den Block, dann die Stirnwände an die Enden,
-   zuletzt die Längsseiten über alles. Beim Trocknen beschweren.
+| What | English with Kiswahili | German |
+|---|---|---|
+| Assembly instructions with cutting list | [`build/montage.pdf`](build/montage.pdf) | [`build/montage.de.pdf`](build/montage.de.pdf) |
+| How to learn with the box | [`build/lernkasten_anleitung.pdf`](build/lernkasten_anleitung.pdf) | [`build/lernkasten_anleitung.de.pdf`](build/lernkasten_anleitung.de.pdf) |
+| 8 flashcards on the Leitner system | [`karten/build/leitner.pdf`](karten/build/leitner.pdf) | [`karten/build/leitner.de.pdf`](karten/build/leitner.de.pdf) |
+| Blank cards | [`karten/build/blanko.pdf`](karten/build/blanko.pdf) | |
 
-So verdecken die Nachbarkästen und der Außenkasten die Papierwinkel weitgehend.
-In allen Wänden laufen die Wellen **senkrecht**, von oben sieht man also in die Wellen. Im Außenboden laufen sie längs.
+Published: the English/Kiswahili version on ngarumavtc.org/math/, the German one on
+ramge-pm.de/mathe/ (links in `www/extra.html` of NgarumaVTC/math and aramge/mathe).
 
-## Maße (t = 4 mm)
+## Design
+
+1. **Five inner boxes without a bottom**, open at the top, all the same width and height, of
+   different depth. Each box has 2 end walls across the full width and 2 long walls standing
+   between the end walls, so the dividers reach the outer long walls. The 4 upright corners are
+   glued on the **outside** with paper angles.
+2. The inner boxes are **glued together** in a row. Two end walls side by side form a divider.
+3. The **outer box** has no angles. It is glued onto the block with white glue in lines, not over
+   the whole surface, so the cardboard does not get wet: first the bottom under the block, then
+   the end walls at the ends, finally the long walls over everything. Weigh it down while it dries.
+
+So the neighbouring boxes and the outer box hide most of the paper angles. In all walls the
+flutes run **upright**, so from above you look into the flutes. In the outer bottom they run
+lengthwise.
+
+## Dimensions (t = 4 mm)
 
 | | |
 |---|---|
-| Außenmaß | 398 × 125 × 50 mm |
-| Lichte Breite / Höhe | 109 mm (Karte 105) / 46 mm, die Karte ragt 28 mm heraus |
-| Fächer, lichte Länge | 25 / 40 / 60 / 90 / 135 mm (≈ 100 / 160 / 240 / 360 / 540 Karten) |
-| Trennwände | 2 t = 8 mm |
+| Outside | 398 × 125 × 50 mm |
+| Inside width / height | 109 mm (card 105) / 46 mm, the card sticks out 28 mm |
+| Compartments, inside length | 25 / 40 / 60 / 90 / 135 mm (≈ 100 / 160 / 240 / 360 / 540 cards) |
+| Dividers | 2 t = 8 mm |
 
-## Teile pro Kasten (t = 4 mm; quer × längs der Welle)
+## Parts per box (t = 4 mm; across × along the flutes)
 
-| | Teil | Stück | Maß |
+| | Part | Pcs | Size |
 |---|---|---|---|
-| A | Außen-Längsseite | 2 | 398 × 50 |
-| E | Außen-Stirnwand | 2 | 117 × 50 |
-| U | Außenboden | 1 | 117 × 390 |
-| S | Stirnwand innen | 10 | 117 × 46 |
-| L1–L5 | Längsseite Kasten n | je 2 | 25 / 40 / 60 / 90 / 135 × 46 |
-| K | Papierwinkel, Streifen 30 mm, mittig gefalzt | 20 | 46 lang, 4 je Innenkasten |
+| A | Outer long wall | 2 | 398 × 50 |
+| E | Outer end wall | 2 | 117 × 50 |
+| U | Outer bottom | 1 | 117 × 390 |
+| S | Inner end wall | 10 | 117 × 46 |
+| L1–L5 | Long wall, box n | 2 each | 25 / 40 / 60 / 90 / 135 × 46 |
+| K | Paper angle, strip 30 mm, folded in the middle | 20 | 46 long, 4 per inner box |
 
-## Erzeugen
+## Building the files
 
 ```sh
-freecadcmd lernkasten.py                  # ca. 10 s
-LERNKASTEN_T=3 freecadcmd lernkasten.py   # andere Kartonstärke
+freecadcmd lernkasten.py                  # about 10 s: drawings, cutting list, assembly instructions
+LERNKASTEN_T=3 freecadcmd lernkasten.py   # other cardboard thickness
+./build_anleitung.sh                      # the guides (Emacs org export)
+make -C karten                            # flashcards (lualatex, tex/ of this repository)
 ```
 
-Die Parameter stehen oben in `lernkasten.py`, darunter `T`, `H`, `FACH`, `ANGLE_LEG`, `BOARD` und `N_BOXES`.
-Das Skript prüft selbst, dass sich keine Teile überschneiden, dass jedes Teil ein anderes berührt und dass der Hohlraum
-genau den Fächern entspricht. Außerdem prüft es, ob alle DXF-Konturen geschlossen sind und ob das Nest Abstände und
-Ränder einhält.
+The parameters are at the top of `lernkasten.py`, among them `T`, `H`, `FACH`, `ANGLE_LEG`,
+`BOARD` and `N_BOXES`. The script checks that no parts overlap, that every part touches another
+one and that the hollow space is exactly the compartments. It also checks that all DXF contours
+are closed and that the nest keeps its gaps and margins.
 
-| Datei in `build/` | Inhalt |
+| File in `build/` | Content |
 |---|---|
-| `lernkasten_anleitung.pdf` | Anleitung für die Schülerinnen (siehe unten), `.sw.pdf` auf Kiswahili |
-| `lernkasten.FCStd` / `.step` | Zusammenbau, Parameter-Tabelle |
-| `dxf/<teil>.dxf` | Einzelteile (Layer `AUSSEN` schneiden, `INFO` = Wellenpfeil) |
-| `zuschnitt.pdf` | Teileliste, Streifenplan für einen Kasten mit Ablängtabelle (Arbeitsschritte statt Fläche optimiert), Papierwinkel, Bedarf für die Serie |
-| `zuschnitt.dxf` | Teile eines Kastens flächensparend verschachtelt |
-| `bogen.pdf` / `.dxf` | Nest auf einem Wellpappbogen (`BOARD`, Wellen parallel zur zweiten Seite) |
-| `montage.pdf` | Anleitung Englisch / Kiswahili / Deutsch mit Zuschnittliste |
-| `schneidlade/bauplan.pdf` | Bauplan der Schneidlade, Schneidplan je Bogen (siehe unten) |
-| `schneidlade/schneidlade.FCStd` / `.step` | Modell der Schneidlade |
+| `montage.pdf`, `montage.de.pdf` | assembly instructions with parts list and tools |
+| `lernkasten.FCStd` / `.step` | assembly, parameter table |
+| `dxf/<part>.dxf` | single parts (layer `AUSSEN` = cut, `INFO` = flute arrow) |
+| `zuschnitt.pdf` | parts list, strip plan for one box with cutting table (fewer steps rather than less area), paper angles, material for the series (German, workshop sheet) |
+| `zuschnitt.dxf` | the parts of one box nested to save area |
+| `bogen.pdf` / `.dxf` | nest on one cardboard sheet (`BOARD`, flutes parallel to its second side) |
 
-Im Nest werden die Teile nicht gedreht, damit die Wellenrichtung stimmt. Bei 1200 × 800 passen 4 Kästen auf einen Bogen.
-Für 120 Kästen plus 5 % Ausschuss sind das **32 Bögen**. Dazu kommen etwa 0,6 Blatt Kopierpapier A4 je Kasten (72 Blatt für die Serie).
+In the nest the parts are not turned, so the flute direction stays right. On 1200 × 800 four
+boxes fit on a sheet. For 120 boxes plus 5 % scrap that is **32 sheets**, plus about 0.6 sheets
+of A4 copy paper per box (72 sheets for the series).
 
-## Vor der Serie
+## Before the series
 
-1. **Kartonstärke nachmessen** (angesetzt sind 4 mm) und bei Abweichung `T` ändern, dann neu erzeugen. Alle Maße passen sich an.
-2. **Probekasten** bauen. Passt die Karte in der Breite nicht leicht hinein, `PLAY_W` erhöhen.
-3. `BOARD` an das Bogenformat anpassen, das man tatsächlich bekommt.
+1. **Measure the cardboard** (4 mm assumed); if it differs, change `T` and rebuild. All sizes
+   follow.
+2. Build a **trial box**. If the card does not slide in easily across its width, raise `PLAY_W`.
+3. Set `BOARD` to the sheet size you actually get.
 
-Die Kiswahili-Texte der Montageanleitung und des Bauplans sollte jemand vor Ort gegenlesen.
+## Guide for students
 
-## Schneidlade
+[`lernkasten_anleitung.org`](lernkasten_anleitung.org): how to learn with the box (Leitner
+system, study plan, blank cards in class, finding answers), in simple English with Kiswahili,
+examples for Tanzania (Kilimanjaro, daladala, mtihani). German:
+[`lernkasten_anleitung.de.org`](lernkasten_anleitung.de.org), plain language from year 5.
 
-Die Tischlerlehrlinge in Ngaruma bauen unter Anleitung ihres Meisters eine Schneidvorrichtung aus Holz und
-schneiden damit die Kartons für ihre Mitschüler. Geklebt wird nach `montage.pdf`.
+## Flashcards
 
-```sh
-freecadcmd schneidlade.py                 # ca. 20 s, nimmt T usw. aus lernkasten.py
-```
-
-Aufbau: Auf einer Grundplatte (Sperrholz 18 mm) liegt eine Hartholzschiene. Sie ist links drehbar gelagert
-und fällt rechts in eine Fanggabel. Auf der Schiene läuft ein Schlitten mit einer 18-mm-Abbrechklinge unter
-45°, die in eine austauschbare Opferleiste taucht. Hinter der Schnittlinie liegt eine Anschlagleiste. Zwei
-Steckstifte halten sie, und für jedes Anschlagmaß gibt es ein eigenes Lochpaar. So muss beim Schneiden
-niemand messen. Ein Seitenanschlag sorgt für rechtwinklige Ablängschnitte.
-
-Alle Teile sind Rechtecke, also wird in zwei Gängen geschnitten: erst Streifen vom Bogen, dann Ablängen.
-Die Anschlagmaße ergeben sich aus den Teilemaßen, bei t = 4 mm sind es 25, 40, 46, 50, 60, 90, 117, 135,
-390 und 398 mm. Der Schneidplan ist ein reiner Streifenplan, damit jeder Schnitt durchgeht. Bei
-1200 × 800 ergibt er wie das Nest 4 Kästen je Bogen.
-
-Das Skript prüft:
-
-- dass sich keine Teile überschneiden
-- dass die Klinge durch den Karton bis in die Opferleiste reicht, aber nicht in die Grundplatte
-- den Klingenweg über die ganze Schnittlänge `CUT_MAX`
-- die Lochabstände
-- dass der Schneidplan alle Teile enthält
-
-Der Bauplan hat 6 Seiten im Querformat A4, auf Englisch, Kiswahili und Deutsch:
-
-1. Holzliste und Beschläge
-2. Draufsicht mit Lochtabelle
-3. Schlitten im Maßstab 1 : 1
-4. Bau
-5. Bedienung
-6. Schneidplan
-
-Die Löcher werden erst nach einem Probeschnitt angerissen, und zwar von der echten Schnittlinie aus.
-Klingen (Abbrechklingen 18 mm) bringen wir aus Deutschland mit.
-
-## Anleitung für die Schülerinnen
-
-[`lernkasten_anleitung.org`](lernkasten_anleitung.org): wie man mit dem Lernkasten lernt (Leitner-Prinzip, Lernplan, Blankokarten im Unterricht, offene Fragen klären), in einfacher Sprache ab Klasse 5. PDF in [`build/lernkasten_anleitung.pdf`](build/lernkasten_anleitung.pdf), gebaut mit `./build_anleitung.sh`.
-Für Tanzania auf Kiswahili, die Fachwörter dazu auf Englisch: [`lernkasten_anleitung.sw.org`](lernkasten_anleitung.sw.org), PDF in [`build/lernkasten_anleitung.sw.pdf`](build/lernkasten_anleitung.sw.pdf). Beispiele und Alltag angepasst (Kilimanjaro, daladala, mtihani); noch nicht von einer Swahili-Lehrkraft geprüft.
-
-## Lernkarten
-
-[`karten/`](karten/README.md): Lernkarten DIN A7 doppelseitig auf A4 zum Ausschneiden, Inhalt als Anki-Textdatei. Dabei 16 Karten zum Leitner-Prinzip, deutsch und für Tanzania (Frage englisch, Antwort Kiswahili, ungeprüft), und ein Bogen Blankokarten.
+[`karten/`](karten/README.md): 8 cards on the Leitner system, in the cut-out layout shared with
+the content repositories (`tex/karteikarten.tex`), and a sheet of blank cards.

@@ -10,14 +10,16 @@ links/rechts gespiegelt für Duplexdruck über die lange Kante. Jede Karte hat
 einen eigenen Rahmen, 7 mm vom Kartenrand, damit er auch bei Druckerrand und
 schiefem Schnitt vollständig bleibt.
 
-    ./karten.py                    # leitner.txt -> build/leitner.pdf
     ./karten.py datei.txt          # datei.txt   -> build/datei.pdf
-    ./karten.py --blanko 1         # zusätzlich build/blanko.pdf, 1 Blatt leere Karten
+    ./karten.py --blanko 1         # build/blanko.pdf, 1 Blatt leere Karten
     ./karten.py leitner.sw.txt     # Kiswahili: Endung .sw.txt -> build/leitner.sw.pdf
 
 Eine Datei auf .sw.txt ist Kiswahili: Nummer „Na.“, Fußzeile „Ukurasa“, Trennung
 englisch (babel kennt für Kiswahili keine Trennmuster, und der Satz zum Laut-Sagen ist
 englisch).
+
+Die Leitner-Karten zum Lernkasten stehen nicht mehr hier, sondern im gemeinsamen
+Kartenlayout: leitner.tex, leitner.de.tex (make).
 
 Drucken: A4, tatsächliche Größe (100 %, nicht „an Seite anpassen“), beidseitig,
 lange Kante.
@@ -234,12 +236,24 @@ def build(sheets, src, out_pdf, sw=False):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
-    ap.add_argument("anki", nargs="?", default=os.path.join(HERE, "leitner.txt"))
+    ap.add_argument("anki", nargs="?")
     ap.add_argument("--blanko", type=int, default=0, metavar="N",
                     help="zusätzlich N Bögen leere Karten nach build/blanko.pdf")
     a = ap.parse_args()
+    if not a.anki and not a.blanko:
+        ap.error("Anki-Datei oder --blanko angeben")
 
-    src = os.path.abspath(a.anki)
+    if a.anki:
+        cards_pdf(os.path.abspath(a.anki))
+
+    if a.blanko:
+        empty = [("", "", "")] * COLS * ROWS
+        build([(empty, empty)] * a.blanko, os.path.abspath(__file__),
+              os.path.join(HERE, "build", "blanko.pdf"))
+
+
+def cards_pdf(src):
+    """Eine Anki-Datei nach build/<name>.pdf."""
     cards = read_anki(src)
     per = COLS * ROWS
     sw = src.endswith(".sw.txt")
@@ -254,11 +268,6 @@ def main():
         sheets.append((front, back))
     base = os.path.splitext(os.path.basename(src))[0]
     build(sheets, src, os.path.join(HERE, "build", base + ".pdf"), sw)
-
-    if a.blanko:
-        empty = [("", "", "")] * per
-        build([(empty, empty)] * a.blanko, os.path.abspath(__file__),
-              os.path.join(HERE, "build", "blanko.pdf"))
 
 
 if __name__ == "__main__":

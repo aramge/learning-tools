@@ -26,7 +26,8 @@ Erzeugt in ./build/:
   dxf/<teil>.dxf     Einzelteile (Layer AUSSEN, Wellenpfeil auf INFO)
   zuschnitt.pdf      Teileliste, Streifenplan eines Satzes, Papierstreifen, Bedarf
   bogen.dxf/.pdf     Nest auf einem Wellpappbogen
-  montage.pdf        Montageanleitung Englisch / Kiswahili / Deutsch
+  montage.pdf        assembly instructions, English with Kiswahili
+  montage.de.pdf     the same in German
 """
 
 import math
@@ -171,17 +172,27 @@ def angle_solids(x0, lb):
     return s
 
 
+def box_overlap(a, b):
+    """Overlap of two bounding boxes per axis (negative: gap)."""
+    a, b = a.BoundBox, b.BoundBox
+    return (min(a.XMax, b.XMax) - max(a.XMin, b.XMin), min(a.YMax, b.YMax) - max(a.YMin, b.YMin),
+            min(a.ZMax, b.ZMax) - max(a.ZMin, b.ZMin))
+
+
 def check_assembly(asm):
+    # Every part is an axis-parallel box, so bounding boxes give the exact overlap and contact.
+    # Shape.common() and distToShape() segfault in OCCT 7.9.3 (FreeCAD 1.1.4, Dec 2026).
     log("— Prüfung Zusammenbau —")
     ok = True
     for i in range(len(asm)):
         for j in range(i + 1, len(asm)):
-            v = asm[i][2].common(asm[j][2]).Volume
+            dx, dy, dz = box_overlap(asm[i][2], asm[j][2])
+            v = max(dx, 0) * max(dy, 0) * max(dz, 0)
             if v > 1e-6:
                 log("  KOLLISION %s / %s: %.4f mm³" % (asm[i][0], asm[j][0], v))
                 ok = False
     for n, _, s in asm:
-        touching = [m for m, _, o in asm if m != n and s.distToShape(o)[0] < 1e-6]
+        touching = [m for m, _, o in asm if m != n and min(box_overlap(s, o)) > -1e-6]
         if not touching:
             log("  %s berührt kein anderes Teil!" % n)
             ok = False
@@ -915,7 +926,7 @@ def iso_svg(solids, x0, y0, w, h, labels=True, sw=0.18):
 
 
 # ═════════════════════════════════════════════════════════════════════
-#  Montageanleitung (Englisch / Kiswahili / Deutsch)
+#  Assembly instructions (English with Kiswahili, or German)
 # ═════════════════════════════════════════════════════════════════════
 
 TOOLS = [   # (englisch, kiswahili, deutsch)
@@ -1027,26 +1038,43 @@ def wrap(s, n):
     return lines
 
 
-DE_INK = "#6b4a2b"
 INK_T = "#1a1a1a"
-LANG_STYLE = (("", "#1a1a1a"), ("i", "#3d3d3d"), ("", DE_INK))   # en, sw, de
+SW_INK = "#3d3d3d"
+# Text items are tuples (english, kiswahili, german). A document shows one or two of the
+# languages: the first in plain ink, the second below it in italic grey, as a subtitle.
+LANG_IDX = {"en": 0, "sw": 1, "de": 2}
+LANG_STYLE = (("", INK_T), ("i", SW_INK))
+EN_SW, DE = ("en", "sw"), ("de",)
 
 
-def step_lines(item, size=3.5, n=100):
-    return [(ln, st, col) for txt, (st, col) in zip(item, LANG_STYLE) for ln in wrap(txt, n)]
+def pick(item, langs):
+    return [item[LANG_IDX[lg]] for lg in langs]
 
 
-def write_steps(b, items, first, y, y_max=282, lh=4.4, gap=3.2):
-    """Schreibt Schritte, solange sie passen. Rückgabe: svg, y, Anzahl geschrieben."""
+def step_lines(item, size=3.5, n=100, langs=EN_SW):
+    return [(ln, st, col) for txt, (st, col) in zip(pick(item, langs), LANG_STYLE)
+            for ln in wrap(txt, n)]
+
+
+def heading_runs(item, langs, bold="b"):
+    """Heading in one line: first language bold, the second after a dot in bold italic."""
+    runs = []
+    for i, t in enumerate(pick(item, langs)):
+        runs.append(((" · " if i else "") + t, bold + ("i" if i else ""), INK_T))
+    return runs
+
+
+def write_steps(b, items, first, y, y_max=282, lh=4.4, gap=3.2, langs=EN_SW):
+    """Writes steps while they fit. Returns svg, y, number written."""
     done = 0
     for i, item in enumerate(items):
-        lines = step_lines(item)
+        lines = step_lines(item, langs=langs)
         if y + len(lines) * lh > y_max:
             break
         b += ('<circle cx="19" cy="%.2f" r="3.4" fill="%s"/>\n' % (y - 1.3, ACCENT))
         b += text(19, y, str(first + i), 4, "middle", "b", "#fff")
         for k, (ln, st, col) in enumerate(lines):
-            if k and lines[k - 1][2] != col:
+            if k and lines[k - 1][1] != st:
                 y += 0.6
             b += text(26, y, ln, 3.5, style=st, fill=col)
             y += lh
@@ -1055,46 +1083,57 @@ def write_steps(b, items, first, y, y_max=282, lh=4.4, gap=3.2):
     return b, y, done
 
 
-def montage(prof, asm, strips):
+def montage(prof, asm, strips, langs=EN_SW, name="montage"):
+    """Assembly instructions in langs (EN_SW or DE) -> build/<name>.pdf."""
     col = {"A": CARD_OUT, "E": CARD_OUT, "U": CARD_OUT, "S": CARD_ALT}
     color = lambda k: col.get(k, CARD)
     label = lambda k: k[0] if k[0] in "LB" else k
     st = steps()
     pages = []
-    grey, sw_ink = "#555", "#3d3d3d"
+    grey = "#555"
+    two = len(langs) > 1
+    first = langs[0]
 
-    def tri(x, y, en, sw, de, size=3.0, anchor="start", lh=3.5):
-        """Drei Zeilen untereinander: en, sw kursiv, de braun."""
-        out = text(x, y, en, size, anchor, fill=grey)
-        out += text(x, y + lh, sw, size, anchor, "i", grey)
-        out += text(x, y + 2 * lh, de, size, anchor, fill=DE_INK)
+    def stack(x, y, item, size=3.0, anchor="start", lh=3.5):
+        """The languages one below the other, the second in italics."""
+        out = ""
+        for i, t in enumerate(pick(item, langs)):
+            out += text(x, y + i * lh, t, size, anchor, "i" if i else "", grey)
         return out
 
-    # Seite 1: fertiger Kasten, Teileliste, Werkzeug
+    # Page 1: finished box, parts list, tools
     full = [(None, s, color(k)) for n, k, s in asm]
-    b = text(15, 20, "Learning card box A7 – assembly instructions", 7, style="b")
-    b += text(15, 27.5, "Sanduku la kadi za kujifunzia A7 – maelekezo ya kuunganisha", 5.0, style="i")
-    b += text(15, 34, "Lernkasten A7 – Montageanleitung", 5.0, fill=DE_INK)
-    b += text(15, 40.5, "Leitner box, 5 compartments · corrugated cardboard %.1f mm · outside "
-              "%.0f × %.0f × %.0f mm" % (T, L, W, H), 3.4, fill="#444")
+    title = pick(("Learning card box A7 – assembly instructions",
+                  "Sanduku la kadi za kujifunzia A7 – maelekezo ya kuunganisha",
+                  "Lernkasten A7 – Montageanleitung"), langs)
+    b = text(15, 20, title[0], 7, style="b")
+    y = 27.5
+    if two:
+        b += text(15, y, title[1], 5.0, style="i")
+        y += 6.5
+    sub = {"de": "Leitner-Kasten, 5 Fächer · Wellpappe %s mm · außen %.0f × %.0f × %.0f mm"
+                 % (("%.1f" % T).replace(".", ","), L, W, H)}
+    b += text(15, y, sub.get(first, "Leitner box, 5 compartments · corrugated cardboard %.1f mm · "
+                                    "outside %.0f × %.0f × %.0f mm" % (T, L, W, H)), 3.4, fill="#444")
     b += iso_svg(full, 15, 44, 180, 52, labels=False)
     y = 105
-    b += text_runs(15, y, [("Parts per box · ", "b", INK_T), ("Vipande kwa kila sanduku", "bi", INK_T),
-                           (" · Teile pro Kasten", "b", DE_INK)], 4.4)
+    b += text_runs(15, y, heading_runs(("Parts per box", "Vipande kwa kila sanduku",
+                                        "Teile pro Kasten"), langs), 4.4)
     y += 5.5
-    c_en, c_sw, c_de, c_n, c_q, c_l = 26, 60, 105, 146, 170, 197
+    c_1, c_2, c_n, c_q, c_l = 26, 70, 146, 170, 197
     hs = dict(size=2.7, lh=3.2)
-    b += tri(c_en, y, "part", "kipande", "Teil", **hs)
-    b += tri(c_n, y, "pcs", "idadi", "Stück", anchor="end", **hs)
-    b += tri(c_q, y, "across flutes", "kuvuka mawimbi", "quer zur Welle", anchor="end", **hs)
-    b += tri(c_l, y, "along flutes", "kufuata mawimbi", "längs der Welle", anchor="end", **hs)
-    y += 12.5
+    b += stack(c_1, y, ("part", "kipande", "Teil"), **hs)
+    b += stack(c_n, y, ("pcs", "idadi", "Stück"), anchor="end", **hs)
+    b += stack(c_q, y, ("across flutes", "kuvuka mawimbi", "quer zur Welle"), anchor="end", **hs)
+    b += stack(c_l, y, ("along flutes", "kufuata mawimbi", "längs der Welle"), anchor="end", **hs)
+    y += 9.5 if two else 6.5
     for k, (face, cnt, de, en, sw) in prof.items():
         bb = face.BoundBox
+        names = pick((en, sw, de), langs)
         b += text(17, y, k, 3.3, style="b", fill=ACCENT)
-        b += text(c_en, y, en, 3.3)
-        b += text(c_sw, y, sw, 3.3, style="i", fill=sw_ink)
-        b += text(c_de, y, de, 3.3, fill=DE_INK)
+        b += text(c_1, y, names[0], 3.3)
+        if two:
+            b += text(c_2, y, names[1], 3.3, style="i", fill=SW_INK)
         b += text(c_n, y, "%d" % cnt, 3.3, "end")
         b += text(c_q, y, "%.0f mm" % bb.XLength, 3.3, "end")
         b += text(c_l, y, "%.0f mm" % bb.YLength, 3.3, "end")
@@ -1102,29 +1141,32 @@ def montage(prof, asm, strips):
     rows, n_ang, n_strips, per_sheet, sheets = strips
     y += 2
     b += text(17, y, "K", 3.3, style="b", fill=ACCENT)
-    b += text_runs(c_en, y, [("paper angles, strip %.0f mm wide · " % (2 * ANGLE_LEG), "", INK_T),
-                             ("pembe za karatasi, upana mm %.0f" % (2 * ANGLE_LEG), "i", INK_T),
-                             (" · Papierwinkel, Streifen %.0f mm" % (2 * ANGLE_LEG), "", DE_INK)],
-                   3.3)
+    b += text_runs(c_1, y, heading_runs(("paper angles, strip %.0f mm wide" % (2 * ANGLE_LEG),
+                                         "pembe za karatasi, upana mm %.0f" % (2 * ANGLE_LEG),
+                                         "Papierwinkel, Streifen %.0f mm breit" % (2 * ANGLE_LEG)),
+                                        langs, bold=""), 3.3)
     y += 4.5
-    b += text(c_en, y, "each inner box · kila sanduku la ndani · je Innenkasten:  4 × %.0f mm"
-              % HI, 3.2, fill="#333")
-    y += 4.2
-    y += 5
-    b += text_runs(15, y, [("Tools and material · ", "b", INK_T), ("Vifaa", "bi", INK_T),
-                           (" · Werkzeug und Material", "b", DE_INK)], 4.4)
+    b += text(c_1, y, " · ".join(pick(("each inner box", "kila sanduku la ndani", "je Innenkasten"),
+                                      langs)) + ":  4 × %.0f mm" % HI, 3.2, fill="#333")
+    y += 9.2
+    b += text_runs(15, y, heading_runs(("Tools and material", "Vifaa", "Werkzeug und Material"),
+                                       langs), 4.4)
     y += 6
-    for en, sw, de in TOOLS:
-        b += text(15, y, "· " + en, 3.3)
-        b += text(108, y, sw, 3.3, style="i", fill=sw_ink)
-        b += text(17.6, y + 3.9, de, 3.3, fill=DE_INK)
-        y += 9.0
+    for item in TOOLS:
+        t = pick(item, langs)
+        b += text(15, y, "· " + t[0], 3.3)
+        if two:
+            b += text(17.6, y + 3.9, t[1], 3.3, style="i", fill=SW_INK)
+            y += 9.0
+        else:
+            y += 5.0
     if y > 285:
-        log("  WARNUNG: Montageseite 1 läuft über (y = %.0f)" % y)
-    b += text(15, 290, "NgarumaVTC · Lernkasten A7, Wellpappe", 3.0, fill="#666")
+        log("  WARNING: assembly page 1 overflows (y = %.0f)" % y)
+    b += text(15, 290, {"de": "Lernkasten A7, Wellpappe"}.get(
+        first, "NgarumaVTC · learning card box A7, corrugated cardboard"), 3.0, fill="#666")
     pages.append(b)
 
-    # Seite 2: Innenkasten
+    # Page 2: inner box
     x0, lb = BOX_X[2], LBOX[2]
     own = [(n, k, s) for n, k, s in asm if n.startswith("Kasten3_")]
     expl = {"Seite_vorn": V(0, -40, 0), "Seite_hinten": V(0, 40, 0),
@@ -1143,21 +1185,22 @@ def montage(prof, asm, strips):
                 s2 = s.copy()
                 s2.translate(V(i * 18, 0, 0))
                 row.append((None, s2, color(k)))
-    b = text_runs(15, 18, [("Steps · ", "b", INK_T), ("Hatua", "bi", INK_T),
-                           (" · Arbeitsschritte", "b", DE_INK)], 6)
+    b = text_runs(15, 18, heading_runs(("Steps", "Hatua", "Arbeitsschritte"), langs), 6)
     b += iso_svg(ex, 15, 24, 58, 46)
     b += iso_svg(withang, 78, 24, 52, 46, labels=False)
     b += iso_svg(row, 135, 24, 62, 46, labels=False)
-    b += tri(44, 76, "parts of one inner box", "vipande vya sanduku moja",
-             "Teile eines Innenkastens", anchor="middle")
-    b += tri(104, 76, "paper angles outside", "pembe za karatasi kwa nje",
-             "Papierwinkel außen", anchor="middle")
-    b += tri(166, 76, "five boxes in a row", "masanduku matano kwa mstari",
-             "fünf Kästen in einer Reihe", anchor="middle")
-    b, y, n2 = write_steps(b, st, 1, 96)
+    b += stack(44, 76, ("parts of one inner box", "vipande vya sanduku moja",
+                        "Teile eines Innenkastens"), anchor="middle")
+    b += stack(104, 76, ("paper angles outside", "pembe za karatasi kwa nje",
+                         "Papierwinkel außen"), anchor="middle")
+    b += stack(166, 76, ("five boxes in a row", "masanduku matano kwa mstari",
+                         "fünf Kästen in einer Reihe"), anchor="middle")
+    # Page 2: the steps up to the row of inner boxes; the outer box goes with its drawing.
+    inner = 5
+    b, y, n2 = write_steps(b, st[:inner], 1, 92 if two else 88, langs=langs)
     pages.append(b)
 
-    # Seite 3: Außenkasten
+    # Page 3: outer box
     expl = {"Aussen_Boden": V(0, 0, -40), "Aussen_Stirn_Fach1": V(-60, 0, 0),
             "Aussen_Stirn_Fach5": V(60, 0, 0), "Aussen_Seite_vorn": V(0, -70, 0),
             "Aussen_Seite_hinten": V(0, 70, 0)}
@@ -1170,33 +1213,36 @@ def montage(prof, asm, strips):
         else:
             ex.append((None, s2, color(k)))
     b = iso_svg(ex, 15, 14, 180, 84)
-    b += tri(105, 103, "outer box: no angles, glue in thin lines",
-             "sanduku la nje: bila pembe, gundi kwa mistari myembamba",
-             "Außenkasten: ohne Winkel, Leim in Streifen", anchor="middle")
-    rest, first, y = st[n2:], n2 + 1, 120
+    b += stack(105, 103, ("outer box: no angles, glue in thin lines",
+                          "sanduku la nje: bila pembe, gundi kwa mistari myembamba",
+                          "Außenkasten: ohne Winkel, Leim in Streifen"), anchor="middle")
+    rest, nr, y = st[n2:], n2 + 1, 116
     while rest:
-        b, y, n = write_steps(b, rest, first, y)
+        b, y, n = write_steps(b, rest, nr, y, langs=langs)
         if n == 0:
-            raise RuntimeError("Montageschritt %d passt auf keine Seite" % first)
-        rest, first = rest[n:], first + n
+            raise RuntimeError("assembly step %d fits on no page" % nr)
+        rest, nr = rest[n:], nr + n
         if rest:
             pages.append(b)
             b, y = "", 20
-    b += text(15, 287, "Kiswahili text: please have it checked locally · Tafadhali kagueni "
-              "maandishi ya Kiswahili.", 3.0, fill="#666")
+    if "sw" in langs:
+        b += text(15, 287, "Kiswahili text: please have it checked locally · Tafadhali kagueni "
+                  "maandishi ya Kiswahili.", 3.0, fill="#666")
     pages.append(b)
 
     svgs = []
     for f in os.listdir(OUT):
-        if f.startswith("montage-") and f.endswith(".svg"):
+        if f.startswith(name + "-") and f.endswith(".svg"):
             os.remove(os.path.join(OUT, f))
     for i, b in enumerate(pages):
-        p = os.path.join(OUT, "montage-%d.svg" % (i + 1))
+        p = os.path.join(OUT, "%s-%d.svg" % (name, i + 1))
         with open(p, "w", encoding="utf-8") as fh:
             fh.write(svg_doc(210, 297, b))
         svgs.append(p)
-    svgs_to_pdf(svgs, os.path.join(OUT, "montage.pdf"))
-    log("  montage.pdf: %d Seiten, Schritte 1–%d auf Seite 2" % (len(pages), n2))
+    svgs_to_pdf(svgs, os.path.join(OUT, name + ".pdf"))
+    if n2 < inner:
+        log("  WARNING: %s: only steps 1–%d fit on page 2" % (name, n2))
+    log("  %s.pdf: %d pages, steps 1–%d on page 2" % (name, len(pages), n2))
 
 
 # ═════════════════════════════════════════════════════════════════════
@@ -1298,7 +1344,8 @@ def main():
     zuschnitt(prof, plan, strips, board_info)
 
     log("— Montageanleitung —")
-    montage(prof, asm, strips)
+    montage(prof, asm, strips, EN_SW, "montage")
+    montage(prof, asm, strips, DE, "montage.de")
 
     log("— FreeCAD-Dokument / STEP —")
     build_document(asm)

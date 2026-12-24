@@ -1,53 +1,31 @@
-# Lernkarten DIN A7 zum Ausschneiden
+# Flashcards for the learning box
 
-`karten.py` setzt Lernkarten im Format DIN A7 (105 × 74 mm, quer) auf DIN-A4-Bögen,
-doppelseitig: 8 Karten je Blatt, Vorderseite Frage, Rückseite Antwort.
-
-| Datei | Inhalt |
+| File | Content |
 |---|---|
-| [`leitner.txt`](leitner.txt) | 16 Karten zum Leitner-Prinzip, nach [`../lernkasten_anleitung.org`](../lernkasten_anleitung.org) |
-| [`build/leitner.pdf`](build/leitner.pdf) | 2 Bögen, 4 Seiten |
-| [`leitner.sw.txt`](leitner.sw.txt) | dieselben 16 Karten für Tanzania: Frage englisch, Antwort Kiswahili mit einem englischen Satz zum Laut-Sagen (*Sema*); ungeprüft |
-| [`build/leitner.sw.pdf`](build/leitner.sw.pdf) | 2 Bögen, 4 Seiten |
-| [`build/blanko.pdf`](build/blanko.pdf) | 1 Bogen leere Karten (Rahmen, Schneidlinien) |
+| [`leitner.tex`](leitner.tex) → [`build/leitner.pdf`](build/leitner.pdf) | 8 cards on the Leitner system: question in English, answer in English with Kiswahili below and a sentence to say aloud (*Sema*); Kiswahili unchecked |
+| [`leitner.de.tex`](leitner.de.tex) → [`build/leitner.de.pdf`](build/leitner.de.pdf) | the same 8 cards in German |
+| [`build/blanko.pdf`](build/blanko.pdf) | 1 sheet of blank cards (frame, cut lines), from `karten.py --blanko 1` |
+| [`build/reiter.pdf`](build/reiter.pdf) | 5 tab cards 1–5, from `reiter.py` |
 
-Am 06.12.2026 von 40 auf 16 Karten verdichtet: Was zusammengehört, steht auf einer Karte
-(alle fünf Fächer mit ihrem Rhythmus, „fast richtig“ und „geraten“), Randthemen wie Bus,
-Federmäppchen und Vokabeln umdrehen sind weggefallen. Ohne „kann/soll“ im Sinn von Dürfen
-oder Empfehlen: Befehl, Verbot oder „höchstens“. Fach heißt auf Kiswahili *chumba*.
+The Leitner cards use the cut-out layout of the content repositories, `tex/karteikarten.tex`:
+A7 landscape, 8 cards per A4 sheet, both sides, the answers mirrored for duplex printing along
+the long edge. They are not in a `cards.tsv`, so the header shows `Leitner n` instead of ID,
+level and subject (`\kartenkopf`). Content after the guide `../lernkasten_anleitung.org`; on
+24.12.2026 cut from 16 to 8 cards, one sheet. No "can/should" in the sense of permission or
+advice: order, prohibition or "at most". Compartment is *chumba* in Kiswahili.
 
-## Zwischenformat: Anki
+`karten.py` still turns an Anki text file (Basic: front, back, tags; tab-separated) into cards
+of its own simpler layout, for cards of your own: `./karten.py file.txt` → `build/file.pdf`.
 
-Die Kartentexte stehen als Anki-Textdatei (Notiztyp *Basic*, Tab-getrennt:
-Vorderseite, Rückseite, Tags). Sie lässt sich unverändert in Anki importieren
-(*Datei → Importieren*), landet dort im Stapel `Lernkasten::Leitner-Prinzip`.
-Erlaubtes HTML: `<br>`, `<b>`, `<i>`.
+## Building
 
-Eigene Karten: neue Datei im selben Format anlegen und `./karten.py datei.txt`
-aufrufen, Ausgabe `build/datei.pdf`. Die Schriftgröße passt sich an (20 pt bis
-8 pt); passt ein Text auch in 8 pt nicht, warnt das Skript.
+    make
 
-## Bauen
+Needs lualatex with Latin Modern (Leitner cards) and pdflatex with `lmodern`, `tikz`, `babel`
+(blank and tab cards).
 
-    ./karten.py --blanko 1
+## Printing and cutting
 
-Braucht Python 3 und pdflatex mit `lmodern`, `tikz`, `babel`.
-Fußzeile jedes Bogens: Quelldatei | git-Hash und Datum des letzten Commits der
-Quelle (`+` bei uncommitteten Änderungen) | Seite x/y. Sie steht im Randstreifen
-der unteren Kartenreihe, außerhalb der Kartenrahmen.
-
-## Drucken und Schneiden
-
-- A4, **tatsächliche Größe** (100 %), nicht „an Seite anpassen“.
-- **Beidseitig, Spiegelung an der langen Kante.** Die Rückseiten sind dafür links/rechts
-  vertauscht. Erst einen Bogen probedrucken und gegen das Licht halten.
-- Die Karten füllen das Blatt ohne Rand. Schneidlinien (grau) nur auf der
-  Vorderseite: eine senkrechte, drei waagerechte. Die äußeren Linien fallen in den
-  Druckerrand, dort ist die Papierkante der Schnitt. Es bleibt 1 mm Abfall an der
-  Unterkante (4 × 74 = 296 mm).
-- Jede Karte hat einen eigenen Rahmen 7 mm innerhalb der Schnittkante, so bleibt
-  er bei Druckerrand und leichtem Versatz der Rückseite vollständig.
-- Nummer oben rechts auf beiden Seiten: zum Prüfen, ob Vorder- und Rückseite
-  zusammenpassen.
-- Papier: 160–200 g/m² gehen durch die meisten Drucker und sind steif genug für
-  den Kasten.
+- A4, **actual size** (100 %), not "fit to page".
+- **Both sides, flip on the long edge.** Print one sheet first and hold it against the light.
+- Paper: 160–200 g/m² goes through most printers and is stiff enough for the box.

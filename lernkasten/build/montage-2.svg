@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" width="210mm" height="297mm" viewBox="0 0 210 297" font-family="'Latin Modern Roman', 'CMU Serif', serif">
 <rect width="100%" height="100%" fill="#ffffff"/>
-<text x="15.00" y="18.00" font-size="6.00" text-anchor="start" xml:space="preserve"><tspan fill="#1a1a1a" font-weight="bold">Steps · </tspan><tspan fill="#1a1a1a" font-style="italic" font-weight="bold">Hatua</tspan><tspan fill="#6b4a2b" font-weight="bold"> · Arbeitsschritte</tspan></text>
+<text x="15.00" y="18.00" font-size="6.00" text-anchor="start" xml:space="preserve"><tspan fill="#1a1a1a" font-weight="bold">Steps</tspan><tspan fill="#1a1a1a" font-style="italic" font-weight="bold"> · Hatua</tspan></text>
 <path d="M68.992,57.216 L68.992,45.822 L54.584,27.746 L54.584,39.141 L68.992,57.216 Z " fill="#765430" fill-rule="evenodd" stroke="#3b2a1a" stroke-width="0.18" stroke-linejoin="round"/>
 <path d="M54.584,27.746 L68.992,45.822 L70.087,45.544 L55.678,27.468 L54.584,27.746 Z " fill="#9c6f40" fill-rule="evenodd" stroke="#3b2a1a" stroke-width="0.18" stroke-linejoin="round"/>
 <path d="M68.992,57.216 L70.087,56.938 L70.087,45.544 L68.992,45.822 L68.992,57.216 Z " fill="#815c35" fill-rule="evenodd" stroke="#3b2a1a" stroke-width="0.18" stroke-linejoin="round"/>
@@ -116,52 +116,46 @@
 <path d="M141.343,60.556 L141.825,60.434 L141.825,55.418 L141.343,55.540 L141.343,60.556 Z " fill="#815c35" fill-rule="evenodd" stroke="#3b2a1a" stroke-width="0.18" stroke-linejoin="round"/>
 <text x="44.00" y="76.00" font-size="3.00" text-anchor="middle" fill="#555">parts of one inner box</text>
 <text x="44.00" y="79.50" font-size="3.00" text-anchor="middle" fill="#555" font-style="italic">vipande vya sanduku moja</text>
-<text x="44.00" y="83.00" font-size="3.00" text-anchor="middle" fill="#6b4a2b">Teile eines Innenkastens</text>
 <text x="104.00" y="76.00" font-size="3.00" text-anchor="middle" fill="#555">paper angles outside</text>
 <text x="104.00" y="79.50" font-size="3.00" text-anchor="middle" fill="#555" font-style="italic">pembe za karatasi kwa nje</text>
-<text x="104.00" y="83.00" font-size="3.00" text-anchor="middle" fill="#6b4a2b">Papierwinkel außen</text>
 <text x="166.00" y="76.00" font-size="3.00" text-anchor="middle" fill="#555">five boxes in a row</text>
 <text x="166.00" y="79.50" font-size="3.00" text-anchor="middle" fill="#555" font-style="italic">masanduku matano kwa mstari</text>
-<text x="166.00" y="83.00" font-size="3.00" text-anchor="middle" fill="#6b4a2b">fünf Kästen in einer Reihe</text>
-<circle cx="19" cy="94.70" r="3.4" fill="#7a3e12"/>
-<text x="19.00" y="96.00" font-size="4.00" text-anchor="middle" fill="#fff" font-weight="bold">1</text>
-<text x="26.00" y="96.00" font-size="3.50" text-anchor="start" fill="#1a1a1a">Cut all parts from the list. In every wall the flutes run up and down: from above you look into the</text>
-<text x="26.00" y="100.40" font-size="3.50" text-anchor="start" fill="#1a1a1a">open flutes. In the outer bottom U the flutes run along the long side. Cut with several light</text>
-<text x="26.00" y="104.80" font-size="3.50" text-anchor="start" fill="#1a1a1a">strokes along the steel ruler, keep the corners square.</text>
-<text x="26.00" y="109.80" font-size="3.50" text-anchor="start" fill="#3d3d3d" font-style="italic">Kata vipande vyote vya orodha. Katika kila ukuta mawimbi yanaenda juu na chini: ukitazama kutoka juu</text>
-<text x="26.00" y="114.20" font-size="3.50" text-anchor="start" fill="#3d3d3d" font-style="italic">unaona matundu ya mawimbi. Katika kitako cha nje U mawimbi yanafuata upande mrefu. Kata kwa mipigo</text>
-<text x="26.00" y="118.60" font-size="3.50" text-anchor="start" fill="#3d3d3d" font-style="italic">kadhaa myepesi kando ya rula ya chuma, pembe ziwe za mraba.</text>
-<text x="26.00" y="123.60" font-size="3.50" text-anchor="start" fill="#6b4a2b">Alle Teile nach der Liste zuschneiden. In allen Wänden laufen die Wellen senkrecht: Von oben sieht</text>
-<text x="26.00" y="128.00" font-size="3.50" text-anchor="start" fill="#6b4a2b">man in die offenen Wellen. Im Außenboden U laufen die Wellen längs. Mit mehreren leichten Zügen am</text>
-<text x="26.00" y="132.40" font-size="3.50" text-anchor="start" fill="#6b4a2b">Stahllineal entlang schneiden, die Ecken rechtwinklig halten.</text>
-<circle cx="19" cy="138.70" r="3.4" fill="#7a3e12"/>
-<text x="19.00" y="140.00" font-size="4.00" text-anchor="middle" fill="#fff" font-weight="bold">2</text>
-<text x="26.00" y="140.00" font-size="3.50" text-anchor="start" fill="#1a1a1a">Cut paper strips 30 mm wide and fold each one lengthwise in the middle, so that it forms an angle</text>
-<text x="26.00" y="144.40" font-size="3.50" text-anchor="start" fill="#1a1a1a">with two legs of 15 mm. Cut them to the lengths in the list.</text>
-<text x="26.00" y="149.40" font-size="3.50" text-anchor="start" fill="#3d3d3d" font-style="italic">Kata vipande vya karatasi vyenye upana wa mm 30 na kunja kila kimoja katikati kwa urefu wake, kiwe</text>
-<text x="26.00" y="153.80" font-size="3.50" text-anchor="start" fill="#3d3d3d" font-style="italic">pembe yenye pande mbili za mm 15. Vikate kwa urefu wa orodha.</text>
-<text x="26.00" y="158.80" font-size="3.50" text-anchor="start" fill="#6b4a2b">Papierstreifen 30 mm breit schneiden und jeden der Länge nach mittig falzen, so dass ein Winkel mit</text>
-<text x="26.00" y="163.20" font-size="3.50" text-anchor="start" fill="#6b4a2b">zwei Schenkeln von je 15 mm entsteht. Auf die Längen der Liste ablängen.</text>
-<circle cx="19" cy="169.50" r="3.4" fill="#7a3e12"/>
-<text x="19.00" y="170.80" font-size="4.00" text-anchor="middle" fill="#fff" font-weight="bold">3</text>
-<text x="26.00" y="170.80" font-size="3.50" text-anchor="start" fill="#1a1a1a">Build one inner box, it has no bottom: stand the two end walls S on a flat table, the two long walls</text>
-<text x="26.00" y="175.20" font-size="3.50" text-anchor="start" fill="#1a1a1a">L stand between them, flush with the edges of S. Glue a paper angle on the outside of each of the 4</text>
-<text x="26.00" y="179.60" font-size="3.50" text-anchor="start" fill="#1a1a1a">upright corners. Thin the white glue with a little water, brush it thinly onto the angle, press it</text>
-<text x="26.00" y="184.00" font-size="3.50" text-anchor="start" fill="#1a1a1a">on firmly and smooth it with the bone folder.</text>
-<text x="26.00" y="189.00" font-size="3.50" text-anchor="start" fill="#3d3d3d" font-style="italic">Jenga sanduku moja la ndani, halina kitako: simamisha kuta mbili za mwisho S juu ya meza tambarare,</text>
-<text x="26.00" y="193.40" font-size="3.50" text-anchor="start" fill="#3d3d3d" font-style="italic">kuta mbili ndefu L zinasimama katikati yake, sawa na kingo za S. Gundisha pembe ya karatasi kwa nje</text>
-<text x="26.00" y="197.80" font-size="3.50" text-anchor="start" fill="#3d3d3d" font-style="italic">kwenye kila moja ya pembe 4 zilizosimama. Changanya gundi nyeupe na maji kidogo, ipake kwa brashi</text>
-<text x="26.00" y="202.20" font-size="3.50" text-anchor="start" fill="#3d3d3d" font-style="italic">kwa safu nyembamba kwenye pembe, ibonyeze kwa nguvu na uilainishe kwa kifaa cha kukunja.</text>
-<text x="26.00" y="207.20" font-size="3.50" text-anchor="start" fill="#6b4a2b">Einen Innenkasten bauen, er hat keinen Boden: Die beiden Stirnwände S auf einen ebenen Tisch</text>
-<text x="26.00" y="211.60" font-size="3.50" text-anchor="start" fill="#6b4a2b">stellen, die beiden Längsseiten L stehen dazwischen, bündig mit den Kanten von S. Auf jede der 4</text>
-<text x="26.00" y="216.00" font-size="3.50" text-anchor="start" fill="#6b4a2b">senkrechten Ecken außen einen Papierwinkel kleben. Weißleim mit wenig Wasser verdünnen, dünn mit dem</text>
-<text x="26.00" y="220.40" font-size="3.50" text-anchor="start" fill="#6b4a2b">Pinsel auf den Winkel streichen, fest andrücken und mit dem Falzbein glattstreichen.</text>
-<circle cx="19" cy="226.70" r="3.4" fill="#7a3e12"/>
-<text x="19.00" y="228.00" font-size="4.00" text-anchor="middle" fill="#fff" font-weight="bold">4</text>
-<text x="26.00" y="228.00" font-size="3.50" text-anchor="start" fill="#1a1a1a">Make all five inner boxes 1 to 5 this way. Each box must be square and a card must fit in easily.</text>
-<text x="26.00" y="232.40" font-size="3.50" text-anchor="start" fill="#1a1a1a">The number of the box is the number on L.</text>
-<text x="26.00" y="237.40" font-size="3.50" text-anchor="start" fill="#3d3d3d" font-style="italic">Tengeneza masanduku yote matano ya ndani 1 hadi 5 kwa njia hii. Kila sanduku liwe la mraba na kadi</text>
-<text x="26.00" y="241.80" font-size="3.50" text-anchor="start" fill="#3d3d3d" font-style="italic">iingie kwa urahisi. Namba ya sanduku ni namba iliyo kwenye L.</text>
-<text x="26.00" y="246.80" font-size="3.50" text-anchor="start" fill="#6b4a2b">So alle fünf Innenkästen 1 bis 5 bauen. Jeder Kasten muss rechtwinklig sein, und eine Karte muss</text>
-<text x="26.00" y="251.20" font-size="3.50" text-anchor="start" fill="#6b4a2b">leicht hineinpassen. Die Nummer des Kastens ist die Nummer auf L.</text>
+<circle cx="19" cy="90.70" r="3.4" fill="#7a3e12"/>
+<text x="19.00" y="92.00" font-size="4.00" text-anchor="middle" fill="#fff" font-weight="bold">1</text>
+<text x="26.00" y="92.00" font-size="3.50" text-anchor="start" fill="#1a1a1a">Cut all parts from the list. In every wall the flutes run up and down: from above you look into the</text>
+<text x="26.00" y="96.40" font-size="3.50" text-anchor="start" fill="#1a1a1a">open flutes. In the outer bottom U the flutes run along the long side. Cut with several light</text>
+<text x="26.00" y="100.80" font-size="3.50" text-anchor="start" fill="#1a1a1a">strokes along the steel ruler, keep the corners square.</text>
+<text x="26.00" y="105.80" font-size="3.50" text-anchor="start" fill="#3d3d3d" font-style="italic">Kata vipande vyote vya orodha. Katika kila ukuta mawimbi yanaenda juu na chini: ukitazama kutoka juu</text>
+<text x="26.00" y="110.20" font-size="3.50" text-anchor="start" fill="#3d3d3d" font-style="italic">unaona matundu ya mawimbi. Katika kitako cha nje U mawimbi yanafuata upande mrefu. Kata kwa mipigo</text>
+<text x="26.00" y="114.60" font-size="3.50" text-anchor="start" fill="#3d3d3d" font-style="italic">kadhaa myepesi kando ya rula ya chuma, pembe ziwe za mraba.</text>
+<circle cx="19" cy="120.90" r="3.4" fill="#7a3e12"/>
+<text x="19.00" y="122.20" font-size="4.00" text-anchor="middle" fill="#fff" font-weight="bold">2</text>
+<text x="26.00" y="122.20" font-size="3.50" text-anchor="start" fill="#1a1a1a">Cut paper strips 30 mm wide and fold each one lengthwise in the middle, so that it forms an angle</text>
+<text x="26.00" y="126.60" font-size="3.50" text-anchor="start" fill="#1a1a1a">with two legs of 15 mm. Cut them to the lengths in the list.</text>
+<text x="26.00" y="131.60" font-size="3.50" text-anchor="start" fill="#3d3d3d" font-style="italic">Kata vipande vya karatasi vyenye upana wa mm 30 na kunja kila kimoja katikati kwa urefu wake, kiwe</text>
+<text x="26.00" y="136.00" font-size="3.50" text-anchor="start" fill="#3d3d3d" font-style="italic">pembe yenye pande mbili za mm 15. Vikate kwa urefu wa orodha.</text>
+<circle cx="19" cy="142.30" r="3.4" fill="#7a3e12"/>
+<text x="19.00" y="143.60" font-size="4.00" text-anchor="middle" fill="#fff" font-weight="bold">3</text>
+<text x="26.00" y="143.60" font-size="3.50" text-anchor="start" fill="#1a1a1a">Build one inner box, it has no bottom: stand the two end walls S on a flat table, the two long walls</text>
+<text x="26.00" y="148.00" font-size="3.50" text-anchor="start" fill="#1a1a1a">L stand between them, flush with the edges of S. Glue a paper angle on the outside of each of the 4</text>
+<text x="26.00" y="152.40" font-size="3.50" text-anchor="start" fill="#1a1a1a">upright corners. Thin the white glue with a little water, brush it thinly onto the angle, press it</text>
+<text x="26.00" y="156.80" font-size="3.50" text-anchor="start" fill="#1a1a1a">on firmly and smooth it with the bone folder.</text>
+<text x="26.00" y="161.80" font-size="3.50" text-anchor="start" fill="#3d3d3d" font-style="italic">Jenga sanduku moja la ndani, halina kitako: simamisha kuta mbili za mwisho S juu ya meza tambarare,</text>
+<text x="26.00" y="166.20" font-size="3.50" text-anchor="start" fill="#3d3d3d" font-style="italic">kuta mbili ndefu L zinasimama katikati yake, sawa na kingo za S. Gundisha pembe ya karatasi kwa nje</text>
+<text x="26.00" y="170.60" font-size="3.50" text-anchor="start" fill="#3d3d3d" font-style="italic">kwenye kila moja ya pembe 4 zilizosimama. Changanya gundi nyeupe na maji kidogo, ipake kwa brashi</text>
+<text x="26.00" y="175.00" font-size="3.50" text-anchor="start" fill="#3d3d3d" font-style="italic">kwa safu nyembamba kwenye pembe, ibonyeze kwa nguvu na uilainishe kwa kifaa cha kukunja.</text>
+<circle cx="19" cy="181.30" r="3.4" fill="#7a3e12"/>
+<text x="19.00" y="182.60" font-size="4.00" text-anchor="middle" fill="#fff" font-weight="bold">4</text>
+<text x="26.00" y="182.60" font-size="3.50" text-anchor="start" fill="#1a1a1a">Make all five inner boxes 1 to 5 this way. Each box must be square and a card must fit in easily.</text>
+<text x="26.00" y="187.00" font-size="3.50" text-anchor="start" fill="#1a1a1a">The number of the box is the number on L.</text>
+<text x="26.00" y="192.00" font-size="3.50" text-anchor="start" fill="#3d3d3d" font-style="italic">Tengeneza masanduku yote matano ya ndani 1 hadi 5 kwa njia hii. Kila sanduku liwe la mraba na kadi</text>
+<text x="26.00" y="196.40" font-size="3.50" text-anchor="start" fill="#3d3d3d" font-style="italic">iingie kwa urahisi. Namba ya sanduku ni namba iliyo kwenye L.</text>
+<circle cx="19" cy="202.70" r="3.4" fill="#7a3e12"/>
+<text x="19.00" y="204.00" font-size="4.00" text-anchor="middle" fill="#fff" font-weight="bold">5</text>
+<text x="26.00" y="204.00" font-size="3.50" text-anchor="start" fill="#1a1a1a">Glue the inner boxes together in a row, 1 to 5. Put thin lines of white glue on the end walls that</text>
+<text x="26.00" y="208.40" font-size="3.50" text-anchor="start" fill="#1a1a1a">touch, stand them on the flat table so the lower and top edges are flush, press and hold for a</text>
+<text x="26.00" y="212.80" font-size="3.50" text-anchor="start" fill="#1a1a1a">minute.</text>
+<text x="26.00" y="217.80" font-size="3.50" text-anchor="start" fill="#3d3d3d" font-style="italic">Gundisha masanduku ya ndani pamoja kwa mstari, 1 hadi 5. Weka mistari myembamba ya gundi nyeupe</text>
+<text x="26.00" y="222.20" font-size="3.50" text-anchor="start" fill="#3d3d3d" font-style="italic">kwenye kuta za mwisho zinazogusana, yasimamishe juu ya meza tambarare ili kingo za chini na za juu</text>
+<text x="26.00" y="226.60" font-size="3.50" text-anchor="start" fill="#3d3d3d" font-style="italic">ziwe sawa, bonyeza na ushikilie kwa dakika moja.</text>
 </svg>

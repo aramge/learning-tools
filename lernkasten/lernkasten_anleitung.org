@@ -1,282 +1,544 @@
-#+TITLE: So lernst du mit dem Lernkasten
-#+SUBTITLE: Eine Anleitung für Schülerinnen und Schüler ab Klasse 5
-#+LANGUAGE: de
+#+TITLE: How to learn with the learning box
+#+SUBTITLE: @@latex:A guide for students\\[0.5ex]\textcolor{swtext}{\itshape Jinsi ya kujifunza kwa sanduku la kadi: mwongozo kwa wanafunzi}@@
+#+LANGUAGE: en
 #+OPTIONS: toc:nil num:nil author:nil date:nil
 #+LATEX_CLASS_OPTIONS: [a4paper,11pt]
-#+LATEX_HEADER: \usepackage[ngerman]{babel}
+#+LATEX_HEADER: \usepackage[british]{babel}
 #+LATEX_HEADER: \usepackage{lmodern}
+#+LATEX_HEADER: \usepackage[a4paper,top=20mm,bottom=22mm,left=22mm,right=22mm]{geometry}
+#+LATEX_HEADER: \usepackage{xcolor,enumitem,titling,titlesec}
+#+LATEX_HEADER: \setlist{itemsep=1pt,parsep=0pt,topsep=2pt}
+#+LATEX_HEADER: \setlength{\parindent}{0pt}\setlength{\parskip}{3pt}\setlength{\droptitle}{-18mm}
+#+LATEX_HEADER: \titlespacing*{\section}{0pt}{3ex}{0.6ex}\titlespacing*{\subsection}{0pt}{2ex}{0.4ex}
+#+LATEX_HEADER: \definecolor{swtext}{HTML}{3F3F46}
+#+LATEX_HEADER: \newenvironment{sw}{\par\nobreak\vspace{0.3mm}\color{swtext}\small\hyphenpenalty=10000\exhyphenpenalty=10000\raggedright}{\par\medskip}
+#+LATEX_HEADER: \newenvironment{swkopf}{\par\nobreak\vspace{-0.6ex}\color{swtext}\itshape\raggedright}{\par\nobreak\smallskip}
 #+LATEX_HEADER: \usepackage{fancyhdr,lastpage}
-#+LATEX_HEADER: \InputIfFileExists{gitinfo.tex}{}{\newcommand\githash{ohne git}\newcommand\gitdate{\today}}
-#+LATEX_HEADER: \fancypagestyle{plain}{\fancyhf{}\renewcommand\headrulewidth{0pt}\fancyfoot[L]{\footnotesize\texttt{\jobname.org}}\fancyfoot[C]{\footnotesize\texttt{\githash}, \gitdate}\fancyfoot[R]{\footnotesize Seite \thepage/\pageref*{LastPage}}}
+#+LATEX_HEADER: \InputIfFileExists{gitinfo.tex}{}{\newcommand\githash{no git}\newcommand\gitdate{\today}}
+#+LATEX_HEADER: \fancypagestyle{plain}{\fancyhf{}\renewcommand\headrulewidth{0pt}\fancyfoot[L]{\footnotesize\texttt{\jobname.org}}\fancyfoot[C]{\footnotesize\texttt{\githash}, \gitdate}\fancyfoot[R]{\footnotesize Page \thepage/\pageref*{LastPage}}}
 #+LATEX_HEADER: \pagestyle{plain}
 
-* Was ist ein Lernkasten?
+# Source for Tanzania: English, with the Kiswahili below each paragraph (#+begin_sw, like
+# \zweisprachig in tex/praeambel.tex). German version: lernkasten_anleitung.de.org, same
+# content, examples adapted (Kilimanjaro instead of Giza, daladala instead of the bus,
+# exam = mtihani, tuition = masomo ya ziada). Same words as karten/leitner.tex:
+# compartment = chumba, learning box = sanduku la kadi. No "can/should" in the sense of
+# permission or advice (SMCP): order, prohibition or statement. The Kiswahili is unchecked.
 
-Ein Lernkasten ist eine Kiste für Karteikarten. Er hat fünf Fächer. Das
-erste Fach ist schmal, das letzte ist breit.
+* What is a learning box?
+#+begin_swkopf
+Sanduku la kadi ni nini?
+#+end_swkopf
 
-Die Idee stammt von Sebastian Leitner. Er hat sie vor etwa 50 Jahren
-aufgeschrieben. Man nennt sie deshalb das *Leitner-Prinzip*.
+A learning box is a box for flashcards. It has *five compartments*. The first
+compartment is narrow, the last one is wide.
 
-Das Prinzip ist einfach:
+#+begin_sw
+Sanduku la kadi ni sanduku la kuweka kadi za kujifunzia. Lina *vyumba vitano*.
+Chumba cha kwanza ni chembamba, cha mwisho ni kipana.
+#+end_sw
 
-- Was du *noch nicht* kannst, übst du *oft*.
-- Was du *schon* kannst, übst du *selten*.
+The idea comes from Sebastian Leitner. He wrote it down about 50 years ago, so it
+is called the *Leitner system*. The rule is simple:
 
-So verschwendest du keine Zeit mit Dingen, die du längst weißt. Und die
-schwierigen Sachen kommen so lange wieder, bis sie sitzen.
+- What you do *not know yet*, you practise *often*.
+- What you *already know*, you practise *rarely*.
 
-Unser Kasten ist für Karten in der Größe DIN A7 gemacht (10,5 cm × 7,4 cm).
-So viele Karten passen ungefähr hinein:
+#+begin_sw
+Wazo hili ni la Sebastian Leitner. Aliliandika miaka 50 hivi iliyopita, kwa hiyo
+linaitwa *kanuni ya Leitner*. Kanuni ni rahisi: usichokijua *bado*, kifanyie
+mazoezi *mara nyingi*; unachokijua *tayari*, kifanyie mazoezi *mara chache*.
+#+end_sw
 
-| Fach | Platz für etwa |
-|------+----------------|
-|    1 | 100 Karten     |
-|    2 | 160 Karten     |
-|    3 | 240 Karten     |
-|    4 | 360 Karten     |
-|    5 | 540 Karten     |
+So you waste no time on things you know already, and the difficult things come
+back again and again until you know them.
 
-* Karten schreiben
+#+begin_sw
+Hivyo hupotezi muda kwa vitu unavyovijua tayari, na vitu vigumu vinarudi tena na
+tena mpaka umevijua.
+#+end_sw
 
-- Auf die *Vorderseite* kommt die Frage.
-- Auf die *Rückseite* kommt die Antwort.
-- *Eine* Frage pro Karte. Nicht drei Fragen auf eine Karte quetschen.
-- Kurz und deutlich schreiben. Lieber zwei kleine Karten als eine volle.
-- Oben in die Ecke schreibst du klein das Schulfach, zum Beispiel „E“ für
-  Englisch oder „Bio“.
+Our box is made for cards of size A7 (10.5 cm × 7.4 cm). This is about how many
+cards fit in:
 
-Beispiele:
+| Compartment /(chumba)/ | Room for about /(nafasi ya kadi)/ |
+|------------------------+-----------------------------------|
+|                      1 |                               100 |
+|                      2 |                               160 |
+|                      3 |                               240 |
+|                      4 |                               360 |
+|                      5 |                               540 |
 
-| Vorderseite                                  | Rückseite                               |
-|----------------------------------------------+-----------------------------------------|
-| E: der Schmetterling                         | the butterfly                           |
-| M: Wie rechnet man den Umfang eines Rechtecks? | 2 · Länge + 2 · Breite                 |
-| Bio: Wie heißen die drei Teile eines Insekts? | Kopf, Brust, Hinterleib                 |
-| G: Wer baute die Pyramiden von Gizeh?        | die alten Ägypter, für ihre Pharaonen   |
+#+begin_sw
+Sanduku letu ni la kadi za ukubwa A7 (sm 10.5 × sm 7.4). Jedwali linaonyesha idadi
+ya kadi zinazoingia, takribani.
+#+end_sw
 
-Schreib die Karten selbst. Schon beim Schreiben lernst du ein gutes Stück.
+* Writing cards
+#+begin_swkopf
+Kuandika kadi
+#+end_swkopf
 
-* So geht das Lernen
+- The *question* goes on the *front*.
+- The *answer* goes on the *back*.
+- Only *one* question per card. Do not squeeze three questions onto one card.
+- Write short and clear. Two small cards are better than one full card.
+- In the top corner write the subject in small letters, for example “E” for
+  English or “M” for Mathematics.
 
-** Neue Karten
+#+begin_sw
+- Upande wa *mbele*: swali. Upande wa *nyuma*: jibu.
+- Swali *moja* tu kwa kila kadi. Usibane maswali matatu kwenye kadi moja.
+- Andika kwa ufupi na kwa uwazi. Kadi mbili ndogo ni bora kuliko kadi moja iliyojaa.
+- Juu pembeni andika kwa herufi ndogo jina la somo, kwa mfano “E” kwa Kiingereza
+  au “M” kwa Hisabati.
+#+end_sw
 
-Neue Karten kommen immer *hinten* in Fach 1.
+Examples:
 
-** Eine Karte abfragen
+| Front /(mbele)/                                  | Back /(nyuma)/                 |
+|--------------------------------------------------+--------------------------------|
+| E: kipepeo                                       | butterfly                      |
+| M: How do you work out the perimeter of a rectangle? | 2 × length + 2 × width     |
+| Bio: What are the three parts of an insect?      | head, thorax, abdomen          |
+| Geo: What is the highest mountain in Africa?     | Kilimanjaro, 5895 m            |
 
-1. Nimm die *vorderste* Karte aus dem Fach.
-2. Lies die Frage.
-3. Sag die Antwort laut oder schreib sie auf einen Zettel. Bei Vokabeln ist
-   Aufschreiben besser, dann merkst du Rechtschreibfehler.
-4. Dreh die Karte um und vergleiche.
+Write your cards *yourself*. You learn a lot already while writing.
 
-** Wohin kommt die Karte?
+#+begin_sw
+Andika kadi zako *mwenyewe*. Unajifunza tayari wakati wa kuandika.
+#+end_sw
 
-- *Gewusst:* Die Karte rückt ein Fach weiter nach hinten. Aus Fach 1 kommt sie
-  in Fach 2, aus Fach 2 in Fach 3 und so weiter. Sie kommt dort immer *hinten*
-  hinein.
-- *Nicht gewusst:* Die Karte geht *zurück in Fach 1*, egal in welchem Fach sie
-  war. Auch aus Fach 5 geht sie ganz zurück. Auch dort kommt sie hinten
-  hinein.
+* How to practise
+#+begin_swkopf
+Jinsi ya kujifunza
+#+end_swkopf
+
+** New cards
+#+begin_swkopf
+Kadi mpya
+#+end_swkopf
+
+New cards always go to the *back* of compartment 1.
+
+#+begin_sw
+Kadi mpya zinaingia daima *nyuma* katika chumba 1.
+#+end_sw
+
+** Testing yourself with a card
+#+begin_swkopf
+Kujipima kwa kadi moja
+#+end_swkopf
+
+1. Take the card at the very *front* of the compartment.
+2. Read the question.
+3. Say the answer aloud, or write it on a piece of paper. For words of another
+   language, writing is better: then you see your spelling mistakes.
+4. Turn the card over and compare.
+
+#+begin_sw
+1. Chukua kadi iliyo *mbele kabisa* ya chumba.
+2. Soma swali.
+3. Sema jibu kwa sauti, au liandike kwenye karatasi. Kwa maneno ya lugha nyingine,
+   kuandika ni bora: hapo unaona makosa ya tahajia.
+4. Geuza kadi na ulinganishe.
+#+end_sw
+
+** Where does the card go?
+#+begin_swkopf
+Kadi inakwenda wapi?
+#+end_swkopf
+
+- *Known:* The card moves *one compartment on*: from compartment 1 to
+  compartment 2, from 2 to 3 and so on. It always goes in at the *back*.
+- *Not known:* The card goes *back to compartment 1*, from any compartment, even
+  from compartment 5. There too it goes in at the back.
+
+#+begin_sw
+- *Umejua:* Kadi inasogea *chumba kimoja mbele*: kutoka chumba 1 kwenda chumba 2,
+  kutoka 2 kwenda 3, na kadhalika. Inaingia daima *nyuma*.
+- *Hukujua:* Kadi inarudi *chumba 1*, kutoka chumba chochote, hata kutoka chumba 5.
+  Hapo pia inaingia nyuma.
+#+end_sw
 
 #+begin_example
-     gewusst      gewusst      gewusst      gewusst      gewusst
-  +--------+   +--------+   +--------+   +--------+   +--------+
-  | Fach 1 |-->| Fach 2 |-->| Fach 3 |-->| Fach 4 |-->| Fach 5 |--> fertig!
-  +--------+   +--------+   +--------+   +--------+   +--------+
-       ^            |            |            |            |
-       +------------+------------+------------+------------+
-                     nicht gewusst: zurück in Fach 1
+       known         known         known         known         known
+  +-----------+ +-----------+ +-----------+ +-----------+ +-----------+
+  | Compart. 1|>| Compart. 2|>| Compart. 3|>| Compart. 4|>| Compart. 5|> done!
+  +-----------+ +-----------+ +-----------+ +-----------+ +-----------+
+        ^             |             |             |             |
+        +-------------+-------------+-------------+-------------+
+                    not known: back to compartment 1
 #+end_example
 
-** Was heißt „gewusst“?
+#+begin_sw
+umejua: chumba kimoja mbele · hukujua: rudi chumba 1 · umejua kutoka chumba 5: imekwisha!
+#+end_sw
 
-Sei ehrlich zu dir selbst. Nur wer ehrlich ist, lernt wirklich etwas.
+** What does “known” mean?
+#+begin_swkopf
+“Umejua” maana yake nini?
+#+end_swkopf
 
-- Ganz richtig, ohne langes Überlegen: *gewusst*.
-- Fast richtig, ein Buchstabe falsch, „lag mir auf der Zunge“: *nicht gewusst*.
-- Geraten und zufällig getroffen: *nicht gewusst*.
+Be honest with yourself. Only an honest learner really learns.
 
-Das ist nicht schlimm. Die Karte kommt einfach wieder dran.
+- Completely right, without thinking for long: *known*.
+- Almost right, one letter wrong, “it was on the tip of my tongue”: *not known*.
+- Guessed and right by chance: *not known*.
 
-* Wie oft lernst du welches Fach?
+That is not bad. The card simply comes again.
 
-Fach 1 lernst du jeden Tag. Die hinteren Fächer kommen immer seltener dran.
+#+begin_sw
+Kuwa mkweli kwako mwenyewe. Mkweli tu ndiye anayejifunza kweli.
+- Sahihi kabisa, bila kufikiri kwa muda mrefu: *umejua*.
+- Karibu sahihi, herufi moja si sahihi, “lilikuwa kwenye ncha ya ulimi”: *hukujua*.
+- Umebahatisha na ikawa sahihi: *hukujua*.
 
-| Fach | Wann?                                  | Beispiel                 |
-|------+----------------------------------------+--------------------------|
-|    1 | an jedem Lerntag                       | Montag bis Freitag       |
-|    2 | zweimal in der Woche                   | Montag und Donnerstag    |
-|    3 | einmal in der Woche                    | Mittwoch                 |
-|    4 | alle zwei Wochen                       | jeder zweite Freitag     |
-|    5 | einmal im Monat                        | am ersten Samstag        |
+Si vibaya. Kadi inarudi tu tena.
+#+end_sw
 
-Dazu gibt es eine zweite Regel: *Wenn ein Fach fast voll ist, lernst du es,
-auch wenn es eigentlich nicht dran ist.* Dann machst du so viele Karten von
-vorne, bis wieder Platz ist.
+* How often do you practise which compartment?
+#+begin_swkopf
+Chumba kipi, mara ngapi?
+#+end_swkopf
 
-Von den Fächern 2 bis 5 musst du nicht jedes Mal alle Karten schaffen. Fang
-vorne an und mach, so viel du in deiner Zeit schaffst. Beim nächsten Mal
-machst du da weiter.
+Compartment 1 every day. The compartments further back come less and less often.
 
-* Wie lange lernst du?
+| Compartment | When?                               | Example                         |
+|-------------+-------------------------------------+---------------------------------|
+|           1 | every study day                     | Monday to Friday                |
+|           2 | twice a week                        | Monday and Thursday             |
+|           3 | once a week                         | Wednesday                       |
+|           4 | every two weeks                     | every second Friday             |
+|           5 | once a month                        | the first Saturday of the month |
 
-- *10 bis 15 Minuten am Tag* reichen.
-- Lieber jeden Tag ein bisschen als einmal in der Woche eine Stunde.
-  Dein Gehirn merkt sich Dinge besser, wenn sie öfter kurz wiederkommen.
-- Fünf Lerntage in der Woche sind gut. Am Wochenende darfst du Pause machen.
-- In 15 Minuten schaffst du etwa 30 bis 40 Karten.
-- Ein guter Zeitpunkt: gleich nach den Hausaufgaben. Dann wird es zur
-  Gewohnheit, wie Zähneputzen.
+#+begin_sw
+Chumba 1 kila siku; vyumba vya nyuma vinakuja mara chache zaidi na zaidi. Chumba 2:
+mara mbili kwa wiki (Jumatatu na Alhamisi). Chumba 3: mara moja kwa wiki (Jumatano).
+Chumba 4: kila wiki mbili (Ijumaa, kila baada ya wiki). Chumba 5: mara moja kwa mwezi
+(Jumamosi ya kwanza ya mwezi).
+#+end_sw
 
-* Was mache ich, wenn Fach 1 voll ist?
+There is a second rule: *When a compartment is almost full, practise it, even if
+it is not its day.* Do cards from the front until there is room again.
 
-Dann gilt: *Keine neuen Karten, bis wieder Platz ist.*
+#+begin_sw
+Kuna kanuni ya pili: *Chumba kikikaribia kujaa, kifanyie mazoezi hata kama si siku
+yake.* Fanya kadi kutoka mbele, mpaka kuna nafasi tena.
+#+end_sw
 
-1. Lern die Karten in Fach 1, bis genug davon nach Fach 2 gewandert sind.
-2. Erst dann schreibst du neue Karten.
+In compartments 2 to 5 you need not finish all the cards every time. Start at the
+front and do as many as your time allows. Next time, go on where you stopped.
 
-Noch besser ist es, wenn Fach 1 gar nicht erst voll wird:
+#+begin_sw
+Katika vyumba 2 hadi 5 si lazima kumaliza kadi zote kila mara. Anza mbele na fanya
+kadi nyingi kadiri muda wako unavyoruhusu. Mara inayofuata, endelea pale ulipoishia.
+#+end_sw
 
-- Schreib nicht mehr als *5 bis 10 neue Karten am Tag*.
-- Fach 1 sollte meistens nur 20 bis 30 Karten haben. Die 100 Plätze sind
-  nur für den Notfall.
-- Wenn Fach 1 trotzdem dauernd voll ist, hast du zu viele Karten auf einmal
-  geschrieben, oder die Karten sind zu schwer. Teile schwere Karten in
-  mehrere kleine Karten auf.
+* How long do you practise?
+#+begin_swkopf
+Unajifunza kwa muda gani?
+#+end_swkopf
 
-* Was passiert nach Fach 5?
+- *10 to 15 minutes a day* are enough.
+- A little every day is better than one hour once a week. Your brain remembers
+  things better when they come back often for a short time.
+- Five study days a week are good. At the weekend you may rest.
+- In 15 minutes you do about 30 to 40 cards.
+- A good time: straight after your homework. Then it becomes a habit, like
+  brushing your teeth.
 
-Wenn du eine Karte aus Fach 5 gewusst hast, dann hast du sie *fünfmal
-hintereinander auf Anhieb* gewusst: einmal in jedem Fach. Herzlichen
-Glückwunsch, diese Karte kannst du jetzt!
+#+begin_sw
+- *Dakika 10 hadi 15 kwa siku* zinatosha.
+- Kila siku kidogo ni bora kuliko saa moja mara moja kwa wiki. Ubongo wako unakumbuka
+  vizuri zaidi vitu vinavyorudi mara nyingi kwa muda mfupi.
+- Siku tano za kujifunza kwa wiki ni nzuri. Mwisho wa wiki ni ruhusa kupumzika.
+- Katika dakika 15 unafanya kadi 30 hadi 40 hivi.
+- Wakati mzuri: mara baada ya kazi ya nyumbani. Hapo inakuwa tabia, kama kupiga mswaki.
+#+end_sw
 
-Die Karte kommt *aus dem Kasten heraus*. Wirf sie aber nicht weg:
+* Compartment 1 is full: what do I do?
+#+begin_swkopf
+Chumba 1 kimejaa: nifanye nini?
+#+end_swkopf
 
-- Sammle die fertigen Karten mit einem Gummiband oder in einem Umschlag.
-  Schreib das Schulfach drauf.
-- Vor einer Klassenarbeit oder am Ende des Schuljahres kannst du sie noch
-  einmal durchgehen.
-- Weißt du dabei eine Karte nicht mehr, kommt sie wieder in Fach 1.
+Then the rule is: *No new cards until there is room again.*
 
-*Tipp für Vokabeln:* Hast du „Deutsch → Englisch“ geschafft, dreh die Karte um
-und schick sie noch einmal in Fach 1, jetzt als „Englisch → Deutsch“. Oder
-umgekehrt. Schreib dann ein kleines „R“ (für „rückwärts“) in die Ecke, damit du weißt, dass
-sie schon einmal durch ist.
+1. Practise the cards in compartment 1 until enough of them have moved to
+   compartment 2.
+2. Only then write new cards.
 
-* Brauche ich mehrere Lernkästen?
+#+begin_sw
+Kanuni: *Hakuna kadi mpya mpaka kuna nafasi tena.* Jifunze kadi za chumba 1, mpaka
+kadi za kutosha zimehamia chumba 2. Hapo tu andika kadi mpya.
+#+end_sw
 
-Meistens nicht. *Ein Kasten reicht* für alle Schulfächer.
+Even better, do not let compartment 1 get full at all:
 
-So behältst du trotzdem den Überblick:
+- Write *no more than 5 to 10 new cards a day*.
+- Compartment 1 normally holds only 20 to 30 cards. The 100 places are for
+  emergencies only.
+- If compartment 1 is full all the time anyway, you have written too many cards at
+  once, or the cards are too hard. Split hard cards into several small cards.
 
-- Nimm für jedes Schulfach eine *andere Kartenfarbe*. Zum Beispiel:
-  Englisch gelb, zweite Fremdsprache grün, Biologie blau, Erdkunde rosa.
-- Oder schreib das Schulfach oben in die Ecke (siehe oben).
+#+begin_sw
+Bora zaidi chumba 1 kisijae kabisa:
+- Andika *si zaidi ya kadi mpya 5 hadi 10 kwa siku*.
+- Kwa kawaida chumba 1 kina kadi 20 hadi 30 tu. Nafasi 100 ni za dharura tu.
+- Chumba 1 kikijaa kila mara hata hivyo, umeandika kadi nyingi mno kwa wakati mmoja,
+  au kadi ni ngumu mno. Gawa kadi ngumu katika kadi kadhaa ndogo.
+#+end_sw
 
-Beim Lernen nimmst du die Karten so, wie sie kommen, auch gemischt. Das ist
-sogar gut: Dein Kopf muss jedes Mal umschalten, und das übt.
+* What happens after compartment 5?
+#+begin_swkopf
+Baada ya chumba 5?
+#+end_swkopf
 
-Einen *zweiten Kasten* brauchst du nur, wenn
+When you knew a card from compartment 5, you have known it *five times in a row at
+the first try*: once in every compartment. Congratulations, you know this card now!
 
-- Fach 1 dauernd voll ist, obwohl du jeden Tag lernst, oder
-- du für eine Sprache sehr viele Vokabeln lernst und sie lieber getrennt
-  haben möchtest.
+The card *comes out of the box*. But do not throw it away:
 
-Fang erst einmal mit einem Kasten an. Einen zweiten kannst du immer noch
-dazunehmen.
+- Keep the finished cards together with a rubber band or in an envelope. Write the
+  subject on it.
+- Before an exam or at the end of the school year, go through them again.
+- If you no longer know a card, it goes back to compartment 1.
 
-* Lernen ohne Lernkasten: Blankokarten im Unterricht
+#+begin_sw
+Ukijua kadi kutoka chumba 5, umeijua *mara tano mfululizo bila kusita*: mara moja
+katika kila chumba. Hongera, kadi hii unaijua sasa! Kadi *inatoka kwenye sanduku*.
+Lakini usiitupe:
+- Kusanya kadi zilizokwisha kwa mpira au katika bahasha. Andika jina la somo juu yake.
+- Kabla ya mtihani au mwisho wa mwaka wa shule, zipitie tena.
+- Ukikuta kadi usiyoijua tena, inarudi chumba 1.
+#+end_sw
 
-Der Kasten bleibt zu Hause. Die Karten aber kannst du überallhin mitnehmen.
+*Tip for words:* When you have finished “Kiswahili → English”, turn the card over
+and send it to compartment 1 again, now as “English → Kiswahili”. Write a small “R”
+(for “reverse”) in the corner, so you know it has been through once.
 
-** Leere Karten immer dabei
+#+begin_sw
+*Ushauri kwa maneno ya Kiingereza:* Ukimaliza “Kiswahili → English”, geuza kadi na
+uirudishe chumba 1, sasa kama “English → Kiswahili”. Andika “R” ndogo pembeni, ili
+ujue kwamba imeshapita mara moja.
+#+end_sw
 
-Steck dir 10 bis 20 leere Karten mit einem Gummiband ins Federmäppchen.
+* Do I need several learning boxes?
+#+begin_swkopf
+Ninahitaji masanduku mengi?
+#+end_swkopf
 
-Wenn im Unterricht etwas Neues oder Wichtiges kommt, schreib gleich eine
-Karte. Gute Zeichen dafür sind:
+Usually not. *One box is enough* for all subjects. To keep order:
 
-- Die Lehrerin oder der Lehrer sagt: „Das ist wichtig“ oder „Das kommt in
-  der Arbeit dran“.
-- Es kommt ein neues Wort, eine neue Regel oder eine Formel.
-- Etwas steht an der Tafel eingerahmt.
+- If you have coloured cards: *one colour for each subject*. For example English
+  yellow, Mathematics blue, Biology green.
+- Or write the subject in the top corner (see above).
 
-Wenn die Zeit nicht reicht, schreib nur die *Frage* auf die Vorderseite. Die
-Antwort schreibst du zu Hause aus deinem Heft oder Buch dazu.
+#+begin_sw
+Kwa kawaida hapana. *Sanduku moja linatosha* kwa masomo yote. Hivi unabaki na mpangilio:
+- Kama una kadi za rangi: *rangi moja kwa kila somo*. Kwa mfano Kiingereza njano,
+  Hisabati bluu, Biolojia kijani.
+- Au andika jina la somo juu pembeni (tazama juu).
+#+end_sw
 
-Zu Hause kommen die neuen Karten hinten in Fach 1.
+When you practise, take the cards as they come, even mixed. That is even good: your
+head has to switch every time, and that is practice too.
 
-** Karten unterwegs lernen
+#+begin_sw
+Wakati wa kujifunza chukua kadi kama zinavyokuja, hata zikiwa zimechanganyika. Hiyo ni
+nzuri hata: kichwa chako lazima kibadilishe somo kila mara, na hilo ni zoezi.
+#+end_sw
 
-Du kannst dir ein paar Karten aus Fach 1 mitnehmen, zum Beispiel für die
-Busfahrt oder die Pause.
+You need a *second box* only if
 
-1. Nimm 10 bis 20 Karten von vorne aus Fach 1 und mach ein Gummiband drum.
-2. Unterwegs machst du zwei Stapel: *gewusst* und *nicht gewusst*.
-3. Leg um jeden Stapel ein eigenes Gummiband, damit nichts durcheinander kommt.
-4. Zu Hause sortierst du ein: „gewusst“ hinten in Fach 2, „nicht gewusst“
-   hinten in Fach 1.
+- compartment 1 is full all the time, although you practise every day, or
+- you learn very many words of one language and want to keep them apart.
 
-** Mit der Banknachbarin üben
+Start with one box. A second one can come later.
 
-Tauscht eure Karten und fragt euch gegenseitig ab. Die Fragende liest die
-Vorderseite vor und schaut auf die Rückseite. Wer gefragt wird, sieht die
-Karte nicht.
+#+begin_sw
+Sanduku *la pili* linahitajika tu kama chumba 1 kinajaa kila mara, ingawa unajifunza
+kila siku, au unajifunza maneno mengi sana ya lugha moja na unataka kuyatenga. Anza na
+sanduku moja. Sanduku la pili linaongezwa baadaye ikihitajika.
+#+end_sw
 
-* Fragen, auf die du die Antwort nicht weißt
+* Learning without the box: blank cards in class
+#+begin_swkopf
+Kujifunza bila sanduku: kadi tupu darasani
+#+end_swkopf
 
-Manchmal weißt du eine Frage, aber nicht die Antwort. Oder du bist dir nicht
-sicher, ob deine Antwort stimmt. Dann:
+The box stays at home. The cards go with you everywhere.
 
-1. Schreib die Frage auf die Karte und mal ein großes *?* auf die Rückseite.
-2. Leg die ?-Karten *nicht* in den Kasten. Sammle sie getrennt, zum Beispiel
-   vorne im Heft.
-3. Such die Antwort. Erst wenn die Antwort drauf steht, kommt die Karte in
-   Fach 1.
+#+begin_sw
+Sanduku linabaki nyumbani. Kadi zinakwenda nawe kila mahali.
+#+end_sw
 
-** Wo findest du die Antwort?
+** Always carry blank cards
+#+begin_swkopf
+Kadi tupu daima pamoja nawe
+#+end_swkopf
 
-Am besten in dieser Reihenfolge:
+Keep 10 to 20 blank cards with a rubber band in your pencil case.
 
-1. *Heft und Schulbuch.* Oft steht es dort schon.
-2. *Deine Lehrerin oder dein Lehrer.* Frag nach der Stunde oder am nächsten
-   Tag. Lehrerinnen und Lehrer freuen sich über solche Fragen! Nimm die Karte
-   einfach mit.
-3. *Nachhilfe*, Eltern oder ältere Geschwister.
-4. *KI* (zum Beispiel ein Chat-Programm). Lies dazu den nächsten Abschnitt.
+When something new or important comes up in class, write a card at once. Good signs:
 
-** Wenn du eine KI fragst
+- The teacher says: “This is important” or “This will come in the exam”.
+- A new word, a new rule or a formula comes up.
+- Something is boxed on the board.
 
-Eine KI kann gut erklären. Aber sie macht auch Fehler, und sie klingt dabei
-trotzdem sehr sicher. Deshalb:
+#+begin_sw
+Weka kadi tupu 10 hadi 20 kwa mpira katika mfuko wako wa kalamu. Kitu kipya au muhimu
+kikija darasani, andika kadi mara moja. Dalili nzuri:
+- Mwalimu anasema: “Hii ni muhimu” au “Hii itakuja kwenye mtihani”.
+- Linakuja neno jipya, kanuni mpya au fomula.
+- Kitu kimezungushiwa mstari ubaoni.
+#+end_sw
 
-- Sag der KI, wer du bist. Zum Beispiel:
+If there is not enough time, write only the *question* on the front. Write the answer
+at home, from your notebook or book. At home the new cards go to the back of
+compartment 1.
+
+#+begin_sw
+Muda usipotosha, andika *swali* tu upande wa mbele. Jibu liandike nyumbani, kutoka
+daftari au kitabu chako. Nyumbani kadi mpya zinaingia nyuma katika chumba 1.
+#+end_sw
+
+** Practising cards on the way
+#+begin_swkopf
+Kujifunza kadi njiani
+#+end_swkopf
+
+Take a few cards from compartment 1 with you, for example for the daladala or the break.
+
+1. Take 10 to 20 cards from the front of compartment 1 and put a rubber band round them.
+2. On the way, make two piles: *known* and *not known*.
+3. Put a rubber band round each pile, so that nothing gets mixed up.
+4. At home, sort them in: “known” to the back of compartment 2, “not known” to the
+   back of compartment 1.
+
+#+begin_sw
+Chukua kadi chache za chumba 1, kwa mfano kwa safari ya daladala au kwa mapumziko.
+1. Chukua kadi 10 hadi 20 kutoka mbele ya chumba 1 na uzifunge kwa mpira.
+2. Njiani tengeneza mafungu mawili: *umejua* na *hukujua*.
+3. Funga kila fungu kwa mpira wake, ili zisichanganyike.
+4. Nyumbani zipange: “umejua” nyuma katika chumba 2, “hukujua” nyuma katika chumba 1.
+#+end_sw
+
+** Practising with your desk mate
+#+begin_swkopf
+Mazoezi na mwenzako wa dawati
+#+end_swkopf
+
+Swap your cards and test each other. The one who asks reads out the front and looks
+at the back. The one who is asked does not see the card.
+
+#+begin_sw
+Badilishaneni kadi na mulizane. Anayeuliza anasoma upande wa mbele na anaangalia upande
+wa nyuma. Anayeulizwa haioni kadi.
+#+end_sw
+
+* Questions you do not know the answer to
+#+begin_swkopf
+Maswali usiyoyajua jibu lake
+#+end_swkopf
+
+Sometimes you know a question, but not the answer. Or you are not sure whether your
+answer is right. Then:
+
+1. Write the question on the card and draw a big *?* on the back.
+2. Do *not* put the ?-cards into the box. Keep them apart, for example at the front of
+   your notebook.
+3. Find the answer. Only when the answer is on the card does it go to compartment 1.
+
+#+begin_sw
+Mara nyingine unajua swali, lakini si jibu. Au huna uhakika kama jibu lako ni sahihi.
+Hapo:
+1. Andika swali kwenye kadi na uchore *?* kubwa upande wa nyuma.
+2. Kadi za ? *usiziweke* sandukuni. Zikusanye peke yake, kwa mfano mbele ya daftari.
+3. Tafuta jibu. Jibu likiwa limeandikwa tu, kadi inaingia chumba 1.
+#+end_sw
+
+** Where do you find the answer?
+#+begin_swkopf
+Jibu unalipata wapi?
+#+end_swkopf
+
+Best in this order:
+
+1. *Notebook and textbook.* It is often there already.
+2. *Your teacher.* Ask after the lesson or the next day. Teachers are glad about such
+   questions! Just take the card with you.
+3. *Tuition*, parents or older brothers and sisters.
+4. *AI* (for example a chat program). Read the next section first.
+
+#+begin_sw
+Bora kwa mpangilio huu:
+1. *Daftari na kitabu cha kiada.* Mara nyingi liko humo tayari.
+2. *Mwalimu wako.* Uliza baada ya kipindi au kesho yake. Walimu wanafurahi kupata
+   maswali kama haya! Chukua kadi pamoja nawe.
+3. *Masomo ya ziada*, wazazi au kaka na dada wakubwa.
+4. *AI* (akili bandia, kwa mfano programu ya kuzungumza). Soma sehemu inayofuata kwanza.
+#+end_sw
+
+** When you ask an AI
+#+begin_swkopf
+Ukiuliza AI
+#+end_swkopf
+
+An AI often explains well. But it also makes mistakes, and even then it sounds very
+sure. So:
+
+- Tell the AI who you are and in which language you want the answer. For example:
 
   #+begin_quote
-  Ich bin in der 6. Klasse Gymnasium. Erklär mir bitte in einfachen Worten
-  und in höchstens drei Sätzen: Warum schwimmt Holz auf dem Wasser?
+  I am a student at a vocational training centre. Explain in simple words and in
+  three sentences at most: why does wood float on water?
   #+end_quote
 
-- Wenn du etwas nicht verstehst, frag nach: „Kannst du das mit einem
-  Beispiel erklären?“
-- Schreib die Antwort *in deinen eigenen Worten* auf die Karte. Nicht einfach
-  abschreiben.
-- Prüf die Antwort mit deinem Schulbuch oder frag kurz deine Lehrerin oder
-  deinen Lehrer. Mach ein kleines Häkchen auf die Karte, wenn es geprüft ist.
-- Lass die KI *nicht* alle deine Karten schreiben. Das Schreiben ist ein
-  wichtiger Teil vom Lernen.
+- If you do not understand, ask again: “Explain it with an example.”
+- Write the answer on the card *in your own words*. Do not just copy it.
+- Check the answer with your textbook, or ask your teacher briefly. Put a small tick
+  on the card when it is checked.
+- Do *not* let the AI write all your cards. Writing is an important part of learning.
 
-* Die wichtigsten Regeln auf einen Blick
+#+begin_sw
+AI inaeleza vizuri mara nyingi. Lakini inakosea pia, na hata hapo inasikika kuwa na
+uhakika sana. Kwa hiyo:
+- Iambie AI wewe ni nani na lugha gani. Kwa mfano: “Mimi ni mwanafunzi wa ufundi.
+  Nieleze kwa Kiswahili, kwa maneno rahisi na kwa sentensi tatu tu: Kwa nini mbao
+  zinaelea juu ya maji?”
+- Usipoelewa, uliza tena: “Nieleze kwa mfano.”
+- Andika jibu kwenye kadi *kwa maneno yako mwenyewe*. Usinakili tu.
+- Hakiki jibu kwa kitabu chako, au muulize mwalimu kwa ufupi. Weka alama ndogo ya vema
+  kwenye kadi ikishahakikiwa.
+- *Usiiachie* AI kuandika kadi zako zote. Kuandika ni sehemu muhimu ya kujifunza.
+#+end_sw
 
-1. Neue Karten kommen *hinten in Fach 1*.
-2. Du nimmst die Karten immer *von vorne*.
-3. *Gewusst:* ein Fach weiter. *Nicht gewusst:* zurück in Fach 1.
-4. Fach 1 jeden Tag, die anderen Fächer seltener.
-5. *10 bis 15 Minuten am Tag*, lieber oft und kurz.
-6. Fach 1 voll? *Erst lernen, dann neue Karten.*
-7. Aus Fach 5 gewusst? *Fertig!* Karte heraus und aufheben.
-8. Ein Kasten für alle Fächer. Farben helfen beim Sortieren.
-9. Leere Karten immer im Federmäppchen.
-10. Antwort unklar? ?-Karte, dann Buch, Lehrer, Nachhilfe oder KI fragen.
+* The most important rules at a glance
+#+begin_swkopf
+Kanuni muhimu kwa ufupi
+#+end_swkopf
+
+1. New cards go to the *back of compartment 1*.
+2. Always take the cards *from the front*.
+3. *Known:* one compartment on. *Not known:* back to compartment 1.
+4. Compartment 1 every day, the others less often.
+5. *10 to 15 minutes a day*, better often and short.
+6. Compartment 1 full? *Practise first, then new cards.*
+7. Known from compartment 5? *Done!* Take the card out and keep it.
+8. One box for all subjects. Colours help to sort.
+9. Always blank cards in your pencil case.
+10. Answer unclear? ?-card, then book, teacher, tuition or AI.
+
+#+begin_sw
+1. Kadi mpya zinaingia *nyuma katika chumba 1*.
+2. Chukua kadi daima *kutoka mbele*.
+3. *Umejua:* chumba kimoja mbele. *Hukujua:* rudi chumba 1.
+4. Chumba 1 kila siku, vyumba vingine mara chache.
+5. *Dakika 10 hadi 15 kwa siku*, mara nyingi na kwa muda mfupi.
+6. Chumba 1 kimejaa? *Kwanza jifunza, kisha kadi mpya.*
+7. Umejua kutoka chumba 5? *Imekwisha!* Itoe na uihifadhi.
+8. Sanduku moja kwa masomo yote. Rangi zinasaidia kupanga.
+9. Kadi tupu daima katika mfuko wa kalamu.
+10. Jibu halieleweki? Kadi ya ?, kisha kitabu, mwalimu, masomo ya ziada au AI.
+#+end_sw

@@ -1,0 +1,37 @@
+% Lernkarten zum Lernkasten (Leitner-Prinzip), A7 zum Ausschneiden, ein A4-Bogen beidseitig.
+% Dasselbe Layout wie die Ausschneidekarten in aramge/mathe (tex/karteikarten.tex), Inhalt
+% nach ../lernkasten_anleitung.de.org. Englisch mit Kiswahili: leitner.tex. Ohne „kann/soll“
+% im Sinn von Dürfen oder Empfehlen: Befehl, Verbot oder „höchstens“. Bauen: make (lualatex).
+\documentclass[11pt]{article}
+\input{praeambel}
+\newcommand{\kartenkopf}[1]{{\color{zusatzton}Leitner~#1}}
+\input{karteikarten}
+
+\begin{document}
+\merkblatt{Lernkasten}
+
+\karte{1}{Der Lernkasten: Was ist die Idee?}{%
+  Was du \textbf{noch nicht} weißt, übst du \textbf{oft}. Was du \textbf{schon} weißt, übst du \textbf{selten}.}
+
+\karte{2}{Wie schreibst du eine Karte?}{%
+  Vorn die Frage, hinten die Antwort, \textbf{eine} Frage je Karte. Schreib die Karten \textbf{selbst}: Schon beim Schreiben lernst du.}
+
+\karte{3}{Wohin kommt eine neue Karte? Welche Karte lernst du zuerst?}{%
+  Neue Karten kommen \textbf{hinten} in Fach 1. Du nimmst die Karten immer von \textbf{vorne}.}
+
+\karte{4}{Gewusst oder nicht gewusst: Wohin kommt die Karte?}{%
+  Gewusst: \textbf{ein Fach weiter}, dort hinten hinein. Nicht gewusst: \textbf{zurück in Fach 1}, aus jedem Fach.\zusatz{Fast richtig oder geraten heißt: nicht gewusst.}}
+
+\karte{5}{Wann lernst du welches Fach?}{%
+  Fach 1 an \textbf{jedem} Lerntag, 2 zweimal in der Woche, 3 einmal in der Woche, 4 alle zwei Wochen, 5 einmal im Monat. \textbf{10 bis 15 Minuten} am Tag.}
+
+\karte{6}{Fach 1 ist voll. Was tust du?}{%
+  \textbf{Keine neuen Karten}, bis wieder Platz ist: erst lernen. Höchstens \textbf{5 bis 10} neue Karten am Tag.\zusatz{Eine Karte ist immer wieder falsch? Teil sie in kleine Karten auf.}}
+
+\karte{7}{Du hast eine Karte aus Fach 5 gewusst. Was jetzt?}{%
+  \textbf{Fertig!} Sie kommt aus dem Kasten, heb sie auf. Vor der Klassenarbeit gehst du die fertigen Karten noch einmal durch; was du nicht mehr weißt, kommt in Fach 1.}
+
+\karte{8}{Im Unterricht: Wann schreibst du eine Karte? Und wenn du die Antwort nicht weißt?}{%
+  Bei einem neuen Wort, einer Regel, einer Formel. Fehlt die Zeit: nur die Frage. Antwort unklar: erst Heft und Buch, dann die Lehrkraft. Prüf eine KI mit dem Buch.}
+
+\end{document}
