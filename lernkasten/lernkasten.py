@@ -1,31 +1,31 @@
 # -*- coding: utf-8 -*-
 """
-Lernkasten DIN A7 – fünf Fächer, braune Wellpappe
-=================================================
+Learning box A7 – five compartments, brown corrugated cardboard
+===============================================================
 
-Parametrische FreeCAD-Konstruktion für NgarumaVTC.
+Parametric FreeCAD design.
 
-Aufruf (headless):   freecadcmd lernkasten.py
-Kartonstärke testen: LERNKASTEN_T=3 freecadcmd lernkasten.py
+Run (headless):        freecadcmd lernkasten.py
+Other cardboard:       LERNKASTEN_T=3 freecadcmd lernkasten.py
 
-Aufbau:
-  1. Fünf Innenkästen ohne Boden, oben offen, gleich breit und hoch,
-     verschieden tief. Je Kasten: 2 Stirnwände über die ganze Breite (die
-     Trennwände reichen bis an die Außen-Längsseiten) und 2 Längsseiten
-     zwischen den Stirnwänden. Die 4 senkrechten Ecken außen mit Papierwinkeln.
-  2. Die fünf Innenkästen aneinander geklebt (Trennwand = 2 Stirnwände).
-  3. Außenkasten ohne Winkel mit Weißleim in Streifen auf den Block: Boden unter
-     den Block, Stirnwände an die Enden, Längsseiten über alles.
+Design:
+  1. Five inner boxes without a bottom, open at the top, all the same width and
+     height, of different depth. Each box: 2 end walls across the full width (the
+     dividers reach the outer long walls) and 2 long walls between the end walls.
+     The 4 upright corners glued outside with paper angles.
+  2. The five inner boxes glued together in a row (divider = 2 end walls).
+  3. Outer box without angles, white glue in lines onto the block: bottom under
+     the block, end walls at the ends, long walls over everything.
 
-Wellen in allen Wänden senkrecht (von oben sieht man in die Wellen), im
-Außenboden längs.
+Flutes upright in all walls (from above you look into the flutes), lengthwise in
+the outer bottom.
 
-Erzeugt in ./build/:
-  lernkasten.FCStd   Zusammenbau + Parameter
-  lernkasten.step    Zusammenbau
-  dxf/<teil>.dxf     Einzelteile (Layer AUSSEN, Wellenpfeil auf INFO)
-  zuschnitt.pdf      Teileliste, Streifenplan eines Satzes, Papierstreifen, Bedarf
-  bogen.dxf/.pdf     Nest auf einem Wellpappbogen
+Writes to ./build/:
+  lernkasten.FCStd   assembly + parameters
+  lernkasten.step    assembly
+  dxf/<part>.dxf     single parts (layer AUSSEN, flute arrow on INFO)
+  zuschnitt.pdf      parts list, strip plan of one set, paper strips, material (German sheet)
+  bogen.dxf/.pdf     nest on one cardboard sheet
   montage.pdf        assembly instructions, English with Kiswahili
   montage.de.pdf     the same in German
 """
@@ -40,45 +40,45 @@ import Part
 V = App.Vector
 
 # ═════════════════════════════════════════════════════════════════════
-#  PARAMETER  (alle Maße in mm)
+#  PARAMETERS  (all sizes in mm)
 # ═════════════════════════════════════════════════════════════════════
 
-T = float(os.environ.get("LERNKASTEN_T", "4.0"))   # Kartonstärke – AM ECHTEN KARTON MESSEN!
-K = 0.1            # Dicke Kopierpapier 80 g/m² (nur Info, nicht im Modell)
+T = float(os.environ.get("LERNKASTEN_T", "4.0"))   # cardboard thickness – MEASURE THE REAL CARDBOARD!
+K = 0.1            # thickness of copy paper 80 g/m² (info only, not in the model)
 
-CARD_W, CARD_H = 105.0, 74.0   # DIN A7, quer stehend
-PLAY_W = 4.0                   # Luft der Karte in der Breite
+CARD_W, CARD_H = 105.0, 74.0   # A7, standing landscape
+PLAY_W = 4.0                   # play of the card across its width
 
-FACH = [25.0, 40.0, 60.0, 90.0, 135.0]   # lichte Fachlängen, Fach 1 … 5
+FACH = [25.0, 40.0, 60.0, 90.0, 135.0]   # inside lengths, compartment 1 … 5
 
-H = 50.0           # Außenhöhe
+H = 50.0           # outside height
 
-ANGLE_LEG = 15.0   # Schenkelbreite der Papierwinkel (Streifen 2 × so breit)
-PAPER_SHEET = (210.0, 297.0)   # Kopierpapier A4, 80 g/m²
+ANGLE_LEG = 15.0   # leg width of the paper angles (strip twice as wide)
+PAPER_SHEET = (210.0, 297.0)   # copy paper A4, 80 g/m²
 
-# Serie
-BOARD = (1200.0, 800.0)      # Wellpappbogen; Wellen laufen parallel zur 2. Zahl
-BOARD_MARGIN = 10.0          # Randabstand
-TRIM = 5.0                   # Randschnitt am Bogen je Kante (Streifenplan)
-GAP = 2.0                    # Teileabstand im Nest
+# Series
+BOARD = (1200.0, 800.0)      # cardboard sheet; flutes run parallel to the 2nd number
+BOARD_MARGIN = 10.0          # margin
+TRIM = 5.0                   # trim cut per sheet edge (strip plan)
+GAP = 2.0                    # gap between parts in the nest
 N_BOXES = 120
-SCRAP = 0.05                 # Ausschuss-Zuschlag
+SCRAP = 0.05                 # scrap allowance
 
 FONT = "'Latin Modern Roman', 'CMU Serif', serif"
 
 # ═════════════════════════════════════════════════════════════════════
-#  Abgeleitete Maße
+#  Derived sizes
 # ═════════════════════════════════════════════════════════════════════
 
-WI = CARD_W + PLAY_W           # lichte Breite
-HI = H - T                     # Wandhöhe Innenkasten (steht auf dem Außenboden)
-WB = WI + 2 * T                # Breite Block (= Innenkasten außen)
-LBOX = [l + 2 * T for l in FACH]   # Länge der Innenkästen außen
-LB = sum(LBOX)                 # Länge Block
-L = LB + 2 * T                 # Außenlänge
-W = WB + 2 * T                 # Außenbreite
+WI = CARD_W + PLAY_W           # inside width
+HI = H - T                     # wall height of an inner box (stands on the outer bottom)
+WB = WI + 2 * T                # width of the block (= inner box outside)
+LBOX = [l + 2 * T for l in FACH]   # outside lengths of the inner boxes
+LB = sum(LBOX)                 # length of the block
+L = LB + 2 * T                 # outside length
+W = WB + 2 * T                 # outside width
 
-BOX_X = []                     # x-Anfang je Innenkasten
+BOX_X = []                     # x start of each inner box
 _x = T
 for _l in LBOX:
     BOX_X.append(_x)
@@ -96,9 +96,9 @@ def log(*a):
 
 
 # ═════════════════════════════════════════════════════════════════════
-#  Teile
-#  2D-Zuschnitt: u = quer zur Welle, v = entlang der Welle.
-#  Im Bogen laufen die Wellen in v-Richtung, Teile werden nie gedreht.
+#  Parts
+#  2D cutting: u = across the flutes, v = along the flutes.
+#  On the sheet the flutes run in v; parts are never turned.
 # ═════════════════════════════════════════════════════════════════════
 
 def rect(u0, v0, u1, v1):
@@ -110,7 +110,7 @@ def box(x0, y0, z0, dx, dy, dz):
     return Part.makeBox(dx, dy, dz, V(x0, y0, z0))
 
 
-# Teile-Tabelle: Schlüssel → (quer, entlang, Stück, deutsch, englisch, kiswahili)
+# Parts table: key → (across, along, pcs, german, english, kiswahili)
 def part_table():
     p = {}
     p["A"] = (L, H, 2, "Außen-Längsseite", "Outer long wall", "Ukuta mrefu wa nje")
@@ -126,24 +126,24 @@ def part_table():
 
 
 def build_parts():
-    """Rückgabe: prof {key: (face2d, stück, de, en, sw)}, asm [(name, key, solid)]."""
+    """Returns prof {key: (face2d, pcs, de, en, sw)}, asm [(name, key, solid)]."""
     tab = part_table()
     prof = {k: (rect(0, 0, a, b), c, de, en, sw) for k, (a, b, c, de, en, sw) in tab.items()}
     asm = []
-    # Außenkasten
-    asm.append(("Aussen_Boden", "U", box(T, T, 0, LB, WB, T)))
-    asm.append(("Aussen_Stirn_Fach1", "E", box(0, T, 0, T, WB, H)))
-    asm.append(("Aussen_Stirn_Fach5", "E", box(L - T, T, 0, T, WB, H)))
-    asm.append(("Aussen_Seite_vorn", "A", box(0, 0, 0, L, T, H)))
-    asm.append(("Aussen_Seite_hinten", "A", box(0, W - T, 0, L, T, H)))
-    # Innenkästen ohne Boden: Stirnwände über die ganze Breite, Längsseiten dazwischen
+    # Outer box
+    asm.append(("Outer_bottom", "U", box(T, T, 0, LB, WB, T)))
+    asm.append(("Outer_end_1", "E", box(0, T, 0, T, WB, H)))
+    asm.append(("Outer_end_5", "E", box(L - T, T, 0, T, WB, H)))
+    asm.append(("Outer_side_front", "A", box(0, 0, 0, L, T, H)))
+    asm.append(("Outer_side_back", "A", box(0, W - T, 0, L, T, H)))
+    # Inner boxes without bottom: end walls across the full width, long walls between them
     for i, (x0, lb, f) in enumerate(zip(BOX_X, LBOX, FACH)):
         n = i + 1
-        asm.append(("Kasten%d_Stirn_a" % n, "S", box(x0, T, T, T, WB, HI)))
-        asm.append(("Kasten%d_Stirn_b" % n, "S", box(x0 + lb - T, T, T, T, WB, HI)))
-        asm.append(("Kasten%d_Seite_vorn" % n, "L%d" % n, box(x0 + T, T, T, f, T, HI)))
-        asm.append(("Kasten%d_Seite_hinten" % n, "L%d" % n, box(x0 + T, W - 2 * T, T, f, T, HI)))
-    # Stückzahlen gegen Zusammenbau prüfen
+        asm.append(("Box%d_End_a" % n, "S", box(x0, T, T, T, WB, HI)))
+        asm.append(("Box%d_End_b" % n, "S", box(x0 + lb - T, T, T, T, WB, HI)))
+        asm.append(("Box%d_Side_front" % n, "L%d" % n, box(x0 + T, T, T, f, T, HI)))
+        asm.append(("Box%d_Side_back" % n, "L%d" % n, box(x0 + T, W - 2 * T, T, f, T, HI)))
+    # Check the piece counts against the assembly
     for k, (_, cnt, *_r) in prof.items():
         got = sum(1 for _, kk, _ in asm if kk == k)
         assert got == cnt, "%s: %d im Zusammenbau, %d in der Liste" % (k, got, cnt)
@@ -151,23 +151,23 @@ def build_parts():
 
 
 def angles_of_box(lb):
-    """Papierwinkel eines Innenkastens: Liste (Kante, Länge). Ohne Boden nur die
-    4 senkrechten Ecken."""
+    """Paper angles of one inner box: list (edge, length). Without a bottom only the
+    4 upright corners."""
     return [("vertical", HI)] * 4
 
 
 def angle_solids(x0, lb):
-    """Nur zur Darstellung: Papierwinkel als dünne Platten außen am Innenkasten."""
-    k, a = 0.6, ANGLE_LEG        # optisch etwas dicker als echt
+    """For drawing only: paper angles as thin plates outside the inner box."""
+    k, a = 0.6, ANGLE_LEG        # drawn a little thicker than real
     y0, y1 = T, T + WB
     z0, z1 = T, H
     x1 = x0 + lb
     s = []
     for xc, sx in ((x0, 1), (x1, -1)):
         for yc, sy in ((y0, 1), (y1, -1)):
-            # Schenkel auf der Längsseite
+            # leg on the long wall
             s.append(box(xc if sx > 0 else xc - a, yc - k if sy > 0 else yc, z0, a, k, z1 - z0))
-            # Schenkel auf der Stirnseite
+            # leg on the end wall
             s.append(box(xc - k if sx > 0 else xc, yc if sy > 0 else yc - a, z0, k, a, z1 - z0))
     return s
 
@@ -182,48 +182,48 @@ def box_overlap(a, b):
 def check_assembly(asm):
     # Every part is an axis-parallel box, so bounding boxes give the exact overlap and contact.
     # Shape.common() and distToShape() segfault in OCCT 7.9.3 (FreeCAD 1.1.4, Dec 2026).
-    log("— Prüfung Zusammenbau —")
+    log("— Assembly check —")
     ok = True
     for i in range(len(asm)):
         for j in range(i + 1, len(asm)):
             dx, dy, dz = box_overlap(asm[i][2], asm[j][2])
             v = max(dx, 0) * max(dy, 0) * max(dz, 0)
             if v > 1e-6:
-                log("  KOLLISION %s / %s: %.4f mm³" % (asm[i][0], asm[j][0], v))
+                log("  COLLISION %s / %s: %.4f mm³" % (asm[i][0], asm[j][0], v))
                 ok = False
     for n, _, s in asm:
         touching = [m for m, _, o in asm if m != n and min(box_overlap(s, o)) > -1e-6]
         if not touching:
-            log("  %s berührt kein anderes Teil!" % n)
+            log("  %s touches no other part!" % n)
             ok = False
     comp = Part.makeCompound([s for _, _, s in asm])
     bb = comp.BoundBox
     vol = sum(s.Volume for _, _, s in asm)
-    log("  Außenmaß: %.1f × %.1f × %.1f mm" % (bb.XLength, bb.YLength, bb.ZLength))
-    log("  Lichte Breite %.1f mm (Karte %.0f), lichte Höhe %.1f mm – Karte ragt %.0f mm heraus"
+    log("  Outside: %.1f × %.1f × %.1f mm" % (bb.XLength, bb.YLength, bb.ZLength))
+    log("  Inside width %.1f mm (card %.0f), inside height %.1f mm – card sticks out %.0f mm"
         % (WI, CARD_W, HI, CARD_H - HI))
     for k, l in enumerate(FACH):
-        log("  Fach %d: %.0f mm lichte Länge ≈ %d Karten" % (k + 1, l, int(l / 0.25)))
+        log("  Compartment %d: %.0f mm inside length ≈ %d cards" % (k + 1, l, int(l / 0.25)))
     assert WI >= CARD_W and HI < CARD_H
     assert abs(bb.XLength - L) < 1e-6 and abs(bb.YLength - W) < 1e-6 and abs(bb.ZLength - H) < 1e-6
-    # Hohlraum = Fächer: Gesamtvolumen − Material muss Summe der Fächer ergeben
+    # Hollow space = compartments: total volume − material must equal the sum of the compartments
     cav = L * W * H - vol
     exp = sum(FACH) * WI * HI
     if abs(cav - exp) > 1e-3:
-        log("  Hohlraum %.0f mm³ ≠ Fächer %.0f mm³" % (cav, exp))
+        log("  Hollow space %.0f mm³ ≠ compartments %.0f mm³" % (cav, exp))
         ok = False
-    log("  Kollisionsprüfung, Berührung, Hohlraum: %s" % ("OK" if ok else "FEHLER"))
+    log("  Collision, contact, hollow space: %s" % ("OK" if ok else "ERROR"))
     if not ok:
-        raise RuntimeError("Zusammenbau fehlerhaft")
+        raise RuntimeError("assembly faulty")
 
 
 # ═════════════════════════════════════════════════════════════════════
-#  Papierstreifen
+#  Paper strips
 # ═════════════════════════════════════════════════════════════════════
 
 def paper_strips():
-    """Alle Winkel eines Kastens, Streifenbreite 2·ANGLE_LEG.
-    Rückgabe: [(länge, anzahl, kasten)], Streifen pro Bogen, Bögen je Kasten."""
+    """All angles of one box, strip width 2·ANGLE_LEG.
+    Returns [(length, count, box)], strips per sheet, sheets per box."""
     rows = []
     lengths = []
     for i, lb in enumerate(LBOX):
@@ -238,8 +238,8 @@ def paper_strips():
     strips_per_sheet = int(min(PAPER_SHEET) // sw)
     too_long = [x for x in lengths if x > long_side]
     if too_long:
-        raise RuntimeError("Papierwinkel länger als Bogen: %s" % too_long)
-    # First-Fit-Decreasing auf Streifen der Bogenlänge
+        raise RuntimeError("paper angle longer than the sheet: %s" % too_long)
+    # First fit decreasing on strips of the sheet length
     bins = []
     for ln in sorted(lengths, reverse=True):
         for b in bins:
@@ -253,7 +253,7 @@ def paper_strips():
 
 
 # ═════════════════════════════════════════════════════════════════════
-#  DXF R12 (nur LINE / TEXT)
+#  DXF R12 (LINE / TEXT only)
 # ═════════════════════════════════════════════════════════════════════
 
 class DXF:
@@ -284,7 +284,7 @@ class DXF:
                 self.line(e.Vertexes[0].Point, e.Vertexes[-1].Point, "AUSSEN")
 
     def flute_arrow(self, f):
-        """Pfeil entlang der Welle (v-Richtung) auf Layer INFO."""
+        """Arrow along the flutes (v) on layer INFO."""
         bb = f.BoundBox
         cx = bb.XMin + min(12.0, bb.XLength / 2)
         y0, y1 = bb.YMin + 0.2 * bb.YLength, bb.YMin + 0.8 * bb.YLength
@@ -312,7 +312,7 @@ class DXF:
 
 
 def dxf_check(path, expected_loops):
-    """Liest die DXF zurück und prüft, dass alle Schnittkonturen (AUSSEN) geschlossen sind."""
+    """Reads the DXF back and checks that all cut contours (AUSSEN) are closed."""
     with open(path) as fh:
         tok = [x.strip() for x in fh.read().splitlines()]
     pairs = list(zip(tok[0::2], tok[1::2]))
@@ -359,10 +359,10 @@ def dxf_check(path, expected_loops):
             seen.add(n)
             stack.extend(adj[n])
     ok = not bad and loops == expected_loops
-    log("  %s: %d Konturen (erwartet %d), offene Enden: %d → %s"
-        % (os.path.relpath(path, OUT), loops, expected_loops, len(bad), "OK" if ok else "FEHLER"))
+    log("  %s: %d contours (expected %d), open ends: %d → %s"
+        % (os.path.relpath(path, OUT), loops, expected_loops, len(bad), "OK" if ok else "ERROR"))
     if not ok:
-        raise RuntimeError("DXF-Prüfung fehlgeschlagen: " + path)
+        raise RuntimeError("DXF check failed: " + path)
 
 
 def moved(face, x, y):
@@ -389,7 +389,7 @@ def write_dxf_faces(path, faces, labels=True, frame=None):
 
 
 # ═════════════════════════════════════════════════════════════════════
-#  Nesting: MaxRects (Best Short Side Fit), ohne Drehung (Wellenrichtung!)
+#  Nesting: MaxRects (best short side fit), no rotation (flute direction!)
 # ═════════════════════════════════════════════════════════════════════
 
 class MaxRects:
@@ -475,20 +475,20 @@ def check_nest(faces, x0, y0, x1, y1, what):
             dy = max(b.YMin - a.YMax, a.YMin - b.YMax)
             if max(dx, dy) < GAP - 1e-6:
                 bad += 1
-    log("  %s: %d Teile, Abstand ≥ %.0f mm, innerhalb der Fläche → %s"
-        % (what, len(faces), GAP, "OK" if not bad else "FEHLER (%d)" % bad))
+    log("  %s: %d parts, gap ≥ %.0f mm, inside the area → %s"
+        % (what, len(faces), GAP, "OK" if not bad else "ERROR (%d)" % bad))
     if bad:
-        raise RuntimeError("Nesting fehlerhaft: " + what)
+        raise RuntimeError("nesting faulty: " + what)
 
 
 # ═════════════════════════════════════════════════════════════════════
-#  SVG-Hilfen
+#  SVG helpers
 # ═════════════════════════════════════════════════════════════════════
 
-CARD = (0xc4, 0x93, 0x5a)       # Wellpappe braun
+CARD = (0xc4, 0x93, 0x5a)       # brown corrugated cardboard
 CARD_ALT = (0xa8, 0x78, 0x45)
 CARD_OUT = (0xd6, 0xae, 0x7a)
-PAPER = (0xf4, 0xef, 0xe1)      # Kopierpapier
+PAPER = (0xf4, 0xef, 0xe1)      # copy paper
 INK = "#3b2a1a"
 ACCENT = "#7a3e12"
 
@@ -513,7 +513,7 @@ def text(x, y, s, size=3.5, anchor="start", style="", fill="#1a1a1a"):
 
 
 def text_runs(x, y, runs, size=3.5, anchor="start"):
-    """Eine Zeile aus mehreren Abschnitten [(text, style, fill)]."""
+    """One line of several runs [(text, style, fill)]."""
     out = ('<text x="%.2f" y="%.2f" font-size="%.2f" text-anchor="%s" xml:space="preserve">'
            % (x, y, size, anchor))
     for s, style, fill in runs:
@@ -524,7 +524,7 @@ def text_runs(x, y, runs, size=3.5, anchor="start"):
 
 
 def rect_svg(x, y, w, h, fill="#e6c79c", stroke=INK, sw=0.3, flutes=True, pitch=2.5):
-    """Rechteck mit senkrechten Linien = Wellenrichtung."""
+    """Rectangle with upright lines = flute direction."""
     out = ('<rect x="%.3f" y="%.3f" width="%.3f" height="%.3f" fill="%s" stroke="%s" '
            'stroke-width="%g"/>\n' % (x, y, w, h, fill, stroke, sw))
     if flutes and w > 2 * pitch:
@@ -545,7 +545,7 @@ def to_pdf(svg_path, pdf_path):
                        check=True, capture_output=True)
         return True
     except Exception as ex:   # noqa
-        log("  (PDF-Export übersprungen: %s)" % ex)
+        log("  (PDF export skipped: %s)" % ex)
         return False
 
 
@@ -565,11 +565,11 @@ def svgs_to_pdf(svgs, pdf_path):
         for q in pdfs:
             os.remove(q)
     except Exception as ex_:   # noqa
-        log("  (pdfunite fehlt – Einzel-PDFs bleiben: %s)" % ex_)
+        log("  (pdfunite missing – single PDFs stay: %s)" % ex_)
 
 
 # ═════════════════════════════════════════════════════════════════════
-#  Zeichnungen: Satz und Bogen
+#  Drawings: one set and one sheet
 # ═════════════════════════════════════════════════════════════════════
 
 def nest_svg(faces, area_w, area_h, x0, y0, scale, outline):
@@ -593,7 +593,7 @@ def nest_svg(faces, area_w, area_h, x0, y0, scale, outline):
 
 
 def _ffd(items, cap):
-    """First-Fit-Decreasing, items [(länge, key)] → Streifen [[(länge, key)]]."""
+    """First fit decreasing, items [(length, key)] → strips [[(length, key)]]."""
     bins = []
     for it in sorted(items, key=lambda t: (-t[0], t[1])):
         for b in bins:
@@ -602,19 +602,19 @@ def _ffd(items, cap):
                 break
         else:
             if it[0] > cap + 1e-6:
-                raise RuntimeError("Teil %s (%.0f mm) passt in keinen Streifen" % (it[1], it[0]))
+                raise RuntimeError("part %s (%.0f mm) fits in no strip" % (it[1], it[0]))
             bins.append([it])
     return bins
 
 
 def set_strips(prof):
-    """Streifenplan für einen Kasten, auf Arbeitsschritte statt auf Fläche optimiert.
+    """Strip plan for one box, optimised for fewer steps rather than less area.
 
-    Erst der Bodenstreifen (Breite WB quer zur Welle) längs der Welle über die ganze
-    Bogenseite BOARD[1], dann aus dem Rest die Wandstreifen quer zur Welle. Teile einer
-    Sorte (A, E, S, L) bleiben in einem Streifen; Streifen gleicher Breite werden
-    zusammengelegt, wenn sie hintereinander passen.
-    Rückgabe [(breite, länge_max, längs_welle, [(länge, key)])], Teile absteigend."""
+    First the bottom strip (width WB across the flutes) along the flutes over the whole
+    sheet side BOARD[1], then the wall strips across the flutes from the rest. Parts of one
+    kind (A, E, S, L) stay in one strip; strips of the same width are joined when they
+    fit one behind the other.
+    Returns [(width, max_length, along_flutes, [(length, key)])], parts descending."""
     U, Vv = BOARD[0] - 2 * TRIM, BOARD[1] - 2 * TRIM
     bottoms, walls, wb = [], {}, None
     for k, (face, cnt, *_r) in prof.items():
@@ -641,7 +641,7 @@ def set_strips(prof):
             else:
                 merged.append(list(b))
         out += [(w, ru, False, sorted(m, key=lambda t: (-t[0], t[1]))) for m in merged]
-    # alle Teile genau einmal
+    # every part exactly once
     got = {}
     for *_r, st in out:
         for _, k in st:
@@ -655,13 +655,13 @@ def mm(v):
 
 
 def zuschnitt(prof, plan, strips, board_info):
-    """Seite A4 quer: Teileliste, Papierwinkel, Bedarf; rechts der Streifenplan eines
-    Satzes mit den Arbeitsschritten (Anschlagmaße von groß nach klein)."""
+    """A4 landscape page (German workshop sheet): parts list, paper angles, material; on the
+    right the strip plan of one set with its steps (fence sizes from large to small)."""
     Wp, Hp = 297.0, 210.0
     b = text(12, 16, "Lernkasten A7 aus Wellpappe – Zuschnitt", 6.5, style="b")
     b += text(12, 23, "Außenmaß %.0f × %.0f × %.0f mm · Kartonstärke t = %.2f mm · "
               "Striche = Wellenrichtung" % (L, W, H, T), 3.6, style="i")
-    # Tabelle links
+    # Table on the left
     y = 34
     cols = (12, 22, 70, 84, 104)
     b += text(cols[0], y, "Teil", 3.4, style="b")
@@ -713,7 +713,7 @@ def zuschnitt(prof, plan, strips, board_info):
         b += text(12, y, ln, 3.3)
         y += 4.4
     if y > Hp - 8:
-        log("  WARNUNG: Zuschnittblatt läuft über (y = %.0f)" % y)
+        log("  WARNING: cutting sheet overflows (y = %.0f)" % y)
     b += zuschnitt_plan(plan, 138, 34, Wp - 138 - 10, Hp - 8)
     p = os.path.join(OUT, "zuschnitt.svg")
     with open(p, "w", encoding="utf-8") as fh:
@@ -722,7 +722,7 @@ def zuschnitt(prof, plan, strips, board_info):
 
 
 def zuschnitt_plan(plan, x0, y0, ww, y_max):
-    """Rechte Blatthälfte: Streifen im Maßstab, darunter Ablängtabelle."""
+    """Right half of the sheet: strips to scale, cutting-to-length table below."""
     b = text(x0, y0, "1  Streifen schneiden", 3.8, style="b")
     y = y0 + 5.2
     for ln in wrap("Vom Bogen %s × %s (Wellen parallel zur Seite %s) zuerst %s mm Rand abschneiden, "
@@ -742,13 +742,13 @@ def zuschnitt_plan(plan, x0, y0, ww, y_max):
                                    else "quer zur Welle", mm(used)), "", "#1a1a1a")], 3.0)
         y += 1.4
         h = w * sc
-        # Streifen als Ganzes (Rest hell), Teile darauf
+        # The whole strip (rest light), the parts on it
         b += ('<rect x="%.2f" y="%.2f" width="%.2f" height="%.2f" fill="#f5f0e6" stroke="#888" '
               'stroke-width="0.2" stroke-dasharray="1,0.7"/>\n' % (x0, y, cap * sc, h))
         xx = x0
         for ln, k in st:
             pw = ln * sc
-            if along:      # Wellen längs des Streifens → waagrechte Striche
+            if along:      # flutes along the strip → horizontal lines
                 b += rect_svg(xx, y, pw, h, flutes=False, sw=0.25)
                 d = "".join("M%.2f,%.2f H%.2f " % (xx, y + j * 1.2, xx + pw)
                             for j in range(1, int(h / 1.2)))
@@ -765,7 +765,7 @@ def zuschnitt_plan(plan, x0, y0, ww, y_max):
     b += text(x0, y - 2.5, "Maßstab 1 : %.1f · gestrichelt = Rest, Abfall oder für den nächsten "
               "Kasten" % (1 / sc), 2.8, style="i", fill="#555")
     y += 5
-    # Ablängen: ein Anschlagmaß nach dem anderen, von groß nach klein
+    # Cutting to length: one fence size after the other, from large to small
     b += text(x0, y, "2  Ablängen", 3.8, style="b")
     y += 5.2
     for ln in wrap("Anschlag einstellen, alle Teile dieser Länge schneiden, dann das nächste "
@@ -798,7 +798,7 @@ def zuschnitt_plan(plan, x0, y0, ww, y_max):
     b += text(x0, y + 1, "%d Streifen, %d Anschlagmaße, %d Schnitte (ohne Rand). Reststücke sind "
               "Abfall." % (len(plan), n_set, n_cut), 2.9, style="i")
     if y + 1 > y_max:
-        log("  WARNUNG: Streifenplan läuft über (y = %.0f)" % (y + 1))
+        log("  WARNING: strip plan overflows (y = %.0f)" % (y + 1))
     return b
 
 
@@ -818,10 +818,10 @@ def bogen_svg(faces, n, boards):
 
 
 # ═════════════════════════════════════════════════════════════════════
-#  Isometrische Darstellung (Maleralgorithmus über B-Rep-Flächen)
+#  Isometric view (painter's algorithm over B-rep faces)
 # ═════════════════════════════════════════════════════════════════════
 
-VIEW = V(-0.45, -1.0, 0.75).normalize()          # zum Betrachter
+VIEW = V(-0.45, -1.0, 0.75).normalize()          # towards the viewer
 RIGHT = V(0, 0, 1).cross(VIEW).normalize()
 UP = VIEW.cross(RIGHT).normalize()
 LIGHT = V(-0.35, -0.55, 1.0).normalize()
@@ -854,9 +854,9 @@ def iso_polys(solids):
 
 
 def _in_front(a, b, eps=1e-6):
-    """Achsparallele Quader: liegt a vor b (zum Betrachter hin)? None = unklar."""
+    """Axis-parallel boxes: is a in front of b (towards the viewer)? None = unclear."""
     for lo, hi, d in (("XMin", "XMax", VIEW.x), ("YMin", "YMax", VIEW.y), ("ZMin", "ZMax", VIEW.z)):
-        if getattr(a, hi) <= getattr(b, lo) + eps:      # a liegt auf der Minus-Seite von b
+        if getattr(a, hi) <= getattr(b, lo) + eps:      # a lies on the minus side of b
             return d < 0
         if getattr(b, hi) <= getattr(a, lo) + eps:
             return d > 0
@@ -864,16 +864,16 @@ def _in_front(a, b, eps=1e-6):
 
 
 def _paint_order(parts):
-    """Topologische Sortierung nach Trennachse, Rückfall auf Tiefe der Mitte."""
+    """Topological sort by separating axis, falling back to the depth of the centre."""
     n = len(parts)
-    after = [set() for _ in range(n)]   # after[i]: j wird nach i gemalt
+    after = [set() for _ in range(n)]   # after[i]: j is painted after i
     indeg = [0] * n
     for i in range(n):
         for j in range(i + 1, n):
             f = _in_front(parts[i][4], parts[j][4])
             if f is None:
                 continue
-            a, b = (j, i) if f else (i, j)   # hinteres zuerst
+            a, b = (j, i) if f else (i, j)   # the one behind first
             if b not in after[a]:
                 after[a].add(b)
                 indeg[b] += 1
@@ -881,7 +881,7 @@ def _paint_order(parts):
     ready = [k for k in ready if indeg[k] == 0]
     done = set()
     while len(out) < n:
-        if not ready:   # Zyklus: nach Tiefe auflösen
+        if not ready:   # cycle: resolve by depth
             ready = [min((k for k in range(n) if k not in done), key=lambda k: parts[k][0])]
         k = ready.pop(0)
         if k in done:
@@ -929,7 +929,7 @@ def iso_svg(solids, x0, y0, w, h, labels=True, sw=0.18):
 #  Assembly instructions (English with Kiswahili, or German)
 # ═════════════════════════════════════════════════════════════════════
 
-TOOLS = [   # (englisch, kiswahili, deutsch)
+TOOLS = [   # (english, kiswahili, german)
     ("Sharp cutter knife, spare blades", "Kisu kikali (cutter) na vipande vya akiba",
      "Scharfes Cuttermesser, Ersatzklingen"),
     ("Steel ruler, square, pencil, cutting board",
@@ -1168,9 +1168,9 @@ def montage(prof, asm, strips, langs=EN_SW, name="montage"):
 
     # Page 2: inner box
     x0, lb = BOX_X[2], LBOX[2]
-    own = [(n, k, s) for n, k, s in asm if n.startswith("Kasten3_")]
-    expl = {"Seite_vorn": V(0, -40, 0), "Seite_hinten": V(0, 40, 0),
-            "Stirn_a": V(-35, 0, 0), "Stirn_b": V(35, 0, 0)}
+    own = [(n, k, s) for n, k, s in asm if n.startswith("Box3_")]
+    expl = {"Side_front": V(0, -40, 0), "Side_back": V(0, 40, 0),
+            "End_a": V(-35, 0, 0), "End_b": V(35, 0, 0)}
     ex = []
     for n, k, s in own:
         s2 = s.copy()
@@ -1181,7 +1181,7 @@ def montage(prof, asm, strips, langs=EN_SW, name="montage"):
     row = []
     for i in range(5):
         for n, k, s in asm:
-            if n.startswith("Kasten%d_" % (i + 1)):
+            if n.startswith("Box%d_" % (i + 1)):
                 s2 = s.copy()
                 s2.translate(V(i * 18, 0, 0))
                 row.append((None, s2, color(k)))
@@ -1201,9 +1201,9 @@ def montage(prof, asm, strips, langs=EN_SW, name="montage"):
     pages.append(b)
 
     # Page 3: outer box
-    expl = {"Aussen_Boden": V(0, 0, -40), "Aussen_Stirn_Fach1": V(-60, 0, 0),
-            "Aussen_Stirn_Fach5": V(60, 0, 0), "Aussen_Seite_vorn": V(0, -70, 0),
-            "Aussen_Seite_hinten": V(0, 70, 0)}
+    expl = {"Outer_bottom": V(0, 0, -40), "Outer_end_1": V(-60, 0, 0),
+            "Outer_end_5": V(60, 0, 0), "Outer_side_front": V(0, -70, 0),
+            "Outer_side_back": V(0, 70, 0)}
     ex = []
     for n, k, s in asm:
         s2 = s.copy()
@@ -1246,24 +1246,24 @@ def montage(prof, asm, strips, langs=EN_SW, name="montage"):
 
 
 # ═════════════════════════════════════════════════════════════════════
-#  FreeCAD-Dokument, Exporte
+#  FreeCAD document, exports
 # ═════════════════════════════════════════════════════════════════════
 
 def build_document(asm):
-    doc = App.newDocument("Lernkasten_Karton")
+    doc = App.newDocument("Learning_box")
     sp = doc.addObject("Spreadsheet::Sheet", "Parameter")
-    rows = [("t", T, "Kartonstärke"), ("L", L, "Außenlänge"), ("W", W, "Außenbreite"),
-            ("H", H, "Außenhöhe"), ("WI", WI, "lichte Breite"), ("HI", HI, "lichte Höhe"),
-            ("angle_leg", ANGLE_LEG, "Papierwinkel Schenkel")]
-    sp.set("A1", "Name"), sp.set("B1", "Wert [mm]"), sp.set("C1", "Bedeutung")
+    rows = [("t", T, "cardboard thickness"), ("L", L, "outside length"), ("W", W, "outside width"),
+            ("H", H, "outside height"), ("WI", WI, "inside width"), ("HI", HI, "inside height"),
+            ("angle_leg", ANGLE_LEG, "paper angle leg")]
+    sp.set("A1", "Name"), sp.set("B1", "Value [mm]"), sp.set("C1", "Meaning")
     for i, (n, v, d) in enumerate(rows):
         sp.set("A%d" % (i + 2), n)
         sp.set("B%d" % (i + 2), "%g" % v)
         sp.set("C%d" % (i + 2), d)
     for i, a in enumerate(FACH):
-        sp.set("A%d" % (len(rows) + 2 + i), "Fach%d" % (i + 1))
+        sp.set("A%d" % (len(rows) + 2 + i), "Compartment%d" % (i + 1))
         sp.set("B%d" % (len(rows) + 2 + i), "%g" % a)
-        sp.set("C%d" % (len(rows) + 2 + i), "lichte Länge")
+        sp.set("C%d" % (len(rows) + 2 + i), "inside length")
     groups = {}
     objs = []
     for n, k, s in asm:
@@ -1285,50 +1285,50 @@ def build_document(asm):
 
 def main():
     os.makedirs(os.path.join(OUT, "dxf"), exist_ok=True)
-    log("Lernkasten A7 Karton: %.1f × %.1f × %.1f mm, t = %.2f, Fächer %s"
+    log("Learning box A7 cardboard: %.1f × %.1f × %.1f mm, t = %.2f, compartments %s"
         % (L, W, H, T, " / ".join("%g" % f for f in FACH)))
     prof, asm = build_parts()
     check_assembly(asm)
 
-    log("— DXF Einzelteile —")
+    log("— DXF single parts —")
     for k, (face, cnt, de, en, sw) in prof.items():
-        name = de.lower().replace(" ", "_").replace("ä", "ae").replace("ß", "ss")
+        name = en.lower().replace(",", "").replace(" ", "_")
         write_dxf_faces(os.path.join(OUT, "dxf", "%s_%s.dxf" % (k, name)),
                         [(k, moved(face, 0, 0))], labels=False)
 
-    log("— Papierwinkel —")
+    log("— Paper angles —")
     strips = paper_strips()
     rows, n_ang, n_strips, per_sheet, sheets = strips
-    log("  %d Winkel je Kasten → %d Streifen %.0f × %.0f → %.2f Blatt A4 (%d Streifen/Blatt)"
+    log("  %d angles per box → %d strips %.0f × %.0f → %.2f sheets A4 (%d strips/sheet)"
         % (n_ang, n_strips, 2 * ANGLE_LEG, max(PAPER_SHEET), sheets, per_sheet))
 
-    log("— Bogennest %.0f × %.0f —" % BOARD)
+    log("— Sheet nest %.0f × %.0f —" % BOARD)
     uw, uh = BOARD[0] - 2 * BOARD_MARGIN, BOARD[1] - 2 * BOARD_MARGIN
     n, lay = max_sets(prof, uw, uh)
     if n < 1:
-        raise RuntimeError("Kein Satz passt auf den Bogen")
+        raise RuntimeError("no set fits on the sheet")
     board_faces = placed_faces(prof, lay, BOARD_MARGIN, BOARD_MARGIN)
     check_nest(board_faces, BOARD_MARGIN, BOARD_MARGIN, BOARD[0] - BOARD_MARGIN,
-               BOARD[1] - BOARD_MARGIN, "Bogen")
+               BOARD[1] - BOARD_MARGIN, "sheet")
     write_dxf_faces(os.path.join(OUT, "bogen.dxf"), board_faces, frame=BOARD)
     need = int(math.ceil(N_BOXES * (1 + SCRAP)))
     boards = int(math.ceil(need / float(n)))
     used = sum(f.Area for _, f in board_faces) / (BOARD[0] * BOARD[1])
-    glue = (len(FACH) - 1) * WB * (H - T)                          # Kontaktflächen Block
-    glue += LB * WB + 2 * WB * H + 2 * L * H                       # Außenkasten
-    log("  %d Kästen pro Bogen (Ausnutzung %.0f %%)" % (n, used * 100))
-    log("  %d Kästen + %.0f %% = %d → %d Bögen %.0f × %.0f mm"
+    glue = (len(FACH) - 1) * WB * (H - T)                          # contact areas in the block
+    glue += LB * WB + 2 * WB * H + 2 * L * H                       # outer box
+    log("  %d boxes per sheet (use %.0f %%)" % (n, used * 100))
+    log("  %d boxes + %.0f %% = %d → %d sheets %.0f × %.0f mm"
         % (N_BOXES, SCRAP * 100, need, boards, BOARD[0], BOARD[1]))
-    log("  Klebefläche je Kasten ca. %.3f m² (ohne Winkel)" % (glue / 1e6))
+    log("  glued area per box about %.3f m² (without angles)" % (glue / 1e6))
     bogen_svg(board_faces, n, boards)
 
-    log("— Zuschnitt ein Satz —")
+    log("— Cutting one set —")
     sw_, sh_ = 560.0, 520.0
     lay1 = nest(prof, 1, sw_, sh_)
     if lay1 is None:
-        raise RuntimeError("Satz passt nicht auf %g × %g" % (sw_, sh_))
+        raise RuntimeError("set does not fit on %g × %g" % (sw_, sh_))
     set_faces = placed_faces(prof, lay1, 0, 0)
-    check_nest(set_faces, 0, 0, sw_, sh_, "Satz")
+    check_nest(set_faces, 0, 0, sw_, sh_, "set")
     write_dxf_faces(os.path.join(OUT, "zuschnitt.dxf"), set_faces)
     board_info = [
         "Wellpappe: %d Bögen %.0f × %.0f mm (%d Kästen je Bogen, Ausnutzung %.0f %%)"
@@ -1339,17 +1339,17 @@ def main():
     ]
     plan = set_strips(prof)
     for w, cap, along, st in plan:
-        log("  Streifen %s (%s, %s): %s" % (mm(w), "längs" if along else "quer", mm(cap),
+        log("  strip %s (%s, %s): %s" % (mm(w), "along" if along else "across", mm(cap),
                                             " ".join("%s %s" % (k, mm(x)) for x, k in st)))
     zuschnitt(prof, plan, strips, board_info)
 
-    log("— Montageanleitung —")
+    log("— Assembly instructions —")
     montage(prof, asm, strips, EN_SW, "montage")
     montage(prof, asm, strips, DE, "montage.de")
 
-    log("— FreeCAD-Dokument / STEP —")
+    log("— FreeCAD document / STEP —")
     build_document(asm)
-    log("Fertig: " + OUT)
+    log("Done: " + OUT)
 
 
 if not os.environ.get("LERNKASTEN_NOMAIN"):

@@ -1,28 +1,24 @@
 #!/usr/bin/env python3
-"""Lernkarten DIN A7 auf DIN A4, doppelseitig, zum Ausschneiden.
+"""Flashcards A7 on A4, both sides, to cut out, from an Anki text file.
 
-Eingabe ist eine Anki-Textdatei (Basic: Vorderseite, Rückseite, Tags; Tab-getrennt,
-HTML erlaubt: <br>, <b>, <i>). Sie lässt sich unverändert in Anki importieren.
+Input is an Anki text file (Basic: front, back, tags; tab-separated, HTML allowed: <br>,
+<b>, <i>). It imports into Anki unchanged.
 
-Je A4-Blatt 8 Karten (2 Spalten × 4 Reihen à 105 × 74 mm, ohne Rand). Ungerade
-Seiten tragen die Fragen und die Schneidlinien, gerade Seiten die Antworten,
-links/rechts gespiegelt für Duplexdruck über die lange Kante. Jede Karte hat
-einen eigenen Rahmen, 7 mm vom Kartenrand, damit er auch bei Druckerrand und
-schiefem Schnitt vollständig bleibt.
+8 cards per A4 sheet (2 columns × 4 rows of 105 × 74 mm, no margin). Odd pages carry the
+questions and the cut lines, even pages the answers, mirrored left/right for duplex printing
+along the long edge. Each card has its own frame 7 mm from its edge, so the frame stays whole
+despite the printer margin and a slanted cut.
 
-    ./karten.py datei.txt          # datei.txt   -> build/datei.pdf
-    ./karten.py --blanko 1         # build/blanko.pdf, 1 Blatt leere Karten
-    ./karten.py leitner.sw.txt     # Kiswahili: Endung .sw.txt -> build/leitner.sw.pdf
+    ./karten.py file.txt           # file.txt -> build/file.pdf
+    ./karten.py --blanko 1         # build/blanko.pdf, 1 sheet of blank cards
 
-Eine Datei auf .sw.txt ist Kiswahili: Nummer „Na.“, Fußzeile „Ukurasa“, Trennung
-englisch (babel kennt für Kiswahili keine Trennmuster, und der Satz zum Laut-Sagen ist
-englisch).
+A file ending in .sw.txt is Kiswahili: number "Na.", footer "Ukurasa", English hyphenation
+(babel has no hyphenation patterns for Kiswahili). Any other file is German: "Nr.", "Seite".
 
-Die Leitner-Karten zum Lernkasten stehen nicht mehr hier, sondern im gemeinsamen
-Kartenlayout: leitner.tex, leitner.de.tex (make).
+The Leitner cards for the learning box are not made here but in the shared cut-out layout:
+leitner.tex, leitner.de.tex (make).
 
-Drucken: A4, tatsächliche Größe (100 %, nicht „an Seite anpassen“), beidseitig,
-lange Kante.
+Printing: A4, actual size (100 %, not "fit to page"), both sides, long edge.
 """
 
 import argparse
@@ -37,14 +33,14 @@ import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 
-CARD_W, CARD_H = 105.0, 74.0     # DIN A7 quer, mm
+CARD_W, CARD_H = 105.0, 74.0     # A7 landscape, mm
 COLS, ROWS = 2, 4                # 2 × 105 = 210, 4 × 74 = 296 (A4: 210 × 297)
 PAGE_W, PAGE_H = 210.0, 297.0
-FRAME = 7.0                      # Rahmen-Abstand vom Kartenrand
-PAD = 4.0                        # Text-Abstand vom Rahmen
-LABEL = 6.0                      # Kopfzeile in der Karte (Tag, Nummer)
-FOOT_Y = 5.0                     # Fußzeile des Bogens, Abstand Papierkante
-SIZES = "20,18,16,14,13,12,11,10,9,8"  # Schriftgrößen in pt, größte zuerst
+FRAME = 7.0                      # frame distance from the card edge
+PAD = 4.0                        # text distance from the frame
+LABEL = 6.0                      # header line in the card (tag, number)
+FOOT_Y = 5.0                     # footer of the sheet, distance from the paper edge
+SIZES = "20,18,16,14,13,12,11,10,9,8"  # font sizes in pt, largest first
 
 PREAMBLE = r"""\documentclass{article}
 \usepackage[paperwidth=210mm,paperheight=297mm,margin=0mm]{geometry}
@@ -60,7 +56,7 @@ PREAMBLE = r"""\documentclass{article}
 \newlength\cardtexth
 \newif\iffitdone
 \makeatletter
-%% #1 Breite, #2 Höhe, #3 Text: größte Schrift aus \fitsizes, die passt
+%% #1 width, #2 height, #3 text: the largest size from \fitsizes that fits
 \newcommand\fittext[3]{%
   \setlength\cardtextw{#1}\setlength\cardtexth{#2}\fitdonefalse
   \@for\fit@s:=\fitsizes\do{%
@@ -87,7 +83,7 @@ def tex_escape(s):
 
 
 def html_to_tex(s):
-    """Anki-HTML (nur <br>, <b>, <i>, Entities) nach LaTeX."""
+    """Anki HTML (only <br>, <b>, <i>, entities) to LaTeX."""
     out = []
     for part in re.split(r"(<[^>]+>)", s):
         tag = part.lower().replace(" ", "")
@@ -100,14 +96,14 @@ def html_to_tex(s):
         elif tag in ("</b>", "</strong>", "</i>", "</em>"):
             out.append("}")
         elif tag.startswith("<"):
-            raise ValueError("HTML-Tag nicht unterstützt: %s" % part)
+            raise ValueError("HTML tag not supported: %s" % part)
         else:
             out.append(tex_escape(html.unescape(part)))
     return "".join(out)
 
 
 def read_anki(path):
-    """Liefert [(vorne, hinten, tags)] aus einer Anki-Textdatei."""
+    """Returns [(front, back, tags)] from an Anki text file."""
     sep, tag_col, cards = "\t", None, []
     with open(path, encoding="utf-8") as f:
         for n, line in enumerate(f, 1):
@@ -123,14 +119,14 @@ def read_anki(path):
                 continue
             f_ = line.split(sep)
             if len(f_) < 2:
-                raise ValueError("%s:%d: weniger als zwei Felder" % (path, n))
+                raise ValueError("%s:%d: fewer than two fields" % (path, n))
             tags = f_[tag_col] if tag_col is not None and tag_col < len(f_) else ""
             cards.append((f_[0], f_[1], tags))
     return cards
 
 
 def git_info(path):
-    """Kurz-Hash und Datum des letzten Commits der Datei, '+' bei Änderungen."""
+    """Short hash and date of the file's last commit, '+' for uncommitted changes."""
     rel = os.path.relpath(path, HERE)
 
     def git(*a):
@@ -140,14 +136,14 @@ def git_info(path):
     d = git("log", "-1", "--format=%cd", "--date=format:%d.%m.%Y", "--", rel)
     dirty = subprocess.run(("git", "diff", "--quiet", "HEAD", "--", rel), cwd=HERE).returncode
     if not h:
-        return "ohne git", datetime.date.today().strftime("%d.%m.%Y")
+        return "no git", datetime.date.today().strftime("%d.%m.%Y")
     if dirty:
         return h + "+", datetime.date.today().strftime("%d.%m.%Y")
     return h, d
 
 
 def card_origin(i, back):
-    """Linke untere Ecke von Karte i (0..7) auf dem Bogen, in mm."""
+    """Lower left corner of card i (0..7) on the sheet, in mm."""
     col, row = i % COLS, i // COLS
     if back:
         col = COLS - 1 - col
@@ -200,7 +196,7 @@ def page_tex(cards, back, cutlines, foot):
 
 
 def build(sheets, src, out_pdf, sw=False):
-    """sheets: Liste von (vorderseiten, rückseiten), je bis zu 8 (text, links, rechts)."""
+    """sheets: list of (fronts, backs), up to 8 each (text, left, right)."""
     h, d = git_info(src)
     name = tex_escape(os.path.relpath(src, os.path.dirname(HERE)))
     n_pages = 2 * len(sheets)
@@ -219,29 +215,29 @@ def build(sheets, src, out_pdf, sw=False):
     try:
         with open(os.path.join(tmp, "k.tex"), "w", encoding="utf-8") as f:
             f.write(tex)
-        for _ in range(2):  # remember picture braucht zwei Läufe
+        for _ in range(2):  # remember picture needs two runs
             r = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "k.tex"],
                                cwd=tmp, capture_output=True, text=True)
             if r.returncode:
                 sys.exit(r.stdout[-3000:])
         warn = re.findall(r"Package karten Warning: .*", open(os.path.join(tmp, "k.log")).read())
         if warn:
-            log("  WARNUNG: %d Karte(n) mit zu viel Text (kleinste Schrift reicht nicht)" % len(warn))
+            log("  WARNING: %d card(s) with too much text (the smallest size is not enough)" % len(warn))
         os.makedirs(os.path.dirname(out_pdf), exist_ok=True)
         shutil.copy(os.path.join(tmp, "k.pdf"), out_pdf)
     finally:
         shutil.rmtree(tmp)
-    log("%s: %d Bögen, %d Seiten (%s, %s)" % (os.path.relpath(out_pdf), len(sheets), n_pages, h, d))
+    log("%s: %d sheets, %d pages (%s, %s)" % (os.path.relpath(out_pdf), len(sheets), n_pages, h, d))
 
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("anki", nargs="?")
     ap.add_argument("--blanko", type=int, default=0, metavar="N",
-                    help="zusätzlich N Bögen leere Karten nach build/blanko.pdf")
+                    help="N sheets of blank cards to build/blanko.pdf")
     a = ap.parse_args()
     if not a.anki and not a.blanko:
-        ap.error("Anki-Datei oder --blanko angeben")
+        ap.error("give an Anki file or --blanko")
 
     if a.anki:
         cards_pdf(os.path.abspath(a.anki))
@@ -253,7 +249,7 @@ def main():
 
 
 def cards_pdf(src):
-    """Eine Anki-Datei nach build/<name>.pdf."""
+    """One Anki file to build/<name>.pdf."""
     cards = read_anki(src)
     per = COLS * ROWS
     sw = src.endswith(".sw.txt")

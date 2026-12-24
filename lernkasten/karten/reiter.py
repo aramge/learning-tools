@@ -1,16 +1,16 @@
 #!/usr/bin/env python3
-"""Fünf Reiterkarten 1–5 für die mobile Lernbox, auf einem A4-Bogen, einseitig.
+"""Five tab cards 1–5 for a portable card box, on one A4 sheet, one side.
 
-Körper DIN A7 quer (105 × 74 mm), darüber ein 10 mm hoher Reiter. Die fünf Reiter
-teilen sich die lange Seite lückenlos (je 21 mm), ihre Flanken sind schräg und
-ausgerundet. Gesamthöhe 84 mm, die Box fasst 88 mm.
+Body A7 landscape (105 × 74 mm), with a 10 mm tab on top. The five tabs share the long side
+without gaps (21 mm each); their flanks are slanted and rounded. Total height 84 mm, the box
+holds 88 mm.
 
-Auf dem Bogen liegen links drei Karten quer, rechts zwei um 90° gedreht. Jede hat
-ihren vollständigen Umriss, Abstand zur Nachbarkarte und zum Papierrand.
+On the sheet three cards lie landscape on the left, two turned by 90° on the right. Each has
+its full outline and a gap to its neighbour and to the paper edge.
 
     ./reiter.py                    # -> build/reiter.pdf
 
-Drucken: A4, tatsächliche Größe (100 %), einseitig.
+Printing: A4, actual size (100 %), one side.
 """
 
 import math
@@ -22,21 +22,21 @@ import tempfile
 
 from karten import CARD_H, CARD_W, HERE, PAGE_H, PAGE_W, PREAMBLE, git_info, tex_escape
 
-TAB_H = 10.0                     # Reiterhöhe
+TAB_H = 10.0                     # tab height
 TAB_N = 5
 TAB_W = CARD_W / TAB_N           # 21 mm
 FULL_H = CARD_H + TAB_H          # 84 mm
-TAB_SLANT = 2.5                  # Flanke: Versatz oben gegenüber dem Reiterfuß
-TAB_R = 2.0                      # Radius der Ausrundungen am Reiter
-GAP = 4.0                        # Abstand zwischen den Karten
-MARGIN = (PAGE_W - CARD_W - GAP - FULL_H) / 2   # Rand links und rechts, 8,5 mm
+TAB_SLANT = 2.5                  # flank: offset at the top against the foot of the tab
+TAB_R = 2.0                      # radius of the rounded corners of the tab
+GAP = 4.0                        # gap between the cards
+MARGIN = (PAGE_W - CARD_W - GAP - FULL_H) / 2   # margin left and right, 8.5 mm
 DIGIT_PT = 28
 FOOT_Y = 8.0
 CUT = r"\draw[black!55, line width=0.25pt]"
 
 
 def outline(i):
-    """Umriss von Karte i in Kartenkoordinaten: [(x, y, ausgerundet)], gegen den Uhrzeigersinn."""
+    """Outline of card i in card coordinates: [(x, y, rounded)], counter-clockwise."""
     a, b = i * TAB_W, (i + 1) * TAB_W
     top = CARD_H
     pts = [(0, 0, False), (CARD_W, 0, False)]
@@ -50,7 +50,7 @@ def outline(i):
 
 
 def path_tex(pts, place):
-    """TikZ-Pfad; ausgerundete Ecken als Kreisbogen (kubische Bézierkurve)."""
+    """TikZ path; rounded corners as circular arcs (cubic Bézier curves)."""
     def P(x, y):
         return "(%.3fmm,%.3fmm)" % place(x, y)
 
@@ -75,17 +75,17 @@ def path_tex(pts, place):
 
 
 def placement(i):
-    """Abbildung Kartenkoordinaten -> Bogen und Drehwinkel der Ziffer."""
-    if i < 3:                                 # links, quer, Reiter oben
+    """Map card coordinates -> sheet, and the rotation of the digit."""
+    if i < 3:                                 # left, landscape, tab on top
         y0 = (PAGE_H - 3 * FULL_H - 2 * GAP) / 2 + (2 - i) * (FULL_H + GAP)
         return (lambda x, y: (MARGIN + x, y0 + y)), 0
-    x0 = MARGIN + CARD_W + GAP                # rechts, 90° gedreht, Reiter nach rechts
+    x0 = MARGIN + CARD_W + GAP                # right, turned by 90°, tab to the right
     y0 = (PAGE_H - 2 * CARD_W - GAP) / 2 + (4 - i) * (CARD_W + GAP)
     return (lambda x, y: (x0 + y, y0 + CARD_W - x)), -90
 
 
 def card_tex(i):
-    """Karte i (0..4): Umriss als Schnittlinie und Ziffer im Reiter."""
+    """Card i (0..4): outline as cut line, digit in the tab."""
     place, angle = placement(i)
     cx, cy = place((i + 0.5) * TAB_W, CARD_H + TAB_H / 2)
     return [CUT + " %s;" % path_tex(outline(i), place),
@@ -105,14 +105,15 @@ def main():
     s.append(r"\node[anchor=base, %s] at (%.2fmm,%.2fmm) {%s, %s};"
              % (style, PAGE_W / 2, FOOT_Y, tex_escape(h), d))
     s.append(r"\end{tikzpicture}\null")
-    tex = PREAMBLE + "\\begin{document}\n%s\n\\end{document}\n" % "\n".join(s)
+    # Only digits on the cards; the language just fills the babel placeholder of PREAMBLE.
+    tex = PREAMBLE.replace("%(babel)s", "british") + "\\begin{document}\n%s\n\\end{document}\n" % "\n".join(s)
 
     out = os.path.join(HERE, "build", "reiter.pdf")
     tmp = tempfile.mkdtemp(prefix="reiter-")
     try:
         with open(os.path.join(tmp, "r.tex"), "w", encoding="utf-8") as f:
             f.write(tex)
-        for _ in range(2):  # remember picture braucht zwei Läufe
+        for _ in range(2):  # remember picture needs two runs
             r = subprocess.run(["pdflatex", "-interaction=nonstopmode", "-halt-on-error", "r.tex"],
                                cwd=tmp, capture_output=True, text=True)
             if r.returncode:
@@ -120,7 +121,7 @@ def main():
         shutil.copy(os.path.join(tmp, "r.pdf"), out)
     finally:
         shutil.rmtree(tmp)
-    print("%s: %d Reiter, %.0f × %.0f mm" % (os.path.relpath(out), TAB_N, CARD_W, FULL_H),
+    print("%s: %d tabs, %.0f × %.0f mm" % (os.path.relpath(out), TAB_N, CARD_W, FULL_H),
           file=sys.stderr)
 
 
