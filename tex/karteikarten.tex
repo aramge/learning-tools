@@ -1,6 +1,7 @@
-% Layout für gedruckte Lernkarten zum Ausschneiden: DIN A7 quer (105 × 74 mm), acht Karten
-% je A4-Bogen, beidseitig. Ungerade Seiten tragen die Fragen, gerade die Antworten, mit
-% gespiegelten Spalten, passend zum Duplexdruck über die lange Kante (DuplexNoTumble).
+% Layout für gedruckte Lernkarten zum Ausschneiden, für alle Kartensätze gleich (Mathe,
+% Sprachen, tmux, leere Karten für den Lernkasten): DIN A7 quer (105 × 74 mm), acht Karten
+% je A4-Bogen, beidseitig. Ungerade Seiten tragen die Vorderseiten, gerade die Rückseiten,
+% mit gespiegelten Spalten, passend zum Duplexdruck über die lange Kante (DuplexNoTumble).
 % Gedacht für kal-drucker, die maßkalibrierte Queue: Nur dort sitzen die Schnittlinien
 % auf den Millimeter.
 %
@@ -8,23 +9,33 @@
 % tikz. Zwei Läufe nötig (remember picture); latexmk kümmert sich darum.
 %
 % Bereitgestellt:
-%   \merkblatt{Titel}                    Merkblatt für die folgenden Karten
-%   \karte{K0001}{Frage}{Antwort}        eine Karte, dieselbe Form wie in lernkarten.tex
+%   \karte[Optionen]{ID}{Vorderseite}{Rückseite}   eine Karte
+%       art=frage     (Vorgabe) Rückseite oben links, linksbündig: Antworten, Herleitungen
+%       art=vokabel   Sprachen: beide Seiten dasselbe in zwei Sprachen, darum beide
+%                     zentriert; Rückseite kursiv, ohne Silbentrennung
+%       neu={…}       nur vokabel: das neue Wort, klein unter dem Satz der Rückseite
+%       stufe={…}, fach={…}   Kopf der Vorderseite; ohne sie kommen Stufe und Fach aus
+%                     flashcards/schedule.tsv und cards.tsv (kartendaten, nur mathe/math)
+%   \kartenart{vokabel}                  Vorgabe für die folgenden Karten
+%   \herkunft{Text}                      Fuß der Vorderseite für die folgenden Karten
+%   \merkblatt{Titel}                    dasselbe als „Merkblatt: Titel“ (Mathe)
 %   \zusatz{Text}                        Zusatzinformation in einer Antwort
 %   \sema{Sentence}                     englischer Satz zum Laut-Sagen (Swahili-Karten)
+%   \leerekarten{n}                      n Bögen leere Karten (nur Schnittlinien, einseitig)
 %   \thema, \kartenluft                  tun hier nichts; nur damit Quellen übersetzen
 %
-% Oben links auf der Vorderseite stehen ID, Klasse und Fach; Klasse und Fach kommen aus
-% flashcards/schedule.tsv und cards.tsv (kartendaten.tex, braucht lualatex).
+% Kopf der Vorderseite oben links: ID · Stufe · Fach. Fuß: die Herkunft. Rückseite: ID oben
+% rechts. Wer Stufe und Fach selbst angibt, schreibt vor \input{karteikarten}
+% \def\karteneigenedaten{}; dann wird kartendaten nicht geladen.
 %
-% Eine Karte, deren Frage oder Antwort nicht auf die Karte passt, wird nicht gestaucht;
-% das Log meldet „Karte K…: Frage/Antwort zu hoch“.
+% Eine Karte, deren Vorder- oder Rückseite nicht auf die Karte passt, wird nicht gestaucht;
+% das Log meldet „Karte …: zu hoch“.
 %
-% Die Quelle zu diesem Layout schreibt flashcards/cut_out.py aus den
-% Lernkarten-Faltblättern; von Hand wird hier nichts gepflegt.
+% Quellen: in mathe und NgarumaVTC/math schreibt flashcards/cut_out.py sie aus den
+% Lernkarten-Faltblättern, sonst flashcards/from_table.py aus einer Tabelle.
 \usepackage[a4paper,margin=0mm]{geometry}
 \usepackage{tikz}
-\input{kartendaten}
+\ifdefined\karteneigenedaten\else\input{kartendaten}\fi
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
 
@@ -50,8 +61,12 @@
 \newlength{\fragehoehe}\setlength{\fragehoehe}{40mm}
 \newlength{\antworthoehe}\setlength{\antworthoehe}{53mm}
 
+\makeatletter
 \newcommand{\merkblattname}{}
-\newcommand{\merkblatt}[1]{\renewcommand{\merkblattname}{#1}}
+\newcommand{\kp@herkunft}{}
+\newcommand{\herkunft}[1]{\renewcommand{\kp@herkunft}{#1}}
+\newcommand{\merkblatt}[1]{\renewcommand{\merkblattname}{#1}%
+  \herkunft{\txt{Merkblatt}{Fact sheet}{Karatasi ya maelezo}: #1}}
 \newcommand{\thema}[1]{}
 \newcommand{\kartenluft}{}
 
@@ -64,14 +79,26 @@
 
 \newcounter{kartenplatz}
 \newsavebox{\kartenmass}
-\makeatletter
+
+% Optionen einer Karte; \karte setzt sie vor jeder Karte zurück.
+% \def statt \newcommand: \ifx vergleicht auch \long, und pgfkeys speichert mit \def.
+\def\kp@standardart{frage}
+\newcommand*{\kartenart}[1]{\def\kp@standardart{#1}}
+\def\kp@vokabel{vokabel}
+\pgfkeys{/karte/.cd,
+  art/.store in=\kp@art, stufe/.store in=\kp@stufe, fach/.store in=\kp@fach,
+  neu/.store in=\kp@neu}
 \@for\kp@i:={1,2,3,4,5,6,7,8}\do{%
   \expandafter\newsavebox\csname vorne@\kp@i\endcsname
   \expandafter\newsavebox\csname hinten@\kp@i\endcsname}
 
-% Kopf der Vorderseite: ID, Klasse, Fach.
-\newcommand{\kp@kopf}[1]{{\color{zusatzton}#1}\enspace{\color{akzent}\kartenstufe{#1}}%
-  \enspace{\color{grauton}\kartenfach{#1}}}
+% Kopf der Vorderseite: ID, Stufe, Fach.
+% Ohne Stufe (keine Angabe, keine kartendaten) fällt auch ihr Abstand weg.
+\newcommand{\kp@kopf}[1]{{\color{zusatzton}#1}%
+  \ifx\kp@stufe\@empty\ifdefined\kartenstufe\enspace{\color{akzent}\kartenstufe{#1}}\fi%
+  \else\enspace{\color{akzent}\kp@stufe}\fi%
+  \ifx\kp@fach\@empty\ifdefined\kartenfach\enspace{\color{grauton}\kartenfach{#1}}\fi%
+  \else\enspace{\color{grauton}\kp@fach}\fi}
 
 % Inhalt einer Karte, Vorderseite: ID, Klasse und Fach oben links, Frage in der Mitte,
 % Merkblatt unten.
@@ -83,7 +110,7 @@
       at (6mm,\kartenhoehe-5mm) {\kp@kopf{#1}};
     \node[inner sep=0pt] at (0.5\kartenbreite,0.5\kartenhoehe+1mm) {\usebox{\kartenmass}};
     \node[anchor=south,inner sep=0pt,font=\footnotesize,text=grauton]
-      at (0.5\kartenbreite,10mm) {\txt{Merkblatt}{Fact sheet}{Karatasi ya maelezo}: \merkblattname};
+      at (0.5\kartenbreite,10mm) {\kp@herkunft};
   \end{tikzpicture}}
 
 % Rückseite: Antwort oben links, ID klein oben rechts.
@@ -97,21 +124,43 @@
       {\usebox{\kartenmass}};
   \end{tikzpicture}}
 
+% Rückseite einer Vokabelkarte: ID oben rechts, Satz in der Mitte wie vorn.
+\newcommand{\kp@hintenmitte}[1]{%
+  \begin{tikzpicture}
+    \useasboundingbox (0,0) rectangle (\kartenbreite,\kartenhoehe);
+    \node[anchor=north east,inner sep=0pt,font=\fontsize{6.5}{7.5}\selectfont\bfseries,
+          text=grauton]
+      at (\kartenbreite-6mm,\kartenhoehe-4mm) {#1};
+    \node[inner sep=0pt] at (0.5\kartenbreite,0.5\kartenhoehe+1mm) {\usebox{\kartenmass}};
+  \end{tikzpicture}}
+
 \newcommand{\kp@pruefen}[2]{%
   \ifdim\dimexpr\ht\kartenmass+\dp\kartenmass\relax>#2\relax
     \typeout{Karte #1: zu hoch (\the\dimexpr\ht\kartenmass+\dp\kartenmass\relax)}%
   \fi}
 
-\newcommand{\karte}[3]{%
+\newcommand{\karte}[4][]{%
+  \let\kp@art\kp@standardart \let\kp@stufe\@empty \let\kp@fach\@empty \let\kp@neu\@empty
+  \pgfkeys{/karte/.cd,#1}%
   \stepcounter{kartenplatz}%
-  \sbox{\kartenmass}{\parbox{\fragebreite}{\centering\large #2\par}}%
-  \kp@pruefen{#1 Frage}{\fragehoehe}%
+  \sbox{\kartenmass}{\parbox{\fragebreite}{\centering\large #3\par}}%
+  \kp@pruefen{#2 Frage}{\fragehoehe}%
   \global\expandafter\setbox\csname vorne@\the\value{kartenplatz}\endcsname
-    \hbox{\kp@vorne{#1}}%
-  \sbox{\kartenmass}{\parbox[t]{\antwortbreite}{\raggedright\large #3\par}}%
-  \kp@pruefen{#1 Antwort}{\antworthoehe}%
-  \global\expandafter\setbox\csname hinten@\the\value{kartenplatz}\endcsname
-    \hbox{\kp@hinten{#1}}%
+    \hbox{\kp@vorne{#2}}%
+  \ifx\kp@art\kp@vokabel
+    \sbox{\kartenmass}{\parbox{\fragebreite}{\centering\large
+      {\itshape\hyphenpenalty=10000\exhyphenpenalty=10000 #4\par}%
+      \ifx\kp@neu\@empty\else
+        \vspace{2.5mm}{\normalsize\color{zusatzton}\hyphenpenalty=10000 \kp@neu\par}\fi}}%
+    \kp@pruefen{#2 Antwort}{\fragehoehe}%
+    \global\expandafter\setbox\csname hinten@\the\value{kartenplatz}\endcsname
+      \hbox{\kp@hintenmitte{#2}}%
+  \else
+    \sbox{\kartenmass}{\parbox[t]{\antwortbreite}{\raggedright\large #4\par}}%
+    \kp@pruefen{#2 Antwort}{\antworthoehe}%
+    \global\expandafter\setbox\csname hinten@\the\value{kartenplatz}\endcsname
+      \hbox{\kp@hinten{#2}}%
+  \fi
   \ifnum\value{kartenplatz}=8 \kp@bogen\fi}
 
 % Lage der Karte n (1–8) auf der Seite: Zeile von oben, Spalte von links.
@@ -120,17 +169,27 @@
     at ([xshift=#2\kartenbreite,yshift=-\kartenoben-#3\kartenhoehe]current page.north west)
     {\usebox{#1}};}
 
-\newcommand{\kp@bogen}{%
-  % Vorderseite mit Schnittlinien
-  \null
-  \begin{tikzpicture}[remember picture,overlay]
+\newcommand{\kp@schnittlinien}{%
     \draw[schnitt,line width=0.3pt]
       ([xshift=\kartenbreite]current page.north west) --
       ([xshift=\kartenbreite]current page.south west);
     \foreach \z in {1,2,3}
       \draw[schnitt,line width=0.3pt]
         ([yshift=-\kartenoben-\z\kartenhoehe]current page.north west) --
-        ([yshift=-\kartenoben-\z\kartenhoehe]current page.north east);
+        ([yshift=-\kartenoben-\z\kartenhoehe]current page.north east);}
+
+% Leere Karten (Lernkasten): nur die Vorderseite mit Schnittlinien, einseitig zu drucken.
+\newcommand{\leerekarten}[1]{%
+  \foreach \b in {1,...,#1} {%
+    \null
+    \begin{tikzpicture}[remember picture,overlay]\kp@schnittlinien\end{tikzpicture}%
+    \newpage}}
+
+\newcommand{\kp@bogen}{%
+  % Vorderseite mit Schnittlinien
+  \null
+  \begin{tikzpicture}[remember picture,overlay]
+    \kp@schnittlinien
     \foreach \n in {1,...,\the\value{kartenplatz}} {%
       \pgfmathtruncatemacro{\sp}{mod(\n-1,2)}%
       \pgfmathtruncatemacro{\ze}{div(\n-1,2)}%

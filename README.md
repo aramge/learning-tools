@@ -7,7 +7,7 @@ Tools shared by two independent sets of teaching material: German maths tutoring
 | Folder | What it is |
 |---|---|
 | `tex/` | LaTeX and Lua: preamble (Latin Modern), worksheet layouts, glossary terms (`\begriff`), flashcards |
-| `flashcards/` | `ids.py` checks a repository's `flashcards/cards.tsv`; `cut_out.py` builds cut-out sheets |
+| `flashcards/` | `ids.py` checks a repository's `flashcards/cards.tsv`; `cut_out.py` builds cut-out sheets from fact sheets; `from_table.py` builds them from a TSV or Anki text file (one layout for all cards: `tex/karteikarten.tex`, kinds `frage` and `vokabel`) |
 | `scripts/` | `check_private.py` (blocks names and local paths, used by every public repo's hooks), `publish.sh` (release list → web page) |
 | `lernkasten/` | Leitner box from corrugated cardboard: assembly instructions and guide, each in English with Kiswahili and in German; blank cards |
 | `dice-deck/`, `letter-tiles/`, `memory/` | Teaching aids without words |

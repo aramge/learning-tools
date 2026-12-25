@@ -20,7 +20,46 @@ import subprocess
 import sys
 import tempfile
 
-from karten import CARD_H, CARD_W, HERE, PAGE_H, PAGE_W, PREAMBLE, git_info, tex_escape
+import datetime
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+CARD_W, CARD_H = 105.0, 74.0     # A7 landscape, as tex/karteikarten.tex
+PAGE_W, PAGE_H = 210.0, 297.0
+
+PREAMBLE = r"""\documentclass{article}
+\usepackage[paperwidth=210mm,paperheight=297mm,margin=0mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[%(babel)s]{babel}
+\usepackage{lmodern}
+\usepackage{tikz}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+"""
+
+
+def tex_escape(s):
+    rep = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#",
+           "_": r"\_", "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}",
+           "^": r"\textasciicircum{}"}
+    return "".join(rep.get(c, c) for c in s)
+
+
+def git_info(path):
+    """Short hash and date of the file's last commit, '+' for uncommitted changes."""
+    rel = os.path.relpath(path, HERE)
+
+    def git(*a):
+        return subprocess.run(("git",) + a, cwd=HERE, capture_output=True,
+                              text=True).stdout.strip()
+    h = git("log", "-1", "--format=%h", "--", rel)
+    d = git("log", "-1", "--format=%cd", "--date=format:%d.%m.%Y", "--", rel)
+    dirty = subprocess.run(("git", "diff", "--quiet", "HEAD", "--", rel), cwd=HERE).returncode
+    if not h:
+        return "no git", datetime.date.today().strftime("%d.%m.%Y")
+    if dirty:
+        return h + "+", datetime.date.today().strftime("%d.%m.%Y")
+    return h, d
 
 TAB_H = 10.0                     # tab height
 TAB_N = 5
