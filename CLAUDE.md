@@ -18,6 +18,11 @@
   (`kartendaten.lua`, `cut_out.py`, `ids.py`). Ohne Datei: `de` und `gymnasium` (mathe).
   NgarumaVTC/math hat `sw` und `vtc`. Hat die Begriffsliste keine Spalte `de`, setzt
   `begriffe.tex` sie dreispaltig.
+- **Ein Layout für alle Lernkarten:** `tex/karteikarten.tex`, Kartenarten `frage` und
+  `vokabel`; aus Tabellen über `flashcards/from_table.py`. Keine zweiten Setzer. Änderungen
+  wirken auch auf Kartensätze außerhalb der beiden Mathe-Repos (Vokabeln, Referenzkarten).
+  Gedruckt wird in der Regel doppelseitig (lange Kante) auf `kal-drucker`, der
+  maßkalibrierten Queue; leere Karten einseitig.
 - Schrift ausschließlich Latin Modern.
 - Code, Kommentare in Skripten, Schalter und Dateinamen englisch; ältere deutsche Kommentare
   bleiben, bis man die Datei anfasst.
