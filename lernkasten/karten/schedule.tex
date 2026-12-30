@@ -1,0 +1,20 @@
+% Schedule card for the learning box: on which day d of the month which compartment is due.
+% A7 landscape, 13 mm higher (105 × 87 mm, the box holds 88), so that the text sticks out
+% above the other cards. Print one side on kal-drucker; the left edge is the edge of the sheet.
+\documentclass[10pt,a4paper]{article}
+\input{praeambel}
+\def\karteneigenedaten{}
+\input{karteikarten}
+\begin{document}
+\null
+\begin{tikzpicture}[remember picture,overlay]
+  \coordinate (o) at ([yshift=-20mm]current page.north west);
+  \draw[schnitt,line width=0.3pt] (o) -- ++(\kartenbreite,0) -- ++(0,-87mm) -- ++(-\kartenbreite,0);
+  \node[anchor=north,inner sep=0pt] at ([xshift=0.5\kartenbreite,yshift=-2mm]o)
+    {\setlength{\tabcolsep}{1.8mm}\renewcommand{\arraystretch}{1.1}%
+     \begin{tabular}{@{}c|c|c|c@{}}
+       \textbf{Fach 2} & \textbf{Fach 3} & \textbf{Fach 4} & \textbf{Fach 5}\\
+       $d \bmod 3 = 0$ & $d \in \{4, 11, 19, 26\}$ & $d \in \{8, 22\}$ & $d = 1$
+     \end{tabular}};
+\end{tikzpicture}
+\end{document}
