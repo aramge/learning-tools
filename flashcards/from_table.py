@@ -11,7 +11,8 @@ Input, recognised by its content:
   "Panes") is the topic in the footer; the subject in the header comes from --subject,
   otherwise from the last part of "#deck:" ("Lernkasten::tmux" → "tmux").
 - TSV with a header row. Columns (front and back required): id, level, subject, topic,
-  front, back, new, note. Plain text; " | " is a line break.
+  front, back, new, note, kind (frage or vokabel, overrides
+  --kind, for mixed sheets). Plain text; " | " is a line break.
 
 Cards without id get PREFIX plus a four-digit number from --start on. --kind frage
 (default) puts the answer top left; --kind vokabel is for languages (both sides centred,
@@ -33,7 +34,7 @@ import tempfile
 HERE = os.path.dirname(os.path.abspath(__file__))
 TEX_DIR = os.path.join(os.path.dirname(HERE), "tex")
 
-FIELDS = ("id", "level", "subject", "topic", "front", "back", "new", "note")
+FIELDS = ("id", "level", "subject", "topic", "front", "back", "new", "note", "kind")
 
 
 def escape(s):
@@ -109,6 +110,7 @@ def number(cards, prefix, start):
 
 def card_tex(c, kind):
     opts = []
+    kind = c.get("kind") or kind
     if kind != "frage":
         opts.append("art=" + kind)
     for key, tex_key in (("level", "stufe"), ("subject", "fach"), ("new", "neu")):
